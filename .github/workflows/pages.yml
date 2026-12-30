@@ -40,7 +40,7 @@ jobs:
           index = index_path.read_text(encoding="utf-8")
           assert html.lstrip().lower().startswith("<!doctype html>"), "DOCTYPE HTML absent"
 
-          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
           assert len(scripts) >= 2, "Scripts intégrés introuvables"
           prefix = "window.__VALDRIS_GLB_B64__="
           model_script = next((x.strip() for x in scripts if x.strip().startswith(prefix)), None)
@@ -60,7 +60,7 @@ jobs:
               assert version == 2, f"Version GLB invalide : {name}"
               assert declared_length == len(raw), f"Taille GLB incohérente : {name}"
 
-          model_match = re.search(r"const ou=\\[([^\\]]+)\\],ar=new Map", app_script)
+          model_match = re.search(r"const ou=\[([^\]]+)\],ar=new Map", app_script)
           assert model_match, "Liste des modèles utilisés introuvable"
           used_models = json.loads("[" + model_match.group(1) + "]")
           assert len(used_models) == len(set(used_models)), "Modèle dupliqué dans la liste"
@@ -76,7 +76,8 @@ jobs:
           parser = IdParser()
           parser.feed(html)
           assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
-          referenced_ids = set(re.findall(r'getElementById\\(["\\']([^"\\']+)["\\']\\)', app_script))
+          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
+          referenced_ids = set(re.findall(id_pattern, app_script))
           missing_ids = sorted(referenced_ids - set(parser.ids))
           assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
           assert "chroniques_de_valdris_3d.html" in index, "La page d'accueil ne pointe pas vers le jeu"
