@@ -1,0 +1,83 @@
+name: Vérifier Chroniques de Valdris
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: valdris-checks
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier le HTML, le JavaScript et les modèles 3D
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import re
+          import struct
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          game_path = Path("chroniques_de_valdris_3d.html")
+          index_path = Path("index.html")
+          html = game_path.read_text(encoding="utf-8")
+          index = index_path.read_text(encoding="utf-8")
+          assert html.lstrip().lower().startswith("<!doctype html>"), "DOCTYPE HTML absent"
+
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
+          assert len(scripts) >= 2, "Scripts intégrés introuvables"
+          prefix = "window.__VALDRIS_GLB_B64__="
+          model_script = next((x.strip() for x in scripts if x.strip().startswith(prefix)), None)
+          assert model_script, "Données des modèles 3D introuvables"
+          model_json = model_script[len(prefix):].rstrip().removesuffix(";")
+          models = json.loads(model_json)
+
+          app_script = next((x for x in scripts if x.strip() and not x.strip().startswith(prefix)), None)
+          assert app_script, "Code JavaScript du jeu introuvable"
+          Path("/tmp/valdris-app.js").write_text(app_script, encoding="utf-8")
+
+          for name, encoded in models.items():
+              raw = base64.b64decode(encoded, validate=True)
+              assert len(raw) >= 12, f"Modèle GLB trop court : {name}"
+              magic, version, declared_length = struct.unpack_from("<III", raw)
+              assert magic == 0x46546C67, f"Signature GLB invalide : {name}"
+              assert version == 2, f"Version GLB invalide : {name}"
+              assert declared_length == len(raw), f"Taille GLB incohérente : {name}"
+
+          model_match = re.search(r"const ou=\[([^\]]+)\],ar=new Map", app_script)
+          assert model_match, "Liste des modèles utilisés introuvable"
+          used_models = json.loads("[" + model_match.group(1) + "]")
+          assert len(used_models) == len(set(used_models)), "Modèle dupliqué dans la liste"
+          assert set(used_models) == set(models), "Écart entre modèles utilisés et modèles intégrés"
+
+          class IdParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+              def handle_starttag(self, tag, attrs):
+                  self.ids.extend(value for key, value in attrs if key == "id")
+
+          parser = IdParser()
+          parser.feed(html)
+          assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
+          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
+          referenced_ids = set(re.findall(id_pattern, app_script))
+          missing_ids = sorted(referenced_ids - set(parser.ids))
+          assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
+          assert "chroniques_de_valdris_3d.html" in index, "La page d'accueil ne pointe pas vers le jeu"
+
+          print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
+          PY
+          node --check /tmp/valdris-app.js
