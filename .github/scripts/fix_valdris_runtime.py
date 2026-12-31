@@ -40,6 +40,7 @@ replace_once(
 
 
 # Eight-times larger overworld, with traversable land separated from water.
+# Keep the enlarged terrain and existing river/lake collision mask idempotent.
 replace_once('const yn=160,ja=yn/2;', 'const yn=1280,ja=yn/2;', "eight-times overworld width and depth")
 replace_once('const u=72,d=new Zn(yn,yn,u,u);', 'const u=288,d=new Zn(yn,yn,u,u);', "expanded terrain tessellation")
 replace_once('l>62&&(a+=Math.pow((l-62)/14,1.75)*9.5)', 'l>570&&(a+=Math.pow((l-570)/95,1.75)*18)', "distant mountain boundary")
