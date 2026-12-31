@@ -835,8 +835,8 @@ html,build_count=re.subn(build_pattern,build_new,html,count=1)
 if build_count==0 and build_new not in html: raise SystemExit("Construction duration not found")
 html=html.replace('unitType:l.id==="rival1"?"infantry":"mages"','unitType:"infantry"')
 html=html.replace('range:l.id==="rival1"?3.2:10','range:3.2')
-malakor_pattern=r',R\("bld_barracks",44,24,5\.6,\{tintMainHex:x,rotY:-1\.1,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival1",name:"Bastion de Malakor"\}\}\),R\("bld_tower",34,24,6\.6,\{tintMainHex:x,castShadow:!1\}\),R\("bld_house",45,35,4\.2,\{tintMainHex:x,rotY:2\.2,castShadow:!1\}'
-morwenna_pattern=r',R\("bld_archery",-33,-28,5\.6,\{tintMainHex:T,rotY:\.6,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival2",name:"Cité de Morwenna"\}\}\),R\("bld_tower",-44,-28,6\.6,\{tintMainHex:T,castShadow:!1\}\),R\("bld_windmill",-44,-39,6\.8,\{tintMainHex:T,castShadow:!1\}'
+malakor_pattern=r',R\("bld_barracks",44,24,5\.6,\{tintMainHex:x,rotY:-1\.1,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival1",name:"Bastion de Malakor"\}\}\),R\("bld_tower",34,24,6\.6,\{tintMainHex:x,castShadow:!1\}\),R\("bld_house",45,35,4\.2,\{tintMainHex:x,rotY:2\.2,castShadow:!1\}\)'
+morwenna_pattern=r',R\("bld_archery",-33,-28,5\.6,\{tintMainHex:T,rotY:\.6,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival2",name:"Cité de Morwenna"\}\}\),R\("bld_tower",-44,-28,6\.6,\{tintMainHex:T,castShadow:!1\}\),R\("bld_windmill",-44,-39,6\.8,\{tintMainHex:T,castShadow:!1\}\)'
 html,nm=re.subn(malakor_pattern,"",html,count=1)
 html,nn=re.subn(morwenna_pattern,"",html,count=1)
 if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bld_archery",-33,-28,5.6' not in html):
