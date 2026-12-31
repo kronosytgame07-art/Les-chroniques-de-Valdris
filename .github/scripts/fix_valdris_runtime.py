@@ -96,10 +96,8 @@ html=html.replace(old_roaming,new_roaming,1)
 
 
 # Rival lords must begin from the same empty town-hall state and resource stock as the player.
-const aiSpawnPattern = r'const e=O\.aiLords\.rival1,t=new Ui\(wn,Ht,Di,\{id:"ai_malakor_1".*?Oi\.push\(i\),cn\.push\(i\),';
-const aiSpawnReplacement = 'const e=O.aiLords.rival1,n=O.aiLords.rival2;';
-const aiSpawnCount = (html.match(new RegExp(aiSpawnPattern, "s")) || []).length;
-if aiSpawnCount !== 1: raise SystemExit("Rival starting armies pattern not unique: " + str(aiSpawnCount))
+aiSpawnPattern = r'const e=O\.aiLords\.rival1,t=new Ui\(wn,Ht,Di,\{id:"ai_malakor_1".*?Oi\.push\(i\),cn\.push\(i\),';
+aiSpawnReplacement = 'const e=O.aiLords.rival1,n=O.aiLords.rival2;';
 html, aiSpawnCount = re.subn(aiSpawnPattern, aiSpawnReplacement, html, count=1, flags=re.S)
 if aiSpawnCount != 1: raise SystemExit("Could not equalize rival starting armies")
 replace_once('power:14800,home:{x:40,z:30}', 'power:0,resources:{food:550,wood:550,gold:400},home:{x:40,z:30}', "Malakor equal starting stock")
