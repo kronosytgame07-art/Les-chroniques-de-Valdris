@@ -3,6 +3,8 @@ name: Migration unique des sources Valdris
 on:
   push:
     branches: [refactor/phase-1-clean-build]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: write
