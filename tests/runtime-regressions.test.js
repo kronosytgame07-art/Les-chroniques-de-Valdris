@@ -144,3 +144,11 @@ test("A* navigation routes between river banks through a registered bridge only"
     }
   }
 });
+
+test("all army movement uses cached WorldMap A* waypoints and march lines", () => {
+  assert.match(core, /findPath\(sx,sz,tx,tz\)/);
+  assert.match(core, /WorldMap\.buildNavGrid\(\)/);
+  assert.match(core, /const waypoint=this\._navPath&&this\._navPath\[this\._navIndex\]\|\|l/);
+  assert.match(core, /this\.marchLine\.updatePath\(this\.pos,this\.attackTarget\.pos,Ut,this\._navPath\)/);
+  assert.match(core, /this\.marchLine\.updatePath\(this\.pos,this\.gatherTarget\.pos,Ut,this\._navPath\)/);
+});
