@@ -29,3 +29,8 @@ Les vérifications automatiques contrôlent la structure HTML, les références 
 - Générer le HTML localement avec `python3 build_valdris.py`. Le script est idempotent : une seconde exécution ne change pas le fichier.
 - `.github/scripts/fix_valdris_runtime.py` est conservé comme point d'entrée de compatibilité et délègue au générateur.
 - La CI valide le résultat en lecture seule ; elle ne pousse plus de modifications automatiques sur la branche source.
+
+## Avancement de la refonte
+
+- Phase 2 en cours : nettoyage du cycle de vie des armées, annulation de placement sans destruction des géométries GLB partagées, mutualisation des matériaux VFX, cache des technologies et progression visuelle des bâtiments.
+- Phase 3 en cours : caméra étendue à la quasi-totalité de la carte, zoom stratégique, brouillard et ombres directionnelles adaptatifs. Le réseau multi-biomes, l'hydrologie unifiée et le pathfinding A* restent à réaliser et à tester.
