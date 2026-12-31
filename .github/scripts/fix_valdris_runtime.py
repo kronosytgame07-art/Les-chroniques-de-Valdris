@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import json
 
 path = Path("chroniques_de_valdris_3d.html")
 html = path.read_text(encoding="utf-8")
