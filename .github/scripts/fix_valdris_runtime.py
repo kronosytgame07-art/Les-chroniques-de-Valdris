@@ -415,7 +415,7 @@ gameplay_js += r"""
 (()=>{
   const oldDefeated=od.onDefeated;
   od.onDefeated=function(enemy,killer){
-    oldDefeated.call(this,enemy,killer);
+    if(typeof oldDefeated==="function")oldDefeated.call(this,enemy,killer);
     if(enemy&&enemy.isTimedValdrisEvent&&killer&&killer.faction==="player"){
       const reward=enemy.eventReward||{food:450,wood:350,gold:300,gems:25};
       Object.keys(reward).forEach(k=>O.resources[k]=(O.resources[k]||0)+reward[k]);
