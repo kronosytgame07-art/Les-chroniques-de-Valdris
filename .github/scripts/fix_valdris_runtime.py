@@ -356,7 +356,9 @@ for match in reversed(wall_buttons[1:]):
     html = html[:match.start()] + html[match.end():]
 if 'id="vact-wall"' not in html:
     replace_once('<button class="btn btn-success" id="vact-upgrade">⬆ Améliorer</button>','<button class="btn btn-success" id="vact-upgrade">⬆ Améliorer</button><button class="btn btn-ghost" id="vact-wall">🧱 Remparts</button>',"restore wall upgrade action")
-html = html.replace("</body>", "<script>\n" + gameplay_js + "\n</script>\n</body>")
+script_end = html.rfind("</script>")
+if script_end < 0: raise SystemExit("application script closing tag missing for progression")
+html = html[:script_end] + "\\n" + gameplay_js + "\\n" + html[script_end:]
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
