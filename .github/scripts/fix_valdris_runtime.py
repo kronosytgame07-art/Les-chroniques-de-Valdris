@@ -482,7 +482,7 @@ gameplay_js += r"""
         shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\\n#ifdef USE_UV\\n  float valdrisBrush = 0.975 + 0.025 * sin(vUv.x * 91.0 + sin(vUv.y * 57.0)) * sin(vUv.y * 83.0);\\n  diffuseColor.rgb *= valdrisBrush;\\n#endif");
       }
       if(shader.fragmentShader.includes("#include <opaque_fragment>")){
-        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>","gl_FragColor.rgb = floor(gl_FragColor.rgb * 5.0 + 0.5) / 5.0;\\n#include <opaque_fragment>");
+        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>","#include <opaque_fragment>\\ngl_FragColor.rgb = floor(gl_FragColor.rgb * 5.0 + 0.5) / 5.0;");
       }
     };
     material.customProgramCacheKey=()=>"valdris-cartoon-fantasy-v1";
