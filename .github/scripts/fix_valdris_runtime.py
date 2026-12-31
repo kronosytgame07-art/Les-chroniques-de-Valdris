@@ -73,7 +73,8 @@ if "valdrisWildlifeGroups_2026" not in html:
     if html.count(old_roaming)==0: raise SystemExit("Wildlife insertion point missing")
     html=html.replace(old_roaming,new_roaming,1)
 else:
-    html=html.replace('for(let i=0;i<7;i++)spawnRoamingGroup(i<3?\\\"mammoth\\\":i<5?\\\"behemoth\\\":\\\"horde\\\",i);', 'for(let i=0;i<15;i++)spawnRoamingGroup(i<6?\\\"mammoth\\\":i<10?\\\"behemoth\\\":\\\"horde\\\",i);')
+    replace_once('for(let i=0;i<7;i++)spawnRoamingGroup(i<3?', 'for(let i=0;i<15;i++)spawnRoamingGroup(i<6?', "increase roaming group count")
+    replace_once('i<5?"behemoth"', 'i<10?"behemoth"', "increase roaming behemoth count")
 
 
 # Rival lords must begin from the same empty town-hall state and resource stock as the player.
