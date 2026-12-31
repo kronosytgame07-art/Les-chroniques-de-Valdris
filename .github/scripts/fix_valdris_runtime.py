@@ -55,8 +55,6 @@ replace_once('const G=[{id:"gold_1"', 'const G=[{id:"gold_1"', "resource node an
 replace_once('];G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', '];for(let k=0;k<84;k++){const x=-560+(k*173%1120),z=-550+(k*293%1100);if(Wn(x,z)||Math.hypot(x-40,z-30)<105||Math.hypot(x+38,z+34)<105||Math.hypot(x+34,z-32)<90)continue;const kind=["gold","food","wood","mana"][k%4],id="frontier_"+k,name=kind==="gold"?"Filon des Confins":kind==="food"?"Prairie Fertile":kind==="wood"?"Bois Ancien":"Cristaux Arcanes",model=kind==="food"?"bld_farm":kind==="wood"?"env_tree_oak":"res_gold",color=kind==="gold"?"#f7da88":kind==="food"?"#8de07a":kind==="wood"?"#63cc7b":"#4dd4f0";G.push({id,type:kind,name,model,h:kind==="wood"?6:3.5,x,z,amount:900,maxAmount:900,color})}G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', "scatter resource deposits across the enlarged continents")
 
 
-# Economic research: production, gathering and construction speed.
-replace_once('const key="valdris-unit-technologies-v1";','const key="valdris-unit-technologies-v1";window.valdrisTechLevel=k=>Math.min(5,Math.max(0,Number(levels[k])||0));',"expose research levels to economy and construction")
 replace_once(
 'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01}',
 'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01},foodTech:{name:"Agriculture",icon:"🌾",building:"farm",buildingName:"Ferme",damage:1,speed:1,resource:"food",bonus:.12},woodTech:{name:"Sylviculture",icon:"🌲",building:"windmill",buildingName:"Moulin & Scierie",damage:1,speed:1,resource:"wood",bonus:.12},goldTech:{name:"Métallurgie minière",icon:"⛏️",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"gold",bonus:.12},harvestTech:{name:"Outils de récolte",icon:"🪓",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"harvest",bonus:.12},buildTech:{name:"Ingénierie",icon:"🏗️",building:"academy",buildingName:"Académie Royale",damage:1,speed:1,resource:"construction",bonus:.12}',
@@ -69,22 +67,22 @@ r"""<p>'+(d.resource==="construction"?"Vitesse de construction":d.resource==="ha
 )
 replace_once(
 'const duration=Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)));',
-'const buildBonus=1+((window.valdrisTechLevel&&window.valdrisTechLevel("buildTech"))||0)*.12;const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/buildBonus));',
+'const buildBonus=1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.buildTech)||0))}catch(e){return 0}})()*.12;const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/buildBonus));',
 "apply engineering research to building time"
 )
 replace_once(
 'const duration=Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)));',
-'const buildBonus=1+((window.valdrisTechLevel&&window.valdrisTechLevel("buildTech"))||0)*.12;const duration=Math.max(45,Math.round(Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)))/buildBonus));',
+'const buildBonus=1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.buildTech)||0))}catch(e){return 0}})()*.12;const duration=Math.max(45,Math.round(Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)))/buildBonus));',
 "apply engineering research to upgrade time"
 )
 replace_once(
 'const rates={food:.035+farms*.085,wood:.018+woodworks*.075,gold:.008+mines*.045,mana:.004+arcane*.025};',
-'const tech=k=>1+((window.valdrisTechLevel&&window.valdrisTechLevel(k))||0)*.12;const rates={food:(.035+farms*.085)*tech("foodTech"),wood:(.018+woodworks*.075)*tech("woodTech"),gold:(.008+mines*.045)*tech("goldTech"),mana:.004+arcane*.025};',
+'const tech=k=>1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.[k])||0))}catch(e){return 0}})()*.12;const rates={food:(.035+farms*.085)*tech("foodTech"),wood:(.018+woodworks*.075)*tech("woodTech"),gold:(.008+mines*.045)*tech("goldTech"),mana:.004+arcane*.025};',
 "apply economic research to passive production"
 )
 replace_once(
 'amount*(O.sanctuaryOwner==="player"?1.2:1)',
-'amount*(O.sanctuaryOwner==="player"?1.2:1)*(1+((window.valdrisTechLevel&&window.valdrisTechLevel("harvestTech"))||0)*.12)',
+'amount*(O.sanctuaryOwner==="player"?1.2:1)*(1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.harvestTech)||0))}catch(e){return 0}})()*.12)',
 "apply harvesting research to map extraction"
 )
 # Mountain chains and a lake basin on the enlarged continent.
