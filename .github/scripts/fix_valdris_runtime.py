@@ -76,6 +76,9 @@ else:
     old_roam_count='for(let i=0;i<7;i++)spawnRoamingGroup(i<3?';new_roam_count='for(let i=0;i<15;i++)spawnRoamingGroup(i<6?';
 if old_roam_count in html: html=html.replace(old_roam_count,new_roam_count,1)
 elif new_roam_count not in html: raise SystemExit("Roaming group count anchor missing")
+old_behemoth='i<5?"behemoth"';new_behemoth='i<10?"behemoth"'
+if old_behemoth in html: html=html.replace(old_behemoth,new_behemoth,1)
+elif new_behemoth not in html: raise SystemExit("Roaming behemoth anchor missing")
 
 
 # Rival lords must begin from the same empty town-hall state and resource stock as the player.
