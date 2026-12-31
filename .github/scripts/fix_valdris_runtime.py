@@ -1191,7 +1191,9 @@ elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
 
 debug_scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
 for debug_i, debug_script in enumerate(debug_scripts):
-    print("DEBUG_SCRIPT", debug_i, "LENGTH", len(debug_script), "TAIL_BEGIN\\n" + debug_script[-5000:] + "\\nTAIL_END")
+    if debug_i == 1:
+        lines = debug_script.splitlines()
+        print("DEBUG_MAIN_LAST_LINES\\n" + "\\n".join(str(max(1,len(lines)-55)+i)+": "+line for i,line in enumerate(lines[-55:])) + "\\nDEBUG_MAIN_END")
 path.write_text(html, encoding="utf-8")
 
 path.write_text(html, encoding="utf-8")
