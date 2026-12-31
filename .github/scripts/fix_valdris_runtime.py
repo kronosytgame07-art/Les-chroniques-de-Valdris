@@ -8,7 +8,7 @@ original = html
 def replace_once(old, new, label):
     global html
     count = html.count(old)
-    if count == 0 and html.count(new) == 1:
+    if count == 0 and html.count(new) >= 1:
         return
     if count != 1:
         raise SystemExit(f"{label}: occurrence attendue 1, trouvée {count}")
