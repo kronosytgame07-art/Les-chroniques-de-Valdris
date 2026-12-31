@@ -886,6 +886,38 @@ if old_rival_power in html:
 elif new_rival_power not in html:
     raise SystemExit("Rival power calculation anchor missing")
 
+# All ordinary town buildings occupy a consistent 2x2 footprint (four grid cells), like barracks.
+replace_once(
+    'farm:{type:"farm",name:"Ferme de Blé Doré",icon:"🌾",wCells:1,dCells:1,maxH:2.6,model:"bld_farm",desc:"+35% production de Nourriture/niv. Compacte : 1×1 case."',
+    'farm:{type:"farm",name:"Ferme de Blé Doré",icon:"🌾",wCells:2,dCells:2,maxH:2.6,model:"bld_farm",desc:"+35% production de Nourriture/niv. Empreinte : 2×2 cases."',
+    "farm four-cell footprint"
+)
+replace_once(
+    'windmill:{type:"windmill",name:"Moulin & Scierie",icon:"🪵",wCells:1,dCells:1,maxH:4.8,model:"bld_windmill",desc:"+35% production de Bois & Or/niv. Compacte : 1×1 case."',
+    'windmill:{type:"windmill",name:"Moulin & Scierie",icon:"🪵",wCells:2,dCells:2,maxH:4.8,model:"bld_windmill",desc:"+35% production de Bois & Or/niv. Empreinte : 2×2 cases."',
+    "windmill four-cell footprint"
+)
+replace_once(
+    'house:{type:"house",name:"Quartier des Colons",icon:"🏠",wCells:1,dCells:1,maxH:3.4,model:"bld_house",desc:"+1 500 capacité max par Légion. Compact : 1×1 case."',
+    'house:{type:"house",name:"Quartier des Colons",icon:"🏠",wCells:2,dCells:2,maxH:3.4,model:"bld_house",desc:"+1 500 capacité max par Légion. Empreinte : 2×2 cases."',
+    "house four-cell footprint"
+)
+replace_once(
+    'tower:{type:"tower",name:"Tour de Guet",icon:"🗼",wCells:1,dCells:1,maxH:5.4,model:"bld_tower",desc:"+1 200 Puissance & défense de cité. Compacte : 1×1 case."',
+    'tower:{type:"tower",name:"Tour de Guet",icon:"🗼",wCells:2,dCells:2,maxH:5.4,model:"bld_tower",desc:"+1 200 Puissance & défense de cité. Empreinte : 2×2 cases."',
+    "tower four-cell footprint"
+)
+replace_once(
+    'add("market",{type:"market",name:"Grand Marché Royal",icon:"🏪",wCells:2,dCells:1,',
+    'add("market",{type:"market",name:"Grand Marché Royal",icon:"🏪",wCells:2,dCells:2,',
+    "market four-cell footprint"
+)
+replace_once(
+    'add("mage_tower",{type:"mage_tower",name:"Tour des Arcanes",icon:"🔮",wCells:1,dCells:2,',
+    'add("mage_tower",{type:"mage_tower",name:"Tour des Arcanes",icon:"🔮",wCells:2,dCells:2,',
+    "mage tower four-cell footprint"
+)
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
 
