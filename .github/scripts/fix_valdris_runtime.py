@@ -117,5 +117,38 @@ if chat_drawer_css.strip() not in html:
     if idx < 0: raise SystemExit("style closing tag missing for chat drawer")
     html = html[:idx] + chat_drawer_css + html[idx:]
 
+# Put the mobile chat trigger directly below the Events action; keep the drawer on the upper-right edge.
+replace_once(
+    '      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\\n      <button class="hud-btn panel" id="btn-lore"',
+    '      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\\n      <button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">⌄</button>\\n      <button class="hud-btn panel" id="btn-lore"',
+    "move chat trigger below events"
+)
+replace_once(
+    '      <button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">›</button>\\n      <div class="chat-header"',
+    '      <div class="chat-header"',
+    "remove chat trigger from bottom dock"
+)
+old_chat_handlers = 'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0;or()}};document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0}else{O.chat.collapsed=!0}or()};'
+new_chat_handler = 'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),b=document.getElementById("chat-edge-toggle"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);b.textContent=opening?"⌃":"⌄";b.setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");b.title=opening?"Fermer le chat":"Ouvrir le chat";O.chat.collapsed=!opening;if(opening)O.chat.unread=0;or()};'
+if old_chat_handlers in html:
+    html = html.replace(old_chat_handlers, new_chat_handler, 1)
+elif new_chat_handler not in html:
+    raise SystemExit("chat toggle handler not found")
+chat_top_right_css = '''
+/* Keep the chat launcher below Events and the drawer clear of the build controls. */
+@media(max-width:760px){
+  .chat-edge-toggle{display:flex;position:fixed;top:44px;right:70px;z-index:45;width:32px;height:32px;padding:0;align-items:center;justify-content:center;border:1px solid var(--gold-bright);border-radius:8px;background:linear-gradient(180deg,#ebd07f,#b98f35);color:#161004;font-size:20px;font-weight:900;line-height:1;box-shadow:0 3px 12px #0008;cursor:pointer}
+  .chat-widget{display:flex;position:fixed;top:84px;right:5px;left:auto;bottom:auto;z-index:44;width:min(280px,82vw);max-width:82vw;overflow:hidden;border-radius:12px;transform:translateX(calc(100% + 12px));transition:transform .24s ease;box-shadow:0 8px 26px #000000a8;max-height:calc(100dvh - 110px)}
+  .chat-widget.chat-drawer-open{transform:translateX(0)}
+  .chat-widget .chat-header,.chat-widget .chat-preview,.chat-widget .chat-body,.chat-widget .chat-quick,.chat-widget .chat-input-row{background-color:#101a29}
+  .chat-widget .chat-body{height:clamp(100px,22vh,170px);min-height:90px}
+}
+@media(min-width:761px){.chat-edge-toggle{display:none}}
+'''
+if chat_top_right_css.strip() not in html:
+    idx = html.rfind('</style>')
+    if idx < 0: raise SystemExit("style closing tag missing for chat positioning")
+    html = html[:idx] + chat_top_right_css + html[idx:]
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
