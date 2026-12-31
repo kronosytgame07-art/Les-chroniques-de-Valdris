@@ -78,11 +78,10 @@ replace_once(
 'const tech=k=>1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.[k])||0))}catch(e){return 0}})()*.12;const rates={food:(.035+farms*.085)*tech("foodTech"),wood:(.018+woodworks*.075)*tech("woodTech"),gold:(.008+mines*.045)*tech("goldTech"),mana:.004+arcane*.025};',
 "apply economic research to passive production"
 )
-replace_once(
-'amount*(O.sanctuaryOwner==="player"?1.2:1)',
-'amount*(O.sanctuaryOwner==="player"?1.2:1)*(1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.harvestTech)||0))}catch(e){return 0}})()*.12)',
-"apply harvesting research to map extraction"
-)
+old_harvest="amount*(O.sanctuaryOwner===\"player\"?1.2:1)"
+new_harvest="amount*(O.sanctuaryOwner===\"player\"?1.2:1)*(1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem(\"valdris-unit-technologies-v1\")||\"{}\").levels?.harvestTech)||0))}catch(e){return 0}})()*.12)"
+if html.count(old_harvest)==0 and html.count(new_harvest)==0: raise SystemExit("Harvest multiplier insertion point missing")
+html=html.replace(old_harvest,new_harvest)
 # Mountain chains and a lake basin on the enlarged continent.
 replace_once(
 'let a=Math.sin(s*.045)*Math.cos(e*.045)*1.15+Math.sin((s+e)*.025)*.65;const o=Math.abs(s-Ni(e));',
