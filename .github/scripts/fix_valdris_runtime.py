@@ -54,7 +54,7 @@ replace_once('window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.
 replace_once('i.shadow.mapSize.set(512,512)','i.shadow.mapSize.set(1024,1024)',"shadow map resolution")
 replace_once('ei.shadowMap.type=el;','ei.shadowMap.type=_d;',"soft shadow filtering")
 replace_once('Ee.update(Cn,O.time)','Ee.update(Cn,O.time,i)',"building update delta")
-replace_once('update(e){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach','update(e,t=0,n=0){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach',"building update signature")
+replace_once('update(e){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach','update(e,elapsed=0,delta=0){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach',"building update signature")
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
