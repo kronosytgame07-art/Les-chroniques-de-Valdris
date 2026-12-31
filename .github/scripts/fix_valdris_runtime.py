@@ -820,5 +820,27 @@ html = re.sub(r'<style id="valdris-comic-panels">[\s\S]*?</style>', "", html, co
 html = re.sub(r'<style id="valdris-comic-real-art">[\s\S]*?</style>', "", html, count=1)
 html = html.replace("</head>", comic_css + "\n" + comic_image_css + "\n</head>", 1)
 
+
+# Make economic technology effects real in the active economy and construction loops.
+harvest_factor='(1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.harvestTech)||0))}catch(e){return 0}})()*.12)'
+while harvest_factor+harvest_factor in html:
+    html=html.replace(harvest_factor+harvest_factor,harvest_factor)
+dv_pattern=r'function Dv\(s\)\{const e=Ee\?Ee\.getBonuses\(\):\{foodBonus:0,woodBonus:0\};O\.resources\.food\+=3\.2\*\(1\+e\.foodBonus\)\*s,O\.resources\.wood\+=3\.2\*\(1\+e\.woodBonus\)\*s,O\.resources\.gold\+=2\.4\*\(1\+e\.woodBonus\*\.7\)\*s,O\.resources\.mana\+=1\.6\*s'
+dv_new='function Dv(s){const e=Ee?Ee.getBonuses():{foodBonus:0,woodBonus:0};const tech=k=>{try{return 1+Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.[k])||0))*.12}catch(e){return 1}};O.resources.food+=3.2*(1+e.foodBonus)*tech("foodTech")*s,O.resources.wood+=3.2*(1+e.woodBonus)*tech("woodTech")*s,O.resources.gold+=2.4*(1+e.woodBonus*.7)*tech("goldTech")*s,O.resources.mana+=1.6*s'
+html,dv_count=re.subn(dv_pattern,dv_new,html,count=1)
+if dv_count==0 and dv_new not in html: raise SystemExit("Economic production loop not found")
+build_pattern=r'const duration=Math\.min\(360,Math\.max\(60,Math\.round\(60\+\(spec\.cost\.food\+spec\.cost\.wood\+spec\.cost\.gold\)/20\)\)\);'
+build_new='const engineering=1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.buildTech)||0))*.12}catch(e){return 0}})();const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/engineering));'
+html,build_count=re.subn(build_pattern,build_new,html,count=1)
+if build_count==0 and build_new not in html: raise SystemExit("Construction duration not found")
+html=html.replace('unitType:l.id==="rival1"?"infantry":"mages"','unitType:"infantry"')
+html=html.replace('range:l.id==="rival1"?3.2:10','range:3.2')
+malakor_pattern=r'R\("bld_barracks",44,24,5\.6,\{tintMainHex:x,rotY:-1\.1,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival1",name:"Bastion de Malakor"\}\}\),R\("bld_tower",34,24,6\.6,\{tintMainHex:x,castShadow:!1\}\),R\("bld_house",45,35,4\.2,\{tintMainHex:x,rotY:2\.2,castShadow:!1\}'
+morwenna_pattern=r'R\("bld_archery",-33,-28,5\.6,\{tintMainHex:T,rotY:\.6,castShadow:!1,interact:\{kind:"ai_city",lordId:"rival2",name:"Cité de Morwenna"\}\}\),R\("bld_tower",-44,-28,6\.6,\{tintMainHex:T,castShadow:!1\}\),R\("bld_windmill",-44,-39,6\.8,\{tintMainHex:T,castShadow:!1\}'
+html,nm=re.subn(malakor_pattern,"",html,count=1)
+html,nn=re.subn(morwenna_pattern,"",html,count=1)
+if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bld_archery",-33,-28,5.6' not in html):
+    raise SystemExit("Could not clear rival prebuilt structures")
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
