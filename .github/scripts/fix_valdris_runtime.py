@@ -854,12 +854,6 @@ if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bl
 html=re.sub(r'((?:const )?valdrisWildlifeGroups_2026=\[\];.*?)(?=const oldEventsPanel=ad;)',r'(()=>{\1})();',html,flags=re.S)
 
 
-# Prevent repeated application of the harvest bonus in nested event wrappers.
-while harvest_factor+"*"+harvest_factor in html:
-    html=html.replace(harvest_factor+"*"+harvest_factor,harvest_factor)
-# Ensure all roaming groups include the intended mammoth / behemoth / horde mix.
-html=html.replace('i<5?"behemoth"','i<10?"behemoth"')
-
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
 
