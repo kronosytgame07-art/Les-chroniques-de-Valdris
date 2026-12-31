@@ -15,5 +15,45 @@
 </head>
 <body>
   <iframe id="game" src="chroniques_de_valdris_3d.html" title="Chroniques de Valdris" allow="fullscreen; gamepad" allowfullscreen></iframe>
+
+  <style>
+    #valdris-music-toggle{position:fixed;z-index:10;right:12px;top:12px;width:42px;height:42px;border:1px solid #c69b52;border-radius:11px;background:#0d1723ed;color:#f5d58b;font-size:20px;box-shadow:0 4px 14px #0008;cursor:pointer}
+    #valdris-music-box{position:fixed;z-index:11;right:12px;top:62px;width:min(270px,calc(100vw - 24px));padding:12px;background:#0d1723f5;color:#f5e8c8;border:1px solid #c69b52;border-radius:12px;box-shadow:0 8px 26px #0009;font:12px/1.4 system-ui,sans-serif}
+    #valdris-music-box[hidden]{display:none}
+    #valdris-music-box header{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:9px}
+    #valdris-music-box select,#valdris-music-box button{background:#1b2c40;color:#f8edcf;border:1px solid #8e7548;border-radius:7px;padding:8px;font:inherit}
+    #valdris-music-box select{width:100%;margin-bottom:9px}
+    #valdris-music-box .music-controls{display:flex;align-items:center;gap:8px}
+    #valdris-music-box input{flex:1;min-width:0;accent-color:#d8ad60}
+    @media(max-width:620px){#valdris-music-toggle{top:8px;right:8px;width:36px;height:36px}#valdris-music-box{top:50px;right:8px}}
+  </style>
+  <button id="valdris-music-toggle" type="button" aria-label="Musique" aria-expanded="false" title="Musique">♫</button>
+  <section id="valdris-music-box" hidden aria-label="Réglages musicaux">
+    <header><span>♫ MUSIQUE DE VALDRIS</span><button id="valdris-music-close" type="button" aria-label="Fermer">✕</button></header>
+    <select id="valdris-music-track" aria-label="Choisir une musique">
+      <option value="Ashes%20of%20the%20Forest.mp3">Ashes of the Forest · Exploration</option>
+      <option value="Ashes%20of%20the%20Fallen%20Kingdom.mp3">Ashes of the Fallen Kingdom · Épique</option>
+      <option value="Ruinas%20Olvidadas.mp3">Ruinas Olvidadas · Ruines</option>
+    </select>
+    <div class="music-controls"><button id="valdris-music-play" type="button">▶ Écouter</button><label for="valdris-music-volume">Volume</label><input id="valdris-music-volume" type="range" min="0" max="100" value="35"></div>
+    <audio id="valdris-music-audio" preload="none" loop></audio>
+  </section>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const toggle=$('valdris-music-toggle'), box=$('valdris-music-box');
+      const track=$('valdris-music-track'), audio=$('valdris-music-audio');
+      const play=$('valdris-music-play'), volume=$('valdris-music-volume');
+      const setTrack=()=>{const url=new URL(track.value,document.baseURI).href;if(audio.src!==url)audio.src=url;};
+      toggle.addEventListener('click',()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));});
+      $('valdris-music-close').addEventListener('click',()=>{box.hidden=true;toggle.setAttribute('aria-expanded','false');});
+      play.addEventListener('click',async()=>{if(audio.paused){setTrack();try{await audio.play();}catch(e){play.textContent='▶ Réessayer';}}else audio.pause();});
+      track.addEventListener('change',()=>{const playing=!audio.paused;setTrack();if(playing)audio.play().catch(()=>{});});
+      volume.addEventListener('input',()=>audio.volume=Number(volume.value)/100);
+      audio.volume=.35;
+      audio.addEventListener('play',()=>play.textContent='Ⅱ Pause');
+      audio.addEventListener('pause',()=>play.textContent='▶ Écouter');
+    })();
+  </script>
 </body>
 </html>
