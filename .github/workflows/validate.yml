@@ -122,4 +122,5 @@ jobs:
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
           for script in /tmp/valdris-app-*.js; do node --check "$script"; done
+          node --check src/valdris-core.js
           node --check src/valdris-runtime.js
