@@ -68,3 +68,36 @@ test("camera bounds derive from the 1280 world and shadows follow the camera", (
   assert.match(core, /window\.__VALDRIS_SUN_LIGHT__/);
   assert.doesNotMatch(core, /O\.viewMode==="village"\?18:66/);
 });
+
+test("WorldMap is the shared source for 3 rivers, 4 lakes and 11 bridge crossings", () => {
+  assert.match(core, /const WORLD_RIVERS=\[/);
+  assert.match(core, /WORLD_LAKES=\[/);
+  assert.match(core, /WORLD_BRIDGES=\[/);
+  assert.equal((core.match(/\.\.\.\[-420,-140,140,420\]\.map/g) || []).length, 2);
+  assert.equal((core.match(/\.\.\.\[-360,0,360\]\.map/g) || []).length, 1);
+  assert.match(core, /getHeight\(x,z\)\{return qn\(x,z\)\}/);
+  assert.match(core, /isWater\(x,z\)\{/);
+  assert.match(core, /isPassable\(x,z\)\{/);
+  assert.match(core, /getBiome\(x,z\)\{/);
+  assert.match(core, /getBridges\(\)\{return WORLD_BRIDGES\}/);
+  assert.match(core, /function valdrisIsWater\(s,e\)\{return WorldMap\.isWater\(s,e\)\}/);
+});
+
+test("bridge collision, terrain height, rendered deck and minimap use identical bridge dimensions", () => {
+  assert.match(core, /halfWidth:9\.5,halfDepth:4\.2/);
+  assert.match(core, /Math\.abs\(x-b\.x\)<=b\.halfWidth&&Math\.abs\(z-b\.z\)<=b\.halfDepth/);
+  assert.match(core, /bridge\?qn\(s,e\)\+bridge\.deckOffset/);
+  assert.match(core, /new qt\(bridge\.halfWidth\*2,\.7,bridge\.halfDepth\*2\)/);
+  assert.match(core, /for\(const bridge of WorldMap\.getBridges\(\)\)/);
+  assert.match(core, /for\(const river of WorldMap\.rivers\)/);
+  assert.match(core, /for\(const lake of WorldMap\.lakes\)/);
+});
+
+test("bridge control rewards gold and environment uses correct biome assets", () => {
+  assert.match(core, /WorldMap\.updateControl\(s,cn\)/);
+  assert.match(core, /getBridgeBonus\("player"\)/);
+  assert.match(core, /Qr\("env_rock"/);
+  assert.match(core, /"env_tree_pine1"/);
+  assert.match(core, /"env_tree_autumn"/);
+  assert.match(core, /"env_tree_pine2"/);
+});
