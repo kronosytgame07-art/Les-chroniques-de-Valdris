@@ -59,11 +59,10 @@ old_economy_defs="mages:{name:\"Mages\",icon:\"🔮\",building:\"mage_tower\",bu
 new_economy_defs="mages:{name:\"Mages\",icon:\"🔮\",building:\"mage_tower\",buildingName:\"Tour des Arcanes\",damage:1.16,speed:1.01},foodTech:{name:\"Agriculture\",icon:\"🌾\",building:\"farm\",buildingName:\"Ferme\",damage:1,speed:1,resource:\"food\",bonus:.12},woodTech:{name:\"Sylviculture\",icon:\"🌲\",building:\"windmill\",buildingName:\"Moulin & Scierie\",damage:1,speed:1,resource:\"wood\",bonus:.12},goldTech:{name:\"Métallurgie minière\",icon:\"⛏️\",building:\"market\",buildingName:\"Grand Marché\",damage:1,speed:1,resource:\"gold\",bonus:.12},harvestTech:{name:\"Outils de récolte\",icon:\"🪓\",building:\"market\",buildingName:\"Grand Marché\",damage:1,speed:1,resource:\"harvest\",bonus:.12},buildTech:{name:\"Ingénierie\",icon:\"🏗️\",building:\"academy\",buildingName:\"Académie Royale\",damage:1,speed:1,resource:\"construction\",bonus:.12}"
 if html.count(old_economy_defs)==0 and html.count(new_economy_defs)==0: raise SystemExit("Economic technology insertion point missing")
 html=html.replace(old_economy_defs,new_economy_defs)
-replace_once(
-r"""<p>Attaque +'+Math.round((Math.pow(d.damage,lv)-1)*100)+'% · Vitesse +'+Math.round((Math.pow(d.speed,lv)-1)*100)+'%</p>""",
-r"""<p>'+(d.resource==="construction"?"Vitesse de construction":d.resource==="harvest"?"Vitesse de récolte":d.resource?"Production de "+({food:"nourriture",wood:"bois",gold:"or"}[d.resource]||d.resource):"Attaque")+' +'+Math.round((Math.pow(d.resource?1+d.bonus:d.damage,lv)-1)*100)+'%'+(d.resource&&d.resource!=="construction"&&d.resource!=="harvest"?"":" · Bonus permanent")+'</p>""",
-"show the correct economic technology effect"
-)
+old_economy_label="<p>Attaque +'+Math.round((Math.pow(d.damage,lv)-1)*100)+'% · Vitesse +'+Math.round((Math.pow(d.speed,lv)-1)*100)+'%</p>"
+new_economy_label="<p>'+(d.resource===\"construction\"?\"Vitesse de construction\":d.resource===\"harvest\"?\"Vitesse de récolte\":d.resource?\"Production de \"+({food:\"nourriture\",wood:\"bois\",gold:\"or\"}[d.resource]||d.resource):\"Attaque\")+' +'+Math.round((Math.pow(d.resource?1+d.bonus:d.damage,lv)-1)*100)+'%'+(d.resource&&d.resource!==\"construction\"&&d.resource!==\"harvest\"?\"\":\" · Bonus permanent\")+'</p>"
+if html.count(old_economy_label)==0 and html.count(new_economy_label)==0: raise SystemExit("Technology label insertion point missing")
+html=html.replace(old_economy_label,new_economy_label)
 replace_once(
 'const duration=Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)));',
 'const buildBonus=1+(()=>{try{return Math.min(5,Math.max(0,Number(JSON.parse(localStorage.getItem("valdris-unit-technologies-v1")||"{}").levels?.buildTech)||0))}catch(e){return 0}})()*.12;const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/buildBonus));',
