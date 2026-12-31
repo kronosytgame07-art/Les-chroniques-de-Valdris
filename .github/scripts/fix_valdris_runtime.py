@@ -71,7 +71,6 @@ r"""<p>Attaque +'+Math.round((Math.pow(d.damage,lv)-1)*100)+'% · Vitesse +'+Mat
 r"""<p>'+(d.resource==="construction"?"Vitesse de construction":d.resource==="harvest"?"Vitesse de récolte":d.resource?"Production de "+({food:"nourriture",wood:"bois",gold:"or"}[d.resource]||d.resource):"Attaque")+' +'+Math.round((Math.pow(d.resource?1+d.bonus:d.damage,lv)-1)*100)+'%'+(d.resource&&d.resource!=="construction"&&d.resource!=="harvest"?"":" · Bonus permanent")+'</p>""",
 "show the correct economic technology effect"
 )
-)
 replace_once(
 'const duration=Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)));',
 'const buildBonus=1+((window.valdrisTechLevel&&window.valdrisTechLevel("buildTech"))||0)*.12;const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/buildBonus));',
