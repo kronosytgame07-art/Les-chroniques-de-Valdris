@@ -100,5 +100,7 @@ jobs:
           git add chroniques_de_valdris_3d.html
           if ! git diff --cached --quiet; then
             git commit -m "Fix runtime cleanup and placement leaks"
+            git fetch origin "${{ github.head_ref }}"
+            git rebase FETCH_HEAD
             git push origin HEAD:${{ github.head_ref }}
           fi
