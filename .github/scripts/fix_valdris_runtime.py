@@ -657,7 +657,7 @@ comic_image_css = r'''<style id="valdris-comic-real-art">
 .comic-live-epilogue{font-style:italic}
 @media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:1664/928}.comic-live-bubble{font-size:clamp(6px,1.65vw,9px);line-height:1.05;padding:.7%}}
 </style>'''
-html = html.replace("</head>", comic_css + "\\n" + comic_image_css + "\\n</head>", 1)
+html = html.replace("</head>", comic_css + "\n" + comic_image_css + "\n</head>", 1)
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
