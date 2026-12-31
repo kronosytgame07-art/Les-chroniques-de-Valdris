@@ -73,6 +73,13 @@ replace_once('ei.shadowMap.type=el;','ei.shadowMap.type=_d;',"soft shadow filter
 replace_once('Ee.update(Cn,O.time)','Ee.update(Cn,O.time,i)',"building update delta")
 replace_once('update(e){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach','update(e,elapsed=0,delta=0){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach',"building update signature")
 
+# Do not close the WebAudio context immediately after starting the prologue transition tone.
+replace_once(
+    'tone(660,.16);if(audio&&audio.state==="running")audio.close().catch(()=>{});Ge(',
+    'tone(660,.16);Ge(',
+    "prologue transition audio"
+)
+
 # The comic prologue and its styles already exist in the source; preserve them unchanged.
 
 path.write_text(html, encoding="utf-8")
