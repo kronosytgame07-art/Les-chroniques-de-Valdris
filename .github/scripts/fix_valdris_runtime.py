@@ -106,6 +106,24 @@ replace_once(
 "give rival lords the same resource stock, building prerequisites and delayed first recruitment"
 )
 
+
+# Waterways are impassable except at the two existing stone bridges.
+replace_once('return river<5.8||lake<31}', 'const bridge=(Math.abs(e-12)<2.35||Math.abs(e+12)<2.35)&&Math.abs(s-Ni(e))<7.25;return river<5.8&&!bridge||lake<31}', "allow safe river crossings only on bridges")
+# Use clearly distinct desert, tundra, forest, grassland and alpine vertex palettes.
+const_palette = r'if\(X<14\)g\.setHex\(X<7\?6038290:3877414\);else if\(X<22\)g\.setHex\(5391675\)\.lerp\(new be\(4943925\),\(X-14\)/8\);else if\(Re>4\.8\)g\.setHex\(Re>8\.5\?14542060:7304056\);else if\(te<7\.8\)g\.setHex\(11047528\)\.lerp\(new be\(4879670\),Math\.max\(0,\(te-4\.2\)/3\.6\)\);else if\(le\)g\.setHex\(12099700\);else\{const Ae=Math\.sin\(ee\*\.14\)\*Math\.cos\(ae\*\.14\)\*\.5\+\.5;g\.setHex\(4617777\)\.lerp\(new be\(6525248\),Ae\)\}';
+const_palette_new = 'if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(Re>18)g.setHex(14542060);else if(Re>10)g.setHex(7304056);else if(te<7.8)g.setHex(11047528).lerp(new be(4879670),Math.max(0,(te-4.2)/3.6));else if(le)g.setHex(12099700);else if(valdrisClimate>.48)g.setHex(10072832);else if(valdrisClimate<-.48)g.setHex(6192768);else{const Ae=Math.sin(ee*.035)*Math.cos(ae*.031)*.5+.5;g.setHex(4617777).lerp(new be(6525248),Ae)}';
+html, palette_count = re.subn(const_palette, const_palette_new, html, count=1)
+if palette_count != 1 and const_palette_new not in html: raise SystemExit("Terrain biome palette insertion failed")
+# Rival armies are infantry until they have built the same barracks and train a first force.
+replace_once('unitType:l.id==="rival1"?"infantry":"mages"', 'unitType:"infantry"', "equal first AI unit type")
+replace_once('range:l.id==="rival1"?3.2:10', 'range:3.2', "equal first AI army range")
+# Remove the rival cities' prebuilt military and economy buildings; each starts with its town hall only.
+const_malakor = r'R\("bld_barracks",44,24,5\.6,\{tintMainHex:x,rotY:-1\.1,castShadow:!1\}\),R\("bld_tower",34,24,6\.6,\{tintMainHex:x,castShadow:!1\}\),R\("bld_house",45,35,4\.2,\{tintMainHex:x,rotY:2\.2,castShadow:!1\}\)';
+const_morwenna = r'R\("bld_archery",-33,-28,5\.6,\{tintMainHex:T,rotY:\.6,castShadow:!1\}\),R\("bld_tower",-44,-28,6\.6,\{tintMainHex:T,castShadow:!1\}\),R\("bld_windmill",-44,-39,6\.8,\{tintMainHex:T,castShadow:!1\}\)';
+html, rival_buildings_1 = re.subn(const_malakor, "", html, count=1)
+html, rival_buildings_2 = re.subn(const_morwenna, "", html, count=1)
+if rival_buildings_1 != 1 or rival_buildings_2 != 1: raise SystemExit("Could not remove rival prebuilt buildings")
+
 # Hard guards: keep the embedded GLB payload and exact model registry untouched.
 prefix = "window.__VALDRIS_GLB_B64__="
 def embedded_payload(source):
