@@ -647,7 +647,7 @@ comic_css = r'''<style id="valdris-comic-panels">
 @media(max-width:620px){.comic-book .comic-heading{padding-right:0;padding-top:34px}.comic-language{top:0;left:0;right:auto}.comic-panels{grid-template-columns:1fr}.comic-panel{min-height:155px}.comic-scene-figure{width:76px;height:100px;font-size:55px}.comic-speech{width:calc(100% - 66px);min-height:90px;padding:8px 10px}.comic-speech p{font-size:12px}.comic-role{font-size:8px}.comic-page-art{padding:7px}.comic-book .comic-controls{grid-template-columns:1fr 1fr}.comic-book #comic-sound{display:none}}
 @media(min-width:621px){.comic-panel{min-height:clamp(185px,21vw,250px)}}
 </style>'''
-html = html.replace("</head>", comic_css + "\n<style id=\"valdris-comic-real-art\">
+comic_image_css = r'''<style id="valdris-comic-real-art">
 .comic-page-art{position:relative;width:100%;aspect-ratio:1664/928;min-height:0;padding:0!important;overflow:hidden;background:#fff!important;border:3px solid #171b24;border-radius:7px;box-shadow:0 10px 28px #0008}
 .comic-page-art:before{display:none!important}
 .comic-page-illustration{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
@@ -656,7 +656,8 @@ html = html.replace("</head>", comic_css + "\n<style id=\"valdris-comic-real-art
 .comic-live-narration{font-style:italic}
 .comic-live-epilogue{font-style:italic}
 @media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:1664/928}.comic-live-bubble{font-size:clamp(6px,1.65vw,9px);line-height:1.05;padding:.7%}}
-</style>\n</head>", 1)
+</style>'''
+html = html.replace("</head>", comic_css + "\\n" + comic_image_css + "\\n</head>", 1)
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
