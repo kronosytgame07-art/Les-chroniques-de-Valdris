@@ -99,7 +99,6 @@ html=html.replace(old_roaming,new_roaming,1)
 const aiSpawnPattern = r'const e=O\.aiLords\.rival1,t=new Ui\(wn,Ht,Di,\{id:"ai_malakor_1".*?Oi\.push\(i\),cn\.push\(i\),';
 const aiSpawnReplacement = 'const e=O.aiLords.rival1,n=O.aiLords.rival2;';
 const aiSpawnCount = (html.match(new RegExp(aiSpawnPattern, "s")) || []).length;
-if (aiSpawnCount !== 1) raise_ai = aiSpawnCount;
 if aiSpawnCount !== 1: raise SystemExit("Rival starting armies pattern not unique: " + str(aiSpawnCount))
 html, aiSpawnCount = re.subn(aiSpawnPattern, aiSpawnReplacement, html, count=1, flags=re.S)
 if aiSpawnCount != 1: raise SystemExit("Could not equalize rival starting armies")
