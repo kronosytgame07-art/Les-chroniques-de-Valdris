@@ -92,15 +92,22 @@ jobs:
           PY
           node --check /tmp/valdris-app.js
 
-      - name: Publier les correctifs runtime sur la branche de la PR
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      - name: Enregistrer les correctifs runtime sur la branche source
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+actions@users.noreply.github.com"
           git add chroniques_de_valdris_3d.html
           if ! git diff --cached --quiet; then
-            git commit -m "Fix runtime cleanup and placement leaks"
-            git fetch origin "${{ github.head_ref }}"
-            git rebase FETCH_HEAD
-            git push origin HEAD:${{ github.head_ref }}
+            git commit -m "Fix runtime cleanup and mobile gameplay"
+            if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+              target="${{ github.head_ref }}"
+            else
+              target="${GITHUB_REF_NAME}"
+            fi
+            git fetch origin "$target"
+            git rebase "origin/$target"
+            git push origin "HEAD:$target"
+          else
+            echo "Aucun correctif runtime supplémentaire à enregistrer."
           fi
