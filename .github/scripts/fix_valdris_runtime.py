@@ -933,7 +933,7 @@ replace_once('speed:3.1,progress:0', 'speed:.62,progress:0', "caravan escort pac
 roaming_pattern = r'const roamingGroups=\[\];let roamIndex=0;function spawnRoamingGroup\(kind,index\)\{.*?\},18000\);'
 roaming_new = r'''const roamingGroups=[];function chooseWildlifeDestination(army){let x=0,z=0,tries=0;do{x=-560+Math.random()*1120;z=-550+Math.random()*1100;tries++}while((valdrisIsWater(x,z)||Math.hypot(x-army.pos.x,z-army.pos.z)<95)&&tries<45);if(!valdrisIsWater(x,z))army.orderMove(x,z)}function spawnRoamingGroup(kind,index){const mammoth=kind==="mammoth",boss=kind==="behemoth";let x=-500+(index*197%1000),z=-480+(index*311%960),tries=0;while(valdrisIsWater(x,z)&&tries++<30){x=-520+Math.random()*1040;z=-520+Math.random()*1040}if(valdrisIsWater(x,z))return null;const army=new Ui(wn,Ht,Di,{id:"valdris_roamer_"+index,name:mammoth?"Harde de Mammouths "+(index+1):boss?"Béhémoth Errant "+(index+1):"Horde des Confins "+(index+1),commanderName:mammoth?"Ancien Mammouth":boss?"Titan des Terres":"Chef de Horde",faction:"wildlife",unitType:mammoth?"mammoth":boss?"boss":"barbarians",badge:mammoth?"🐘":boss?"🦖":"☠",color:mammoth?0x72b8c8:boss?0x8c65ad:0xb94a43,hex:mammoth?"#72b8c8":boss?"#8c65ad":"#b94a43",tintHex:mammoth?0x72b8c8:boss?0x8c65ad:0xb94a43,cmdModel:mammoth?"event_mammoth":boss?"Dragon":"hero_malakor",maxTroops:mammoth?5200:boss?7800:6400,atkPerSec:mammoth?420:boss?980:520,range:mammoth?5:boss?12:3.5,speed:mammoth?4.1:boss?5.8:5.4,x,z});army.isRoamingWildlife=true;roamingGroups.push(army);Oi.push(army);cn.push(army);chooseWildlifeDestination(army);return army}for(let i=0;i<15;i++)spawnRoamingGroup(i<6?"mammoth":i<10?"behemoth":"horde",i);setInterval(()=>{roamingGroups.forEach(army=>{if(!army.alive||army.state==="defeated"||army.attackTarget)return;if(!army.moveTarget)chooseWildlifeDestination(army)})},1200);'''
 html, roam_count = re.subn(roaming_pattern, roaming_new, html, count=1, flags=re.S)
-if roam_count != 1 and roaming_new not in html and "valdris_continuous_roaming_v2" not in html:
+if roam_count != 1 and roaming_new not in html:
     raise SystemExit(f"Continuous wildlife scheduler replacement failed: {roam_count}")
 
 # Remove obsolete duplicate wildlife populations left by earlier runtime patch iterations.
@@ -1172,7 +1172,7 @@ if "Aperçu 3D du commandant indisponible" not in html:
     html = html[:script_end] + preview_js + html[script_end:]
 
 
-# Correct enemy clustering and give every AI lord the same 8x8 village footprint and full wall ring.
+# Spread the three initial barbarian armies across the enlarged world.
 replace_once('id:"barb_1",name:"Éclaireurs Barbares Niv.1",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:2400,atkPerSec:210,range:3,speed:6,x:-1,z:18',
 'id:"barb_1",name:"Éclaireurs Barbares Niv.1",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:2400,atkPerSec:210,range:3,speed:6,x:-330,z:210',"spread first barbarian camp")
 replace_once('id:"barb_2",name:"Horde Barbare Niv.2",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:6e3,atkPerSec:420,range:3,speed:6.2,x:16,z:4',
@@ -1182,20 +1182,6 @@ replace_once('id:"barb_3",name:"Raiders du Nord Niv.2",commanderName:"Chef Pilla
 replace_once('Ka(s,40,30,4,x,"west")','Ka(s,40,30,13.5,x,"west")',"Malakor full village walls")
 replace_once('Ka(s,-38,-34,4,T,"east")','Ka(s,-38,-34,13.5,T,"east")',"Morwenna full village walls")
 replace_once('Ka(wn,x,z,4,color,i%2?"east":"west")','Ka(wn,x,z,13.5,color,i%2?"east":"west")',"extra lords full village walls")
-
-# Reject locations too close to any already-created lord, not just the first three.
-old_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<36){'
-new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<36){'
-if old_spacing in html: html=html.replace(old_spacing,new_spacing,1)
-elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
-
-print("DEBUG_AI_SNIPPET\\n" + html[html.find("const extraLordNames")-700:html.find("const extraLordNames")+5000] + "\\nDEBUG_AI_END")
-debug_scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
-for debug_i, debug_script in enumerate(debug_scripts):
-    if debug_i == 1:
-        lines = debug_script.splitlines()
-        print("DEBUG_MAIN_LAST_LINES\\n" + "\\n".join(str(max(1,len(lines)-55)+i)+": "+line for i,line in enumerate(lines[-55:])) + "\\nDEBUG_MAIN_END")
-path.write_text(html, encoding="utf-8")
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
