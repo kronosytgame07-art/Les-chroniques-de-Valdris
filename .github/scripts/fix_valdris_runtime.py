@@ -38,39 +38,6 @@ replace_once(
 )
 
 
-# Expand the overworld to eight times its previous width and depth.
-replace_once('const yn=160,ja=yn/2;', 'const yn=1280,ja=yn/2;', "8x overworld dimensions")
-replace_once('const u=72,d=new Zn(yn,yn,u,u);', 'const u=288,d=new Zn(yn,yn,u,u);', "expanded terrain tessellation")
-replace_once('ct.clamp(Z.targetDist+s.deltaY*.02,16,62)', 'ct.clamp(Z.targetDist+s.deltaY*.02,24,260)', "expanded world zoom range")
-
-# Procedural continental relief: mountain ridges, broad valleys, river basin and biome variation.
-replace_once(
-'function qn(s,e){const t=Math.hypot(s-40,e-30),n=Math.hypot(s+38,e+34),i=Math.hypot(s+6,e+4),r=Math.hypot(s-34,e+32);let a=Math.sin(s*.045)*Math.cos(e*.045)*1.15+Math.sin((s+e)*.025)*.65;const o=Math.abs(s-Ni(e));if(o<7.8){const u=1-o/7.8;a-=Math.pow(u,1.7)*3.1}if(r<24){const u=Math.exp(-Math.pow((r-15.5)/3.8,2))*5.2,d=r<12.5?-.6:0;a+=u+d}const l=Math.max(Math.abs(s),Math.abs(e));l>62&&(a+=Math.pow((l-62)/14,1.75)*9.5);const c=Math.max(Math.abs(s+34),Math.abs(e-32));if(c<21){const u=Math.max(0,(c-16.5)/4.5);a=ct.lerp(1.6,a,u)}return t<17&&(a=ct.lerp(1.6,a,Math.max(0,(t-11)/6))),n<17&&(a=ct.lerp(1.7,a,Math.max(0,(n-11)/6))),i<10&&(a=ct.lerp(1.2,a,Math.max(0,(i-6)/4))),a}',
-'function qn(s,e){const t=Math.hypot(s-40,e-30),n=Math.hypot(s+38,e+34),i=Math.hypot(s+6,e+4),r=Math.hypot(s-34,e+32);const ridge=Math.pow(Math.max(0,Math.sin(s*.010+Math.sin(e*.006)*2)*Math.cos(e*.008)),2)*15;const detail=Math.sin(s*.031)*Math.cos(e*.027)*2.1+Math.sin((s+e)*.014)*1.7+Math.sin(s*.071+e*.043)*.65;const range=Math.max(0,1-Math.abs(e-(Math.sin(s*.004)*105+Math.sin(s*.012)*24))/34);let a=detail+ridge*range;const river=Math.abs(e-(Math.sin(s*.004)*105+Math.sin(s*.012)*24));if(river<10)a-=Math.pow(1-river/10,1.5)*3.8;const lake=Math.hypot(s-155,e+205);if(lake<46)a-=Math.pow(1-lake/46,2)*5.5;const volcanic=Math.hypot(s+270,e-235);if(volcanic<125)a+=Math.pow(1-volcanic/125,1.5)*18;const forestHills=Math.hypot(s-270,e-260);if(forestHills<170)a+=Math.sin(s*.035)*Math.cos(e*.03)*3.8;const l=Math.max(Math.abs(s),Math.abs(e));if(l>590)a+=Math.pow((l-590)/55,2)*15;const c=Math.max(Math.abs(s+34),Math.abs(e-32));if(c<21)a=ct.lerp(1.6,a,Math.max(0,(c-16.5)/4.5));return t<17&&(a=ct.lerp(1.6,a,Math.max(0,(t-11)/6))),n<17&&(a=ct.lerp(1.7,a,Math.max(0,(n-11)/6))),i<10&&(a=ct.lerp(1.2,a,Math.max(0,(i-6)/4))),a}',
-"continental terrain height function"
-)
-
-# Color the enlarged landmass by altitude and climate zones instead of stretching one green texture.
-replace_once(
-'if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(Re>4.8)g.setHex(Re>8.5?14542060:7304056);else if(te<7.8)g.setHex(11047528).lerp(new be(4879670),Math.max(0,(te-4.2)/3.6));else if(le)g.setHex(12099700);else{const Ae=Math.sin(ee*.14)*Math.cos(ae*.14)*.5+.5;g.setHex(4617777).lerp(new be(6525248),Ae)}',
-'const river=Math.abs(ae-(Math.sin(ee*.004)*105+Math.sin(ee*.012)*24)),lake=Math.hypot(ee-155,ae+205),volcano=Math.hypot(ee+270,ae-235),climate=Math.sin(ee*.004)*Math.cos(ae*.003);if(river<7.5||lake<37)g.setHex(2181191).lerp(new be(4048860),Math.max(0,Re+2)/8);else if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(volcano<125&&Re>7)g.setHex(Re>15?14542060:11935268);else if(Re>19)g.setHex(14542060);else if(Re>11)g.setHex(7304056);else if(Math.abs(ee-Ni(ae))<7.8)g.setHex(11047528);else if(climate>.48)g.setHex(10072832);else if(climate<-.48)g.setHex(6192768);else if(le)g.setHex(12099700);else g.setHex(4617777).lerp(new be(6525248),Math.sin(ee*.018)*Math.cos(ae*.017)*.5+.5)',
-"continental biome vertex colors"
-)
-
-# Add visible river branches and a lake surface. They sit slightly above the terrain waterline.
-replace_once(
-'s.add(L);const A=new Vt({color:16730900',
-'s.add(L);const riverMat=new Vt({color:2864319,roughness:.16,metalness:.18,transparent:!0,opacity:.88});for(const [rx,rz,rw,rl,ang] of [[0,0,13,900,.03],[210,120,8,360,-.38],[-240,-90,7,320,.42]]){const riverMesh=new Ve(new Zn(rw,rl,2,48),riverMat);riverMesh.rotation.x=-Math.PI/2;riverMesh.rotation.z=ang;riverMesh.position.set(rx,-.18,rz);s.add(riverMesh)}const lakeMesh=new Ve(new sr(42,64),riverMat);lakeMesh.rotation.x=-Math.PI/2;lakeMesh.position.set(155,-.12,-205);s.add(lakeMesh);const A=new Vt({color:16730900',
-"river and lake surfaces"
-)
-
-# Populate the distant continents with harvestable deposits in addition to the starter valley.
-replace_once(
-'G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}}),ae=new Ve(new xi(2.6,3,28),new bt({color:j.color,transparent:!0,opacity:.55,side:Tt}));ae.rotation.x=-Math.PI/2,ae.position.set(j.x,qn(j.x,j.z)+.12,j.z),s.add(ae),t.push({...j,pos:new I(j.x,Ut(j.x,j.z),j.z),mesh:ee,ring:ae})});',
-'G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}}),ae=new Ve(new xi(2.6,3,28),new bt({color:j.color,transparent:!0,opacity:.55,side:Tt}));ae.rotation.x=-Math.PI/2,ae.position.set(j.x,qn(j.x,j.z)+.12,j.z),s.add(ae),t.push({...j,pos:new I(j.x,Ut(j.x,j.z),j.z),mesh:ee,ring:ae})});for(let k=0;k<72;k++){const x=-560+(k*137%1120),z=-540+(k*251%1080),river=Math.abs(z-(Math.sin(x*.004)*105+Math.sin(x*.012)*24)),lake=Math.hypot(x-155,z+205);if(river<24||lake<52||Math.hypot(x+34,z-32)<90||Math.hypot(x-40,z-30)<85||Math.hypot(x+38,z+34)<85)continue;const kind=["gold","food","wood","mana"][k%4],model=kind==="food"?"bld_farm":kind==="wood"?"env_tree_oak":"res_gold",id="frontier_"+k,name=kind==="gold"?"Filon des Confins":kind==="food"?"Prairie Fertile":kind==="wood"?"Bois Ancien":"Cristaux Arcanes",color=kind==="gold"?"#f7da88":kind==="food"?"#8de07a":kind==="wood"?"#63cc7b":"#4dd4f0",mesh=R(model,x,z,kind==="food"?3:kind==="wood"?6:3.5,{castShadow:!1,interact:{kind:"resource",resId:id,name}}),ring=new Ve(new xi(2.6,3,28),new bt({color,transparent:!0,opacity:.5,side:Tt}));ring.rotation.x=-Math.PI/2;ring.position.set(x,qn(x,z)+.12,z);s.add(ring);t.push({id,type:kind,name,model,h:3.5,x,z,amount:900,maxAmount:900,color,pos:new I(x,Ut(x,z),z),mesh,ring})}',
-"frontier resource deposits"
-)
-
 # Hard guards: keep the embedded GLB payload and exact model registry untouched.
 prefix = "window.__VALDRIS_GLB_B64__="
 def embedded_payload(source):
