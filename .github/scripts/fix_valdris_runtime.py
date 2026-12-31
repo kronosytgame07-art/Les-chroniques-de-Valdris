@@ -571,17 +571,27 @@ comic_replacement = r'''function Nv(){
   const t=translations[lang],panels=t.lines[page];
   era.textContent=t.era;title.textContent=t.title;prev.textContent=t.prev;next.textContent=page===2?t.finish:t.next;sound.textContent=muted?t.sound:(lang==="fr"?"♫ Son : Activé":lang==="de"?"♫ Ton: Ein":lang==="es"?"♫ Sonido: Activado":"♫ Sound: On");start.textContent=t.finish;
   const comicImages=["./8017A33F-2E64-4A66-8915-D19B5A083D3C.jpeg","./5EE51035-AAC7-4EE3-81D4-55E47E45A0AB.jpeg","./87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg"];
-  const bubbleSlots=[
-   [{x:4,y:5,w:27,h:18},{x:65,y:5,w:29,h:18},{x:4,y:66,w:28,h:18},{x:66,y:66,w:29,h:18}],
-   [{x:4,y:5,w:27,h:18},{x:66,y:5,w:29,h:18},{x:4,y:73,w:29,h:17},{x:66,y:73,w:29,h:17}],
-   [{x:4,y:5,w:28,h:18},{x:67,y:5,w:28,h:18},{x:4,y:72,w:29,h:17},{x:67,y:72,w:28,h:17}]
+  const compactDialogue={
+   fr:[["Le Sanctuaire veille.","Les routes sont sûres.","Le Sceau nous protège.","Que la paix demeure."],["Le Caldeira se fissure !","Le Sceau se brise !","Évacuez les habitants !","Les mammouths fuient au Nord !"],["La Route d'Or est attaquée !","Malakor lève son armée.","Morwenna sauve Aurelia.","Nous rebâtirons Valdris !"]],
+   en:[["The Sanctuary watches.","The roads are safe.","The Seal protects us.","May peace endure."],["Caldeira is splitting!","The Seal is breaking!","Evacuate the people!","Mammoths flee north!"],["The Golden Road is under attack!","Malakor raises his army.","Morwenna saves Aurelia.","We will rebuild Valdris!"]],
+   de:[["Das Heiligtum wacht.","Die Wege sind sicher.","Das Siegel schützt uns.","Der Frieden bleibe."],["Caldeira bricht auf!","Das Siegel zerbricht!","Bringt alle in Sicherheit!","Die Mammuts fliehen nach Norden!"],["Die Goldene Straße wird überfallen!","Malakor sammelt sein Heer.","Morwenna rettet Aurelia.","Wir bauen Valdris wieder auf!"]],
+   es:[["El Santuario vela.","Los caminos son seguros.","El Sello nos protege.","Que perdure la paz."],["¡Caldeira se resquebraja!","¡El Sello se rompe!","¡Evacuad a la gente!","¡Los mamuts huyen al norte!"],["¡Atacan la Ruta Dorada!","Malakor reúne su ejército.","Morwenna salva Aurelia.","¡Reconstruiremos Valdris!"]]
+  };
+  const pageSlots=[
+   {intro:{x:44,y:11,w:11,h:11},lines:[{x:68,y:7,w:13,h:14},{x:18,y:52,w:12,h:12},{x:37,y:53,w:12,h:12},{x:77,y:53,w:13,h:12}]},
+   {lines:[{x:38,y:17,w:9,h:11},{x:65,y:7,w:11,h:13},{x:56,y:54,w:11,h:12},{x:80,y:53,w:11,h:12}]},
+   {intro:{x:14,y:31,w:9,h:11},lines:[{x:69,y:5,w:14,h:14},{x:18,y:52,w:12,h:12},{x:29,y:54,w:12,h:12},{x:64,y:52,w:12,h:12}],ending:{x:82,y:53,w:9,h:12}}
   ];
-  const slots=bubbleSlots[page]||bubbleSlots[0];
-  const bubbles=panels.map((p,i)=>{
-   const q=slots[i]||slots[slots.length-1];
-   const speaker=p.who,dialogue=p.say;
-   return '<div class="comic-live-bubble" style="left:'+q.x+'%;top:'+q.y+'%;width:'+q.w+'%;height:'+q.h+'%" aria-label="'+esc(speaker+': '+dialogue)+'"><span class="comic-bubble-speaker">'+esc(speaker)+'</span><span class="comic-bubble-dialogue">'+esc(dialogue)+'</span></div>';
+  const layout=pageSlots[page]||pageSlots[0],texts=compactDialogue[lang]||compactDialogue.fr;
+  const introText=({fr:"Valdris vivait en paix.",en:"Valdris lived in peace.",de:"Valdris lebte in Frieden.",es:"Valdris vivía en paz."})[lang]||"Valdris vivait en paix.";
+  const bubble=(q,content,extra)=>'<div class="comic-live-bubble '+(extra||'')+'" style="left:'+q.x+'%;top:'+q.y+'%;width:'+q.w+'%;height:'+q.h+'%">'+content+'</div>';
+  let bubbles=layout.intro?bubble(layout.intro,'<span class="comic-bubble-dialogue">'+esc(introText)+'</span>','comic-live-narration'):'';
+  bubbles+=panels.map((p,i)=>{
+   const q=layout.lines[i];if(!q)return '';
+   const line=(texts[page]||texts[0])[i]||p.say;
+   return bubble(q,'<span class="comic-bubble-speaker">'+esc(p.who)+'</span><span class="comic-bubble-dialogue">'+esc(line)+'</span>','');
   }).join("");
+  if(layout.ending){const ending=({fr:"Une nouvelle aube.",en:"A new dawn.",de:"Ein neuer Morgen.",es:"Un nuevo amanecer."})[lang]||"Une nouvelle aube.";bubbles+=bubble(layout.ending,'<span class="comic-bubble-dialogue">'+esc(ending)+'</span>','comic-live-narration');}
   board.innerHTML='<div class="comic-page-art comic-scene-'+page+'"><img class="comic-page-illustration" src="'+comicImages[page]+'" alt="'+esc(t.title+' — '+t.page+' '+(page+1))+'">'+bubbles+'</div>';
   dots.innerHTML=t.lines.map((_,i)=>'<button type="button" class="comic-dot '+(i===page?"is-active":i<page?"is-done":"is-locked")+'" data-page="'+i+'" aria-label="'+t.page+" "+(i+1)+'" aria-current="'+(i===page?"step":"false")+'"><span></span></button>').join("");
  }
@@ -649,10 +659,11 @@ comic_image_css = r'''<style id="valdris-comic-real-art">
 .comic-page-art:before{display:none!important}
 .comic-page-illustration{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
 .comic-panels,.comic-narration{display:none!important}
-.comic-live-bubble{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;padding:1.2% 1.5%;color:#171717;font-family:Georgia,serif;font-size:clamp(7px,.86vw,14px);font-weight:700;line-height:1.16;text-align:center;overflow-wrap:anywhere}
-.comic-bubble-speaker{display:block;font-size:.86em;font-weight:900;margin-bottom:.22em;text-decoration:underline;text-underline-offset:2px}
+.comic-live-bubble{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;padding:1% 1.2%;color:#171717;font-family:Georgia,serif;font-size:clamp(5px,.72vw,9px);font-weight:700;line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.comic-bubble-speaker{display:block;font-size:.68em;font-weight:900;line-height:1;margin-bottom:.12em}
 .comic-bubble-dialogue{display:block}
-@media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:16/9}.comic-live-bubble{font-size:clamp(5.5px,1.35vw,8px);line-height:1.06;padding:.8% 1%}.comic-bubble-speaker{margin-bottom:.1em}}
+.comic-live-narration{font-style:italic}
+@media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:16/9}.comic-live-bubble{font-size:clamp(4.5px,1.05vw,6.5px);line-height:1.02;padding:.6% .8%}.comic-bubble-speaker{font-size:.62em}}
 </style>'''
 html = re.sub(r'<style id="valdris-comic-panels">[\s\S]*?</style>', "", html, count=1)
 html = re.sub(r'<style id="valdris-comic-real-art">[\s\S]*?</style>', "", html, count=1)
