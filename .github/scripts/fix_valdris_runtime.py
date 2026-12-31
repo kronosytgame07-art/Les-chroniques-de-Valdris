@@ -1171,6 +1171,46 @@ if "Aperçu 3D du commandant indisponible" not in html:
     if script_end < 0: raise SystemExit("Script insertion point missing for commander renderer")
     html = html[:script_end] + preview_js + html[script_end:]
 
+
+# Correct enemy clustering and give every AI lord the same 8x8 village footprint and full wall ring.
+replace_once('id:"barb_1",name:"Éclaireurs Barbares Niv.1",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:2400,atkPerSec:210,range:3,speed:6,x:-1,z:18',
+'id:"barb_1",name:"Éclaireurs Barbares Niv.1",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:2400,atkPerSec:210,range:3,speed:6,x:-330,z:210',"spread first barbarian camp")
+replace_once('id:"barb_2",name:"Horde Barbare Niv.2",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:6e3,atkPerSec:420,range:3,speed:6.2,x:16,z:4',
+'id:"barb_2",name:"Horde Barbare Niv.2",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:6e3,atkPerSec:420,range:3,speed:6.2,x:330,z:-260',"spread second barbarian camp")
+replace_once('id:"barb_3",name:"Raiders du Nord Niv.2",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:6500,atkPerSec:450,range:3,speed:6.2,x:-22,z:-10',
+'id:"barb_3",name:"Raiders du Nord Niv.2",commanderName:"Chef Pillard",faction:"barbarian",unitType:"barbarians",badge:"☠",color:15037299,hex:"#ef5350",maxTroops:6500,atkPerSec:450,range:3,speed:6.2,x:470,z:300',"spread third barbarian camp")
+replace_once('Ka(s,40,30,4,x,"west")','Ka(s,40,30,13.5,x,"west")',"Malakor full village walls")
+replace_once('Ka(s,-38,-34,4,T,"east")','Ka(s,-38,-34,13.5,T,"east")',"Morwenna full village walls")
+replace_once('Ka(wn,x,z,4,color,i%2?"east":"west")','Ka(wn,x,z,13.5,color,i%2?"east":"west")',"extra lords full village walls")
+
+# Reject locations too close to any already-created lord, not just the first three.
+old_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<36){'
+new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90||Object.values(O.aiLords).some(other=>Math.hypot(x-other.home.x,z-other.home.z)<105))&&tries++<72){'
+if old_spacing in html: html=html.replace(old_spacing,new_spacing,1)
+elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
+
+# Add the same 8x8 tiled footprint beneath every AI citadel and keep buildings inside its walls.
+rival_grid_code=r'''
+  function buildRivalVillageGrid(lord){
+    if(lord._villageGridBuilt)return;lord._villageGridBuilt=true;
+    const width=nn*Et,depth=sn*Et,y=qn(lord.home.x,lord.home.z)+.035,group=new At();
+    const floor=new Ve(new qt(width,.14,depth),new Vt({color:11576196,roughness:.92,metalness:.02}));
+    floor.position.set(lord.home.x,y,lord.home.z);floor.receiveShadow=true;group.add(floor);
+    const points=[];
+    for(let col=0;col<=nn;col++){const dx=-width/2+col*Et;points.push(new I(lord.home.x+dx,y+.09,lord.home.z-depth/2),new I(lord.home.x+dx,y+.09,lord.home.z+depth/2))}
+    for(let row=0;row<=sn;row++){const dz=-depth/2+row*Et;points.push(new I(lord.home.x-width/2,y+.09,lord.home.z+dz),new I(lord.home.x+width/2,y+.09,lord.home.z+dz))}
+    const lines=new Xo(new Ct().setFromPoints(points),new Qs({color:16243336,transparent:true,opacity:.48}));
+    group.add(lines);wn.add(group);lord.villageGround=group;
+  }
+  rivalStarts.forEach(st=>buildRivalVillageGrid(st.lord));
+'''
+if "function buildRivalVillageGrid(lord)" not in html:
+    anchor='setInterval(()=>{rivalStarts.forEach(st=>{'
+    if html.count(anchor)!=1: raise SystemExit("AI village grid insertion point missing")
+    html=html.replace(anchor,rival_grid_code+anchor,1)
+# The extra lords are created immediately before the grid helper, so the helper sees all 20.
+path.write_text(html, encoding="utf-8")
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
 
