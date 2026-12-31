@@ -467,10 +467,10 @@
  let saved={levels:{},active:null};
  try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(key)||"{}"))}catch(e){}
  saved.levels=saved.levels||{};
- const levels=saved.levels;
+ const levels=saved.levels;window.__VALDRIS_TECH_LEVELS__=levels;
  let active=saved.active||null;
  let remaining=0,timer=null;
- const save=()=>{saved.levels=levels;saved.active=active;saved.remainingMs=active?remaining*1000:0;try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}};
+ const save=()=>{window.__VALDRIS_TECH_LEVELS__=levels;saved.levels=levels;saved.active=active;saved.remainingMs=active?remaining*1000:0;try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}};
  const built=type=>(Ee&&Ee.buildings||[]).some(b=>b.type===type);
  const hall=()=>Ee&&Ee.citadel?Ee.citadel.lvl||1:1;
  const level=k=>Math.min(5,Math.max(0,Number(levels[k])||0));
