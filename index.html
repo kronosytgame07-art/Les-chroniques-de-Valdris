@@ -138,7 +138,7 @@ frame.addEventListener("load",()=>{
  button(sections,"compact-armies","⚔️","Armées",()=>{d.querySelector(".right-stack")?.classList.toggle("compact-open");closePanels()});
  button(sections,"compact-chat","✉","Discussion",()=>{const w=d.getElementById("chat-widget");if(w){w.style.setProperty("display","flex","important");w.classList.remove("collapsed");}closePanels()});
  // Keep the resource values live while displaying them in the compact drawer.
- const refresh=()=>{resources.querySelectorAll(".res-pill").forEach((pill,i)=>{const ids=["res-food","res-wood","res-gold","res-mana","res-gems"];const src=d.getElementById(ids[i]);const value=pill.querySelector("span:last-child");if(src&&value)value.textContent=src.textContent})};
+ const refresh=()=>{resources.querySelectorAll(".res-pill").forEach((pill,i)=>{const ids=["res-food","res-wood","res-gold","res-mana","res-gems"];const src=d.getElementById(ids[i]);const value=pill.querySelector("span:last-child");if(src&&value&&value.textContent!==src.textContent)value.textContent=src.textContent})};
  new MutationObserver(refresh).observe(d.body,{subtree:true,childList:true,characterData:true});
 
  // Remplace le texte d'introduction par une véritable planche de BD.
