@@ -129,5 +129,40 @@ html, handler_count = re.subn(r'document.getElementById\("chat-edge-toggle"\)\.o
 if handler_count != 1 and html.count('document.getElementById("chat-edge-toggle").onclick=') != 1:
     raise SystemExit("Impossible de normaliser le gestionnaire du chat")
 
+
+# The game is landscape-only: tune the actual phone landscape viewport (wide + short),
+# not portrait-width media queries. Keep the chat drawer in the upper-right, away from Build.
+landscape_css = '''
+/* Landscape phone/tablet layout: preserve map area and keep Build unobstructed. */
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse) {
+  .hud-top{top:max(4px,env(safe-area-inset-top));left:6px;right:6px;gap:5px;align-items:flex-start}
+  .res-bar{gap:4px;padding:4px 6px;min-width:0;flex:1}
+  .res-pill{font-size:10px;gap:3px}
+  .res-pill small{display:none}
+  .top-actions{gap:4px}
+  .hud-btn{width:30px;height:30px;min-width:30px;padding:0;justify-content:center;border-radius:7px;font-size:13px}
+  .chat-edge-toggle{display:flex;position:fixed;top:42px;right:70px;z-index:45;width:30px;height:30px;padding:0;align-items:center;justify-content:center;border:1px solid var(--gold-bright);border-radius:7px;background:linear-gradient(180deg,#ebd07f,#b98f35);color:#161004;font-size:19px;font-weight:900;line-height:1;box-shadow:0 3px 12px #0008;cursor:pointer}
+  .chat-widget{display:flex;position:fixed;top:80px;right:6px;left:auto;bottom:auto;z-index:44;width:min(270px,34vw);max-width:34vw;overflow:hidden;border-radius:10px;transform:translateX(calc(100% + 12px));transition:transform .24s ease;box-shadow:0 8px 26px #000000a8;max-height:calc(100dvh - 92px)}
+  .chat-widget.chat-drawer-open{transform:translateX(0)}
+  .chat-widget .chat-header,.chat-widget .chat-preview,.chat-widget .chat-body,.chat-widget .chat-quick,.chat-widget .chat-input-row{background-color:#101a29}
+  .chat-widget .chat-body{height:clamp(76px,24dvh,130px);min-height:70px}
+  .left-stack{top:44px;left:6px;width:clamp(145px,22vw,190px);gap:4px}
+  .tutorial-card{padding:5px 7px}
+  .tutorial-card .tut-text,.tutorial-card .tut-desc{font-size:9.5px;line-height:1.2}
+  .right-stack{top:44px;right:6px}
+  .village-hud{bottom:max(6px,env(safe-area-inset-bottom));max-width:min(520px,58vw);padding:5px 8px;gap:4px}
+  .vh-title{font-size:11px}
+  .vh-desc{font-size:9.5px;line-height:1.2}
+  .vh-actions{gap:4px}
+  .vh-actions .btn{padding:5px 8px;font-size:10.5px}
+  .combat-hud{bottom:max(6px,env(safe-area-inset-bottom));padding:5px 8px;gap:6px}
+  .toast-container{top:44px}
+}
+'''
+if landscape_css.strip() not in html:
+    idx = html.rfind('</style>')
+    if idx < 0: raise SystemExit("style closing tag missing for landscape layout")
+    html = html[:idx] + landscape_css + html[idx:]
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
