@@ -89,34 +89,6 @@ replace_once(
 
 # The comic prologue and its styles already exist in the source; preserve them unchanged.
 
-# Add a fixed edge tab that opens the chat as a sliding drawer on mobile.
-replace_once(
-    '<section class="chat-widget panel collapsed" id="chat-widget">\n      <div class="chat-header"',
-    '<section class="chat-widget panel collapsed" id="chat-widget">\n      <button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">›</button>\n      <div class="chat-header"',
-    "chat edge toggle markup"
-)
-replace_once(
-    'document.getElementById("chat-header").onclick=s=>{s.target.closest(".chat-tab")||(O.chat.collapsed=!O.chat.collapsed,O.chat.collapsed||(O.chat.unread=0),or())};',
-    'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0}else{O.chat.collapsed=!0}or()};document.getElementById("chat-header").onclick=s=>{s.target.closest(".chat-tab")||(O.chat.collapsed=!O.chat.collapsed,O.chat.collapsed||(O.chat.unread=0),or())};',
-    "chat edge toggle behavior"
-)
-chat_drawer_css = '''
-/* Mobile chat drawer: a fixed edge tab opens the chat without shifting HUD controls. */
-@media(max-width:760px){
-  .chat-widget{display:flex;position:fixed;left:0;bottom:calc(86px + env(safe-area-inset-bottom));z-index:40;width:min(280px,82vw);max-width:82vw;overflow:visible;border-radius:0 12px 12px 0;transform:translateX(calc(-100% + 34px));transition:transform .24s ease;box-shadow:0 8px 26px #000000a8}
-  .chat-widget.chat-drawer-open{transform:translateX(0)}
-  .chat-widget .chat-header,.chat-widget .chat-preview,.chat-widget .chat-body,.chat-widget .chat-quick,.chat-widget .chat-input-row{background-color:#101a29}
-  .chat-widget .chat-header{border-radius:0 12px 0 0}
-  .chat-edge-toggle{position:absolute;right:-34px;top:50%;transform:translateY(-50%);width:34px;height:58px;border:1px solid var(--gold-bright);border-left:0;border-radius:0 10px 10px 0;background:linear-gradient(180deg,#ebd07f,#b98f35);color:#161004;font-size:26px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:4px 3px 12px #0008;cursor:pointer;z-index:2}
-  .chat-widget .chat-body{height:clamp(100px,22vh,170px)}
-}
-@media(min-width:761px){.chat-edge-toggle{display:none}}
-'''
-if chat_drawer_css.strip() not in html:
-    idx = html.rfind('</style>')
-    if idx < 0: raise SystemExit("style closing tag missing for chat drawer")
-    html = html[:idx] + chat_drawer_css + html[idx:]
-
 # Put the mobile chat trigger directly below the Events action; keep the drawer on the upper-right edge.
 if 'id="chat-edge-toggle"' not in html:
     replace_once(
