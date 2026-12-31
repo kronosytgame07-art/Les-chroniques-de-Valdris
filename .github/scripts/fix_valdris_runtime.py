@@ -109,42 +109,6 @@ replace_once(
 
 # Waterways are impassable except at the two existing stone bridges.
 replace_once('return river<5.8||lake<31}', 'const bridge=(Math.abs(e-12)<2.35||Math.abs(e+12)<2.35)&&Math.abs(s-Ni(e))<7.25;return river<5.8&&!bridge||lake<31}', "allow safe river crossings only on bridges")
-# Use clearly distinct desert, tundra, forest, grassland and alpine vertex palettes.
-const_palette = r'if\(X<14\)g\.setHex\(X<7\?6038290:3877414\);else if\(X<22\)g\.setHex\(5391675\)\.lerp\(new be\(4943925\),\(X-14\)/8\);else if\(Re>4\.8\)g\.setHex\(Re>8\.5\?14542060:7304056\);else if\(te<7\.8\)g\.setHex\(11047528\)\.lerp\(new be\(4879670\),Math\.max\(0,\(te-4\.2\)/3\.6\)\);else if\(le\)g\.setHex\(12099700\);else\{const Ae=Math\.sin\(ee\*\.14\)\*Math\.cos\(ae\*\.14\)\*\.5\+\.5;g\.setHex\(4617777\)\.lerp\(new be\(6525248\),Ae\)\}';
-const_palette_new = 'if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(Re>18)g.setHex(14542060);else if(Re>10)g.setHex(7304056);else if(te<7.8)g.setHex(11047528).lerp(new be(4879670),Math.max(0,(te-4.2)/3.6));else if(le)g.setHex(12099700);else if(valdrisClimate>.48)g.setHex(10072832);else if(valdrisClimate<-.48)g.setHex(6192768);else{const Ae=Math.sin(ee*.035)*Math.cos(ae*.031)*.5+.5;g.setHex(4617777).lerp(new be(6525248),Ae)}';
-html, palette_count = re.subn(const_palette, const_palette_new, html, count=1)
-if palette_count != 1 and const_palette_new not in html: raise SystemExit("Terrain biome palette insertion failed")
-# Rival armies are infantry until they have built the same barracks and train a first force.
-replace_once('unitType:l.id==="rival1"?"infantry":"mages"', 'unitType:"infantry"', "equal first AI unit type")
-replace_once('range:l.id==="rival1"?3.2:10', 'range:3.2', "equal first AI army range")
-# Remove the rival cities' prebuilt military and economy buildings; each starts with its town hall only.
-const_malakor = r'R\("bld_barracks",44,24,5\.6,\{tintMainHex:x,rotY:-1\.1,castShadow:!1\}\),R\("bld_tower",34,24,6\.6,\{tintMainHex:x,castShadow:!1\}\),R\("bld_house",45,35,4\.2,\{tintMainHex:x,rotY:2\.2,castShadow:!1\}\)';
-const_morwenna = r'R\("bld_archery",-33,-28,5\.6,\{tintMainHex:T,rotY:\.6,castShadow:!1\}\),R\("bld_tower",-44,-28,6\.6,\{tintMainHex:T,castShadow:!1\}\),R\("bld_windmill",-44,-39,6\.8,\{tintMainHex:T,castShadow:!1\}\)';
-html, rival_buildings_1 = re.subn(const_malakor, "", html, count=1)
-html, rival_buildings_2 = re.subn(const_morwenna, "", html, count=1)
-if rival_buildings_1 != 1 or rival_buildings_2 != 1: raise SystemExit("Could not remove rival prebuilt buildings")
-
-# Hard guards: keep the embedded GLB payload and exact model registry untouched.
-prefix = "window.__VALDRIS_GLB_B64__="
-def embedded_payload(source):
-    start = source.index(prefix)
-    end = source.index("</script>", start)
-    return source[start:end]
-if embedded_payload(original) != embedded_payload(html):
-    raise SystemExit("Le bloc des 40 modèles GLB a été modifié")
-model_registry = re.search(r'const ou=\[[^\]]+\],ar=new Map', original)
-model_registry_after = re.search(r'const ou=\[[^\]]+\],ar=new Map', html)
-if not model_registry or not model_registry_after or model_registry.group(0) != model_registry_after.group(0):
-    raise SystemExit("La signature ou la liste des 40 modèles a été modifiée")
-
-# The prologue is already the interactive comic implementation; leave it intact.
-
-# Compact the mobile top HUD into icon-sized actions so the map remains visible.
-replace_once(
-    '<button class="hud-btn panel cmd-glow" id="btn-commanders">👑 Commandants <span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events"><span class="notif-dot"></span>Événements</button>\n      <button class="hud-btn panel" id="btn-lore">Lore</button>\n      <button class="hud-btn panel" id="btn-online"><span class="online-dot"></span>IA (3)</button>',
-    '<button class="hud-btn panel cmd-glow" id="btn-commanders" title="Commandants" aria-label="Commandants">👑<span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button><button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">⌄</button>\n      <button class="hud-btn panel" id="btn-lore" title="Chroniques" aria-label="Chroniques">📜</button>\n      <button class="hud-btn panel" id="btn-online" title="Seigneurs IA" aria-label="Seigneurs IA">🤖<span class="online-dot"></span></button>',
-    "compact top HUD buttons"
-)
 
 mobile_css = "\n@media(max-width:760px){.hud-top{top:max(5px,env(safe-area-inset-top));left:5px;right:5px;gap:4px;align-items:flex-start}.lord-badge{padding:4px 6px;min-width:34px;min-height:34px;justify-content:center}.lord-meta{display:none}.avatar-emblem{width:26px;height:26px;font-size:13px}.res-bar{gap:3px;padding:5px 6px;border-radius:12px;flex:1;min-width:0;justify-content:space-around}.res-pill{gap:3px;font-size:10px;padding:0}.res-pill small{display:none}.dot{width:6px;height:6px}.top-actions{gap:3px}.hud-btn{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;font-size:14px}.cmd-badge{position:absolute;top:-5px;right:-5px;min-width:13px;height:13px;font-size:8px;padding:0 3px}.left-stack{top:48px;left:5px;width:min(210px,55vw);gap:4px}.tutorial-card{padding:6px 8px}.tutorial-card .tut-text,.tutorial-card .tut-desc{font-size:10px}}\n"
 if mobile_css.strip() not in html:
