@@ -93,7 +93,7 @@ jobs:
 
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
-          for script in /tmp/valdris-app-*.js; do node -e 'const fs=require("fs"),vm=require("vm"),src=fs.readFileSync(process.argv[1],"utf8");try{new vm.Script(src)}catch(e){const m=e.stack.match(/(?:<anonymous>|evalmachine\\.<anonymous>):(\\d+)/);const line=m?Number(m[1]):0;const text=src.split("\\n")[line-1]||"";const caret=e.stack.split("\\n").find(x=>x.includes("^"));const col=caret?caret.indexOf("^"):0;console.error(e.message+" at "+line+" near "+text.slice(Math.max(0,col-100),col+100));process.exit(1)}' "$script"; done
+          for script in /tmp/valdris-app-*.js; do node -e 'const fs=require("fs"),vm=require("vm"),src=fs.readFileSync(process.argv[1],"utf8");try{new vm.Script("(()=>{\\n"+src+"\\n})()")}catch(e){const m=e.stack.match(/(?:<anonymous>|evalmachine\\.<anonymous>):(\\d+)/);const line=m?Number(m[1]):0;const text=src.split("\\n")[line-1]||"";const caret=e.stack.split("\\n").find(x=>x.includes("^"));const col=caret?caret.indexOf("^"):0;console.error(e.message+" at "+line+" near "+text.slice(Math.max(0,col-100),col+100));process.exit(1)}' "$script"; done
 
       - name: Enregistrer les correctifs runtime sur la branche source
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
