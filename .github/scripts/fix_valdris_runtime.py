@@ -1019,6 +1019,156 @@ if "Aperçu 3D du commandant indisponible" not in html:
     html=html[:script_end]+preview_js+html[script_end:]
 
 
+
+# 3D commander portraits in character dossiers, based on the same GLB heroes used in armies.
+old_avatar = '<div class="chh-avatar" style="border-color:${h.color}">${h.avatar}</div>'
+new_avatar = '<div class="chh-avatar cmd-3d-frame" style="border-color:${h.color}"><canvas class="cmd-3d-preview" data-cmd-id="${h.id}" data-level="${h.level}" data-stars="${h.stars}" aria-label="Modèle 3D de ${h.name}"></canvas></div>'
+if old_avatar in html:
+    html = html.replace(old_avatar, new_avatar, 1)
+elif new_avatar not in html:
+    raise SystemExit("Commander profile avatar anchor missing")
+
+# Slow the Royal Caravan to make escorting and ambush response playable.
+replace_once('speed:3.1,progress:0', 'speed:.62,progress:0', "caravan escort pace")
+
+# Replace duplicated, stop-and-go wildlife spawners with one continuous roaming system.
+wildlife_start = html.find('const roamingGroups=[];')
+wildlife_end = html.find('const oldEventsPanel=ad;', wildlife_start)
+if wildlife_start < 0 or wildlife_end < 0:
+    if 'valdris_continuous_roaming_v2' not in html:
+        raise SystemExit("Wildlife scheduler boundaries missing")
+else:
+    wildlife_code = r"""
+  /* valdris_continuous_roaming_v2: roaming groups continuously cross the whole world. */
+  (()=>{
+    const roamingGroups=[];
+    function chooseWildlifeDestination(army){
+      let x=0,z=0,tries=0;
+      do{x=-580+Math.random()*1160;z=-580+Math.random()*1160;tries++}
+      while((valdrisIsWater(x,z)||Math.hypot(x-army.pos.x,z-army.pos.z)<110)&&tries<60);
+      if(!valdrisIsWater(x,z))army.orderMove(x,z);
+    }
+    function spawnWildlife(kind,index){
+      const mammoth=kind==="mammoth",boss=kind==="behemoth";
+      let x=-560+Math.random()*1120,z=-560+Math.random()*1120,tries=0;
+      while(valdrisIsWater(x,z)&&tries++<60){x=-560+Math.random()*1120;z=-560+Math.random()*1120}
+      if(valdrisIsWater(x,z))return;
+      const color=mammoth?0x72b8c8:boss?0x8c65ad:0xb94a43;
+      const army=new Ui(wn,Ht,Di,{
+        id:"valdris_roamer_v2_"+index,
+        name:mammoth?"Harde de Mammouths "+(index+1):boss?"Béhémoth Errant "+(index+1):"Horde des Confins "+(index+1),
+        commanderName:mammoth?"Ancien Mammouth":boss?"Titan des Terres":"Chef de Horde",
+        faction:"wildlife",unitType:mammoth?"mammoth":boss?"boss":"barbarians",
+        badge:mammoth?"🐘":boss?"🦖":"☠",color,hex:"#"+color.toString(16).padStart(6,"0"),tintHex:color,
+        cmdModel:mammoth?"event_mammoth":boss?"Dragon":"hero_malakor",
+        maxTroops:mammoth?5200:boss?7800:6400,atkPerSec:mammoth?420:boss?980:520,
+        range:mammoth?5:boss?12:3.5,speed:mammoth?4.1:boss?5.8:5.4,x,z
+      });
+      army.isRoamingWildlife=true;
+      roamingGroups.push(army);Oi.push(army);cn.push(army);
+      chooseWildlifeDestination(army);
+    }
+    for(let i=0;i<24;i++)spawnWildlife(i<8?"mammoth":i<16?"behemoth":"horde",i);
+    setInterval(()=>{
+      roamingGroups.forEach(army=>{
+        if(!army.alive||army.state==="defeated"||army.attackTarget)return;
+        if(!army.moveTarget)chooseWildlifeDestination(army);
+      });
+    },900);
+  })();
+  """
+    html = html[:wildlife_start] + wildlife_code + html[wildlife_end:]
+
+# Expand from two enemy lords to twenty (10x), while keeping identical starting resources and build constraints.
+ai_anchor = 'const rivalStarts=[e,n].map(lord=>({lord,resources:{food:550,wood:550,gold:400},buildings:new Set(),buildLeft:0,trainingLeft:0,army:null,order:["farm","windmill","barracks"]}));setInterval(()=>{rivalStarts.forEach(st=>{'
+if ai_anchor in html and 'id:"rival_extra_18"' not in html:
+    extra_ai = r'''
+  const extraLordNames=["Duc Tharion","Reine Isolde","Khan Orvak","Comtesse Elowen","Roi Draven","Dame Ysoria","Seigneur Kael","Reine Maëlys","Khan Vargan","Duc Odran","Dame Calista","Roi Balthor","Seigneur Eryndor","Dame Nymera","Khan Rurik","Duc Alaric","Reine Seraphine","Seigneur Voren"];
+  const extraLordColors=[0x4f83cc,0x9b6bd3,0xc45b48,0x4f9b79,0xb88b42,0x638eb5,0xa65f88,0x7d9851,0x9b744c,0x5b8f9c,0x9463a8,0xb45d5d,0x548a68,0x8c7cba,0xb07842,0x507eaa,0xa15f72,0x688d9b];
+  for(let i=0;i<18;i++){
+    const angle=(i/18)*Math.PI*2,radius=i%2?485:425;
+    let x=Math.round(Math.cos(angle)*radius),z=Math.round(Math.sin(angle)*radius),tries=0;
+    while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<50){
+      const a=angle+tries*.19;x=Math.round(Math.cos(a)*(radius-tries*.35));z=Math.round(Math.sin(a)*(radius-tries*.35));
+    }
+    if(valdrisIsWater(x,z))continue;
+    const id="rival_extra_"+(i+1),color=extraLordColors[i],hex="#"+color.toString(16).padStart(6,"0");
+    const lord={id,name:extraLordNames[i],tag:"[L"+String(i+3).padStart(2,"0")+"]",title:"Seigneur indépendant de Valdris",color,hex,relation:"hostile",power:0,resources:{food:550,wood:550,gold:400},home:{x,z},spawn:{x:x+9,z:z+9},lastChat:-10,banterTimer:25+i%15,reinforcementSpawned:!1};
+    O.aiLords[id]=lord;
+    Ka(wn,x,z,4,color,i%2?"east":"west");
+    const fortress=Qr("bld_wonder",8.6,{tintMainHex:color,castShadow:!0});
+    fortress.position.set(x,qn(x,z),z);wn.add(fortress);
+    rivalStarts.push({lord,resources:{food:550,wood:550,gold:400},buildings:new Set(),buildLeft:0,trainingLeft:0,army:null,order:["farm","windmill","barracks"],visuals:[]});
+  }
+  '''
+    html = html.replace(ai_anchor, ai_anchor.replace('setInterval(()=>{rivalStarts.forEach(st=>{', extra_ai + 'setInterval(()=>{rivalStarts.forEach(st=>{'), 1)
+elif 'id:"rival_extra_18"' not in html:
+    raise SystemExit("AI expansion insertion point missing")
+
+# Add richer terrain materials and more textured environmental models without changing the existing 1280-unit (8x) map bounds.
+replace_once('bumpScale:.25,roughness:.9,metalness:.03', 'bumpScale:.42,roughness:.88,metalness:.025', "terrain surface detail")
+detail_anchor = 'const E=new Ve(d,f);E.receiveShadow=!0,E.name="terrain",s.add(E);const M=uv()'
+detail_new = '''const E=new Ve(d,f);E.receiveShadow=!0,E.name="terrain",s.add(E);{let trees=0,rocks=0;for(let k=0;k<700&&(trees<150||rocks<55);k++){const x=-570+((k*137.5)%1140),z=-565+((k*251.7)%1130);if(valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<112||Math.hypot(x+38,z+34)<112||Math.hypot(x+34,z-32)<90||Math.hypot(x+6,z+4)<38||Math.abs(z-12+(x+20)*.45)<13)continue;if(trees<150&&k%3!==1){const tree=Qr("env_tree_oak",5.2+(k%7)*.48,{castShadow:!1});tree.position.set(x,qn(x,z),z);tree.rotation.y=(k*2.399)%6.283;tree.scale.multiplyScalar(.82+(k%5)*.11);s.add(tree);trees++}else if(rocks<55){const rock=Qr("env_rock",2.4+(k%4)*.5,{castShadow:!1});rock.position.set(x,qn(x,z),z);rock.rotation.y=(k*1.713)%6.283;rock.scale.multiplyScalar(.72+(k%4)*.13);s.add(rock);rocks++}}}const M=uv()'''
+replace_once(detail_anchor, detail_new, "add textured forests and rock formations")
+
+# Give the 3D commander dossier a portrait frame; level and star upgrades visibly affect the model presentation.
+preview_css = """
+.cmd-hero-header{align-items:center;gap:14px}
+.cmd-hero-header .cmd-3d-frame{width:132px;height:172px;min-width:132px;overflow:hidden;border:2px solid var(--gold-bright);border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#38506b 0%,#172536 62%,#0b1420 100%);box-shadow:inset 0 0 22px #0009,0 5px 16px #0007}
+.cmd-3d-preview{display:block;width:100%;height:100%;background:transparent}
+@media(max-width:620px){.cmd-hero-header .cmd-3d-frame{width:104px;height:142px;min-width:104px}}
+"""
+if ".cmd-3d-preview{" not in html:
+    style_end = html.rfind("</style>")
+    if style_end < 0: raise SystemExit("CSS insertion point missing for commander preview")
+    html = html[:style_end] + preview_css + html[style_end:]
+
+preview_js = r"""
+/* Render actual GLB commander models in the character dossier, matching the field units. */
+(()=>{
+  const mounted=new WeakSet();
+  const models={aldric:"hero_paladin",sylvara:"unit_archer",valkor:"hero_paladin",seraia:"hero_morwenna",gromm:"hero_malakor"};
+  const tints={aldric:0xe6c47b,sylvara:0x58bd8a,valkor:0x65bce0,seraia:0xb77be8,gromm:0xb88b63};
+  const weapons={aldric:"wpn_sword_gold",sylvara:"wpn_bow_gold",valkor:"wpn_spear",seraia:"wpn_sword_gold",gromm:"wpn_axe"};
+  function mount(canvas,attempt){
+    if(!canvas||!canvas.isConnected||mounted.has(canvas))return;
+    const id=canvas.dataset.cmdId,model=models[id]||"hero_paladin";
+    if(!ar.get(model)){if(attempt<50)setTimeout(()=>mount(canvas,attempt+1),250);return}
+    mounted.add(canvas);
+    try{
+      const width=Math.max(90,canvas.clientWidth||132),height=Math.max(120,canvas.clientHeight||172);
+      const scene=new N_();scene.background=null;
+      wn.children.filter(light=>light.isLight).forEach(light=>scene.add(light.clone()));
+      const camera=new zt(34,width/height,.1,80);camera.position.set(0,2.0,8.7);camera.lookAt(0,1.8,0);
+      const renderer=new D_({canvas,alpha:!0,antialias:!0,powerPreference:"low-power"});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(width,height,!1);
+      renderer.outputColorSpace=ei.outputColorSpace;renderer.toneMapping=ei.toneMapping;renderer.toneMappingExposure=ei.toneMappingExposure;
+      const level=Math.max(1,Number(canvas.dataset.level)||1),stars=Math.max(1,Number(canvas.dataset.stars)||1);
+      const weapon=weapons[id]||"wpn_sword_gold";
+      const hero=Tn(model,3.8,{tintMainHex:tints[id]||0xe6c47b,castShadow:!0,rightWeapon:{model:weapon,length:id==="sylvara"?1.8:2.0,rot:[Math.PI*.5,0,0],pos:[0,.08,.06]},leftWeapon:{model:"wpn_shield_gold",length:1.15,rot:[0,Math.PI*.5,0],pos:[0,.04,.08]}});
+      hero.group.scale.multiplyScalar(1+stars*.018+Math.min(level,60)*.0012);scene.add(hero.group);
+      const aura=new Ve(new xi(1.35,1.75,40),new bt({color:stars>=5?0xf7da88:0x6ab8e8,transparent:!0,opacity:.18+stars*.045,side:Tt,depthWrite:!1}));
+      aura.rotation.x=-Math.PI/2;aura.position.y=.035;scene.add(aura);
+      let last=0;
+      function draw(now){
+        if(!canvas.isConnected){renderer.dispose();return}
+        const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+        if(hero.mixer)hero.mixer.update(dt);
+        hero.group.rotation.y=Math.sin(now*.00042)*.12;
+        renderer.render(scene,camera);requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);canvas.dataset.mounted="1";
+    }catch(error){mounted.delete(canvas);console.warn("Aperçu 3D du commandant indisponible",error)}
+  }
+  const scan=()=>document.querySelectorAll(".cmd-3d-preview").forEach(canvas=>mount(canvas,0));
+  new MutationObserver(scan).observe(document.body,{childList:!0,subtree:!0});scan();
+})();
+"""
+if "Aperçu 3D du commandant indisponible" not in html:
+    script_end = html.rfind("</script>")
+    if script_end < 0: raise SystemExit("Script insertion point missing for commander renderer")
+    html = html[:script_end] + preview_js + html[script_end:]
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
 
