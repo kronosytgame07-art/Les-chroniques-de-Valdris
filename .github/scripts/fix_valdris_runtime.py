@@ -1080,7 +1080,7 @@ else:
 
 # Expand from two enemy lords to twenty (10x), while keeping identical starting resources and build constraints.
 ai_anchor = 'const rivalStarts=[e,n].map(lord=>({lord,resources:{food:550,wood:550,gold:400},buildings:new Set(),buildLeft:0,trainingLeft:0,army:null,order:["farm","windmill","barracks"]}));setInterval(()=>{rivalStarts.forEach(st=>{'
-if ai_anchor in html and 'id:"rival_extra_18"' not in html:
+if ai_anchor in html and 'const extraLordNames=' not in html:
     extra_ai = r'''
   const extraLordNames=["Duc Tharion","Reine Isolde","Khan Orvak","Comtesse Elowen","Roi Draven","Dame Ysoria","Seigneur Kael","Reine Maëlys","Khan Vargan","Duc Odran","Dame Calista","Roi Balthor","Seigneur Eryndor","Dame Nymera","Khan Rurik","Duc Alaric","Reine Seraphine","Seigneur Voren"];
   const extraLordColors=[0x4f83cc,0x9b6bd3,0xc45b48,0x4f9b79,0xb88b42,0x638eb5,0xa65f88,0x7d9851,0x9b744c,0x5b8f9c,0x9463a8,0xb45d5d,0x548a68,0x8c7cba,0xb07842,0x507eaa,0xa15f72,0x688d9b];
@@ -1101,7 +1101,7 @@ if ai_anchor in html and 'id:"rival_extra_18"' not in html:
   }
   '''
     html = html.replace(ai_anchor, ai_anchor.replace('setInterval(()=>{rivalStarts.forEach(st=>{', extra_ai + 'setInterval(()=>{rivalStarts.forEach(st=>{'), 1)
-elif 'id:"rival_extra_18"' not in html:
+elif 'const extraLordNames=' not in html:
     raise SystemExit("AI expansion insertion point missing")
 
 # Add richer terrain materials and more textured environmental models without changing the existing 1280-unit (8x) map bounds.
