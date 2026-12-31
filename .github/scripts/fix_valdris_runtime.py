@@ -152,7 +152,7 @@ if chat_top_right_css.strip() not in html:
 
 # Collapse any legacy duplicate click bindings to one authoritative drawer handler.
 dedup_handler = 'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),b=document.getElementById("chat-edge-toggle"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);b.textContent=opening?"⌃":"⌄";b.setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");b.title=opening?"Fermer le chat":"Ouvrir le chat";O.chat.collapsed=!opening;if(opening)O.chat.unread=0;or()};'
-html, handler_count = re.subn(r'document.getElementById\\("chat-edge-toggle"\\)\\.onclick=.*?;document.getElementById\\("chat-header"\\)\\.onclick=', dedup_handler + 'document.getElementById("chat-header").onclick=', html, count=1)
+html, handler_count = re.subn(r'document.getElementById\("chat-edge-toggle"\)\.onclick=.*?;document.getElementById\("chat-header"\)\.onclick=', dedup_handler + 'document.getElementById("chat-header").onclick=', html, count=1)
 if handler_count != 1 and html.count('document.getElementById("chat-edge-toggle").onclick=') != 1:
     raise SystemExit("Impossible de normaliser le gestionnaire du chat")
 
