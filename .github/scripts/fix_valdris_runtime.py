@@ -1108,7 +1108,10 @@ elif 'const extraLordNames=' not in html:
 replace_once('bumpScale:.25,roughness:.9,metalness:.03', 'bumpScale:.42,roughness:.88,metalness:.025', "terrain surface detail")
 detail_anchor = 'const E=new Ve(d,f);E.receiveShadow=!0,E.name="terrain",s.add(E);const M=uv()'
 detail_new = '''const E=new Ve(d,f);E.receiveShadow=!0,E.name="terrain",s.add(E);{let trees=0,rocks=0;for(let k=0;k<700&&(trees<150||rocks<55);k++){const x=-570+((k*137.5)%1140),z=-565+((k*251.7)%1130);if(valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<112||Math.hypot(x+38,z+34)<112||Math.hypot(x+34,z-32)<90||Math.hypot(x+6,z+4)<38||Math.abs(z-12+(x+20)*.45)<13)continue;if(trees<150&&k%3!==1){const tree=Qr("env_tree_oak",5.2+(k%7)*.48,{castShadow:!1});tree.position.set(x,qn(x,z),z);tree.rotation.y=(k*2.399)%6.283;tree.scale.multiplyScalar(.82+(k%5)*.11);s.add(tree);trees++}else if(rocks<55){const rock=Qr("env_rock",2.4+(k%4)*.5,{castShadow:!1});rock.position.set(x,qn(x,z),z);rock.rotation.y=(k*1.713)%6.283;rock.scale.multiplyScalar(.72+(k%4)*.13);s.add(rock);rocks++}}}const M=uv()'''
-replace_once(detail_anchor, detail_new, "add textured forests and rock formations")
+if detail_anchor in html:
+    replace_once(detail_anchor, detail_new, "add textured forests and rock formations")
+elif 'let planted=0,rocks=0' not in html and 'let trees=0,rocks=0' not in html:
+    raise SystemExit("Terrain detail insertion point missing")
 
 # Give the 3D commander dossier a portrait frame; level and star upgrades visibly affect the model presentation.
 preview_css = """
