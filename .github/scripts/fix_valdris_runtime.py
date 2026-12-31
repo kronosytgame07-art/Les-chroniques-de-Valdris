@@ -38,6 +38,22 @@ replace_once(
 )
 
 
+
+# Eight-times larger overworld, with traversable land separated from water.
+replace_once('const yn=160,ja=yn/2;', 'const yn=1280,ja=yn/2;', "eight-times overworld width and depth")
+replace_once('const u=72,d=new Zn(yn,yn,u,u);', 'const u=288,d=new Zn(yn,yn,u,u);', "expanded terrain tessellation")
+replace_once('l>62&&(a+=Math.pow((l-62)/14,1.75)*9.5)', 'l>570&&(a+=Math.pow((l-570)/95,1.75)*18)', "distant mountain boundary")
+replace_once('return Math.max(qn(s,e),-.45)}function cv()', 'return Math.max(qn(s,e),-.45)}function Wn(s,e){const river=Math.abs(s-Ni(e)),lake=Math.hypot(s-210,e+250);return river<5.8||lake<31}function cv()', "world water collision mask")
+replace_once('this.moveTarget=new I(ct.clamp(e,-68,68),Ut(e,t),ct.clamp(t,-68,68)),this.state="marching"', 'this.moveTarget=new I(ct.clamp(e,-608,608),Ut(e,t),ct.clamp(t,-608,608)),this.state="marching"', "full-map movement orders")
+replace_once('this.pos.x=ct.clamp(this.pos.x+A/R*T,-68,68),this.pos.z=ct.clamp(this.pos.z+w/R*T,-68,68),u=!0', 'const nx=ct.clamp(this.pos.x+A/R*T,-608,608),nz=ct.clamp(this.pos.z+w/R*T,-608,608);if(!Wn(nx,nz))this.pos.x=nx,this.pos.z=nz,u=!0;else{this.moveTarget=null;this.state="idle";this.marchLine.hide()}', "armies stop at riverbanks and lakes")
+replace_once('const X=Math.hypot(ee-34,ae+32),te=Math.abs(ee-Ni(ae))', 'const X=Math.hypot(ee-34,ae+32),te=Math.abs(ee-Ni(ae)),climate=Math.sin(ee*.003)*Math.cos(ae*.002)', "biome climate sampling")
+replace_once('if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(Re>4.8)g.setHex(Re>8.5?14542060:7304056);else if(te<7.8)g.setHex(11047528).lerp(new be(4879670),Math.max(0,(te-4.2)/3.6));else if(le)g.setHex(12099700);else{const Ae=Math.sin(ee*.14)*Math.cos(ae*.14)*.5+.5;g.setHex(4617777).lerp(new be(6525248),Ae)}',
+'if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(5391675).lerp(new be(4943925),(X-14)/8);else if(Re>18)g.setHex(14542060);else if(Re>10)g.setHex(7304056);else if(te<7.8)g.setHex(11047528).lerp(new be(4879670),Math.max(0,(te-4.2)/3.6));else if(le)g.setHex(12099700);else if(climate>.48)g.setHex(10072832);else if(climate<-.48)g.setHex(6192768);else{const Ae=Math.sin(ee*.035)*Math.cos(ae*.031)*.5+.5;g.setHex(4617777).lerp(new be(6525248),Ae)}',
+"altitude and climate biomes"
+)
+replace_once('const G=[{id:"gold_1"', 'const G=[{id:"gold_1"', "resource node anchor")
+replace_once('];G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', '];for(let k=0;k<84;k++){const x=-560+(k*173%1120),z=-550+(k*293%1100);if(Wn(x,z)||Math.hypot(x-40,z-30)<105||Math.hypot(x+38,z+34)<105||Math.hypot(x+34,z-32)<90)continue;const kind=["gold","food","wood","mana"][k%4],id="frontier_"+k,name=kind==="gold"?"Filon des Confins":kind==="food"?"Prairie Fertile":kind==="wood"?"Bois Ancien":"Cristaux Arcanes",model=kind==="food"?"bld_farm":kind==="wood"?"env_tree_oak":"res_gold",color=kind==="gold"?"#f7da88":kind==="food"?"#8de07a":kind==="wood"?"#63cc7b":"#4dd4f0";G.push({id,type:kind,name,model,h:kind==="wood"?6:3.5,x,z,amount:900,maxAmount:900,color})}G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', "scatter resource deposits across the enlarged continents")
+
 # Hard guards: keep the embedded GLB payload and exact model registry untouched.
 prefix = "window.__VALDRIS_GLB_B64__="
 def embedded_payload(source):
