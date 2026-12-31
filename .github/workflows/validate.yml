@@ -2,7 +2,7 @@ name: Vérifier Chroniques de Valdris
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/refonte-3d-bd-commandants]
   pull_request:
     branches: [main]
   workflow_dispatch:
