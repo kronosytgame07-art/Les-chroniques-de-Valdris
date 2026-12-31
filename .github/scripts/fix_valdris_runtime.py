@@ -54,6 +54,56 @@ replace_once('if(X<14)g.setHex(X<7?6038290:3877414);else if(X<22)g.setHex(539167
 replace_once('const G=[{id:"gold_1"', 'const G=[{id:"gold_1"', "resource node anchor")
 replace_once('];G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', '];for(let k=0;k<84;k++){const x=-560+(k*173%1120),z=-550+(k*293%1100);if(Wn(x,z)||Math.hypot(x-40,z-30)<105||Math.hypot(x+38,z+34)<105||Math.hypot(x+34,z-32)<90)continue;const kind=["gold","food","wood","mana"][k%4],id="frontier_"+k,name=kind==="gold"?"Filon des Confins":kind==="food"?"Prairie Fertile":kind==="wood"?"Bois Ancien":"Cristaux Arcanes",model=kind==="food"?"bld_farm":kind==="wood"?"env_tree_oak":"res_gold",color=kind==="gold"?"#f7da88":kind==="food"?"#8de07a":kind==="wood"?"#63cc7b":"#4dd4f0";G.push({id,type:kind,name,model,h:kind==="wood"?6:3.5,x,z,amount:900,maxAmount:900,color})}G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,interact:{kind:"resource",resId:j.id,name:j.name}})', "scatter resource deposits across the enlarged continents")
 
+
+# Economic research: production, gathering and construction speed.
+replace_once(
+'const level=k=>Math.min(5,Math.max(0,Number(levels[k])||0));',
+'const level=k=>Math.min(5,Math.max(0,Number(levels[k])||0));window.valdrisTechLevel=k=>level(k);',
+"expose research levels to economy and construction"
+)
+replace_once(
+'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01}',
+'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01},foodTech:{name:"Agriculture",icon:"🌾",building:"farm",buildingName:"Ferme",damage:1,speed:1,resource:"food",bonus:.12},woodTech:{name:"Sylviculture",icon:"🌲",building:"windmill",buildingName:"Moulin & Scierie",damage:1,speed:1,resource:"wood",bonus:.12},goldTech:{name:"Métallurgie minière",icon:"⛏️",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"gold",bonus:.12},harvestTech:{name:"Outils de récolte",icon:"🪓",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"harvest",bonus:.12},buildTech:{name:"Ingénierie",icon:"🏗️",building:"academy",buildingName:"Académie Royale",damage:1,speed:1,resource:"construction",bonus:.12}',
+"add five economic technology branches"
+)
+replace_once(
+'<p>Attaque +\\'+Math.round((Math.pow(d.damage,lv)-1)*100)+\\'% · Vitesse +\\'+Math.round((Math.pow(d.speed,lv)-1)*100)+\\'%</p>',
+'<p>\\'+(d.resource==="construction"?"Vitesse de construction":d.resource==="harvest"?"Vitesse de récolte":d.resource?"Production de "+({food:"nourriture",wood:"bois",gold:"or"}[d.resource]||d.resource):"Attaque") +\\' +\\'+Math.round((Math.pow(d.resource?1+d.bonus:d.damage,lv)-1)*100)+\\'%\\'+(d.resource&&d.resource!=="construction"&&d.resource!=="harvest"?"":" · Bonus permanent") +\\'</p>',
+"show the correct economic technology effect"
+)
+replace_once(
+'const duration=Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)));',
+'const buildBonus=1+((window.valdrisTechLevel&&window.valdrisTechLevel("buildTech"))||0)*.12;const duration=Math.max(30,Math.round(Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)))/buildBonus));',
+"apply engineering research to building time"
+)
+replace_once(
+'const duration=Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)));',
+'const buildBonus=1+((window.valdrisTechLevel&&window.valdrisTechLevel("buildTech"))||0)*.12;const duration=Math.max(45,Math.round(Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)))/buildBonus));',
+"apply engineering research to upgrade time"
+)
+replace_once(
+'const rates={food:.035+farms*.085,wood:.018+woodworks*.075,gold:.008+mines*.045,mana:.004+arcane*.025};',
+'const tech=k=>1+((window.valdrisTechLevel&&window.valdrisTechLevel(k))||0)*.12;const rates={food:(.035+farms*.085)*tech("foodTech"),wood:(.018+woodworks*.075)*tech("woodTech"),gold:(.008+mines*.045)*tech("goldTech"),mana:.004+arcane*.025};',
+"apply economic research to passive production"
+)
+replace_once(
+'amount*(O.sanctuaryOwner==="player"?1.2:1)',
+'amount*(O.sanctuaryOwner==="player"?1.2:1)*(1+((window.valdrisTechLevel&&window.valdrisTechLevel("harvestTech"))||0)*.12)',
+"apply harvesting research to map extraction"
+)
+# Mountain chains and a lake basin on the enlarged continent.
+replace_once(
+'let a=Math.sin(s*.045)*Math.cos(e*.045)*1.15+Math.sin((s+e)*.025)*.65;const o=Math.abs(s-Ni(e));',
+'let a=Math.sin(s*.045)*Math.cos(e*.045)*1.15+Math.sin((s+e)*.025)*.65;const ridge=Math.pow(Math.max(0,Math.sin(s*.013+Math.sin(e*.008)*2)*Math.cos(e*.011)),2)*13;a+=ridge;const lake=Math.hypot(s-210,e+250);if(lake<39)a-=Math.pow(1-lake/39,1.7)*5.5;const o=Math.abs(s-Ni(e));',
+"add mountain ranges and lake basin"
+)
+# Add roaming mammoth herds, behemoths and a barbarian horde across the full map.
+replace_once(
+'  const oldEventsPanel=ad;',
+'  const roamingGroups=[];let roamIndex=0;function spawnRoamingGroup(kind,index){const mammoth=kind==="mammoth",boss=kind==="behemoth",x=-500+(index*197%1000),z=-480+(index*311%960);if(Wn(x,z))return;const army=new Ui(wn,Ht,Di,{id:"valdris_roamer_"+index,name:mammoth?"Harde de Mammouths "+(index+1):boss?"Béhémoth Errant "+(index+1):"Horde des Confins "+(index+1),commanderName:mammoth?"Ancien Mammouth":boss?"Titan des Terres":"Chef de Horde",faction:"wildlife",unitType:mammoth?"mammoth":boss?"boss":"barbarians",badge:mammoth?"🐘":boss?"🦖":"☠",color:mammoth?0x72b8c8:boss?0x8c65ad:0xb94a43,hex:mammoth?"#72b8c8":boss?"#8c65ad":"#b94a43",tintHex:mammoth?0x72b8c8:boss?0x8c65ad:0xb94a43,cmdModel:mammoth?"event_mammoth":boss?"Dragon":"hero_malakor",maxTroops:mammoth?5200:boss?7800:6400,atkPerSec:mammoth?420:boss?980:520,range:mammoth?5:boss?12:3.5,speed:mammoth?4.1:boss?5.8:5.4,x,z});army.isRoamingWildlife=true;roamingGroups.push(army);Oi.push(army);cn.push(army);return army}for(let i=0;i<7;i++)spawnRoamingGroup(i<3?"mammoth":i<5?"behemoth":"horde",i);setInterval(()=>{roamingGroups.forEach((army,i)=>{if(!army.alive||army.state==="defeated")return;if(!army.moveTarget&& !army.attackTarget){let x=-520+Math.random()*1040,z=-520+Math.random()*1040,tries=0;while(Wn(x,z)&&tries++<12){x=-520+Math.random()*1040;z=-520+Math.random()*1040}army.orderMove(x,z)}})},18000);\\n  const oldEventsPanel=ad;',
+"spawn and patrol roaming wildlife groups"
+)
+
 # Hard guards: keep the embedded GLB payload and exact model registry untouched.
 prefix = "window.__VALDRIS_GLB_B64__="
 def embedded_payload(source):
