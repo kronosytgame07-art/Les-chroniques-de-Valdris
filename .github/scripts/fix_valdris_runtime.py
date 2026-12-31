@@ -47,5 +47,14 @@ model_registry_after = re.search(r'const ou=\[[^\]]+\],ar=new Map', html)
 if not model_registry or not model_registry_after or model_registry.group(0) != model_registry_after.group(0):
     raise SystemExit("La signature ou la liste des 40 modèles a été modifiée")
 
+# Next safe gameplay/mobile fixes.
+replace_once('touchez une dalle lumineuse « + » (ou le bouton « Construire »)','touchez une case vide de la grille 8×8 (ou le bouton « Construire »)',"tutorial grid instruction")
+replace_once('window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});Cs.addEventListener("touchstart"',
+'window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});window.addEventListener("pointercancel",()=>{Z.dragging=!1,Ss=!1,Z.pinchDist=0});Cs.addEventListener("touchcancel",()=>{Z.dragging=!1,Ss=!1,Z.pinchDist=0},{passive:!0});Cs.addEventListener("touchstart"', "touch cancellation")
+replace_once('i.shadow.mapSize.set(512,512)','i.shadow.mapSize.set(1024,1024)',"shadow map resolution")
+replace_once('ei.shadowMap.type=el;','ei.shadowMap.type=_d;',"soft shadow filtering")
+replace_once('Ee.update(Cn,O.time)','Ee.update(Cn,O.time,i)',"building update delta")
+replace_once('update(e){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach','update(e,t=0,n=0){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach',"building update signature")
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
