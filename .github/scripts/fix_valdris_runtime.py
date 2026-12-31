@@ -56,11 +56,7 @@ replace_once('];G.forEach(j=>{const ee=R(j.model,j.x,j.z,j.h,{castShadow:!1,inte
 
 
 # Economic research: production, gathering and construction speed.
-replace_once(
-'const level=k=>Math.min(5,Math.max(0,Number(levels[k])||0));',
-'const level=k=>Math.min(5,Math.max(0,Number(levels[k])||0));window.valdrisTechLevel=k=>level(k);',
-"expose research levels to economy and construction"
-)
+replace_once('const key="valdris-unit-technologies-v1";','const key="valdris-unit-technologies-v1";window.valdrisTechLevel=k=>Math.min(5,Math.max(0,Number(levels[k])||0));',"expose research levels to economy and construction")
 replace_once(
 'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01}',
 'mages:{name:"Mages",icon:"🔮",building:"mage_tower",buildingName:"Tour des Arcanes",damage:1.16,speed:1.01},foodTech:{name:"Agriculture",icon:"🌾",building:"farm",buildingName:"Ferme",damage:1,speed:1,resource:"food",bonus:.12},woodTech:{name:"Sylviculture",icon:"🌲",building:"windmill",buildingName:"Moulin & Scierie",damage:1,speed:1,resource:"wood",bonus:.12},goldTech:{name:"Métallurgie minière",icon:"⛏️",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"gold",bonus:.12},harvestTech:{name:"Outils de récolte",icon:"🪓",building:"market",buildingName:"Grand Marché",damage:1,speed:1,resource:"harvest",bonus:.12},buildTech:{name:"Ingénierie",icon:"🏗️",building:"academy",buildingName:"Académie Royale",damage:1,speed:1,resource:"construction",bonus:.12}',
