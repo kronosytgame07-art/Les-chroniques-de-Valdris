@@ -43,7 +43,6 @@ replace_once(
 replace_once('const yn=160,ja=yn/2;', 'const yn=1280,ja=yn/2;', "eight-times overworld width and depth")
 replace_once('const u=72,d=new Zn(yn,yn,u,u);', 'const u=288,d=new Zn(yn,yn,u,u);', "expanded terrain tessellation")
 replace_once('l>62&&(a+=Math.pow((l-62)/14,1.75)*9.5)', 'l>570&&(a+=Math.pow((l-570)/95,1.75)*18)', "distant mountain boundary")
-replace_once('return Math.max(qn(s,e),-.45)}function cv()', 'return Math.max(qn(s,e),-.45)}function valdrisIsWater(s,e){const river=Math.abs(s-Ni(e)),lake=Math.hypot(s-210,e+250);return river<5.8||lake<31}function cv()', "world water collision mask")
 replace_once('this.moveTarget=new I(ct.clamp(e,-68,68),Ut(e,t),ct.clamp(t,-68,68)),this.state="marching"', 'this.moveTarget=new I(ct.clamp(e,-608,608),Ut(e,t),ct.clamp(t,-608,608)),this.state="marching"', "full-map movement orders")
 replace_once('this.pos.x=ct.clamp(this.pos.x+A/R*T,-68,68),this.pos.z=ct.clamp(this.pos.z+w/R*T,-68,68),u=!0', 'const nx=ct.clamp(this.pos.x+A/R*T,-608,608),nz=ct.clamp(this.pos.z+w/R*T,-608,608);if(!valdrisIsWater(nx,nz))this.pos.x=nx,this.pos.z=nz,u=!0;else{this.moveTarget=null;this.state="idle";this.marchLine.hide()}', "armies stop at riverbanks and lakes")
 replace_once(
