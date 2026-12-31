@@ -44,7 +44,10 @@ def node_check(source, label):
         handle.write(source)
         path = Path(handle.name)
     try:
-        subprocess.run(["node", "--check", str(path)], check=True)
+        result = subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
+        if result.returncode:
+            print(result.stderr or result.stdout, flush=True)
+            raise subprocess.CalledProcessError(result.returncode, result.args)
     finally:
         path.unlink(missing_ok=True)
     print(f"node --check: {label}: OK", flush=True)
@@ -100,12 +103,12 @@ def main():
     duplicates = sorted(name for name, count in markers.items() if count != 1)
     assert not duplicates, "Modules VALDRIS dupliqués: " + ", ".join(duplicates)
 
-    node_check(app_script, "HTML autonome")
     source_files = [SRC / "game-core.js"] + sorted((SRC / "modules").glob("*.js"))
     assert len(source_files) == 9, f"9 sources JavaScript attendues, trouvé: {len(source_files)}"
     for path in source_files:
         assert path.is_file(), f"Source absente: {path.relative_to(ROOT)}"
         node_check(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)))
+    node_check(app_script, "HTML autonome")
 
     print(
         f"Validation réussie: {len(models)} GLB v2, "
