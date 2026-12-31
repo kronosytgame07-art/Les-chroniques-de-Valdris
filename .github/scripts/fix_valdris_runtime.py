@@ -378,7 +378,7 @@ gameplay_js = "/* VALDRIS CITY PROGRESSION */\n(()=>{\n  El.archery.unlockLevel=
     const p=Ee&&Ee.placement;
     if(!p||p.mode!=="build"||valdrisBuildBusy)return oldPlace();
     const spec=p.spec,cell={col:p.col,row:p.row};
-    const duration=Math.min(210,Math.max(25,Math.round(28+(spec.cost.food+spec.cost.wood+spec.cost.gold)/34)));
+    const duration=Math.min(360,Math.max(60,Math.round(60+(spec.cost.food+spec.cost.wood+spec.cost.gold)/20)));
     const cost={food:spec.cost.food,wood:spec.cost.wood,gold:spec.cost.gold};
     if(O.resources.food<cost.food||O.resources.wood<cost.wood||O.resources.gold<cost.gold)return oldPlace();
     O.resources.food-=cost.food;O.resources.wood-=cost.wood;O.resources.gold-=cost.gold;
@@ -408,13 +408,15 @@ gameplay_js = "/* VALDRIS CITY PROGRESSION */\n(()=>{\n  El.archery.unlockLevel=
       const b=O.selectedBuilding||Ee.citadel;if(!b||b.lvl>=b.maxLvl)return;
       const c=Ee.getUpgradeCost(b);
       if(O.resources.food<c.food||O.resources.wood<c.wood||O.resources.gold<c.gold){instantUpgrade&&instantUpgrade();return}
-      const duration=Math.min(240,Math.max(35,Math.round(35+(c.food+c.wood+c.gold)/28)));
+      const duration=Math.min(480,Math.max(90,Math.round(90+(c.food+c.wood+c.gold)/20)));
+      O.resources.food-=c.food;O.resources.wood-=c.wood;O.resources.gold-=c.gold;
       valdrisBuildBusy=true;upgradeButton.disabled=true;
       const desc=document.getElementById("vh-bld-desc");let left=duration;
       if(desc)desc.textContent="Amélioration de "+b.name+" en cours : "+left+" secondes restantes.";
       Ge("⚒️ Amélioration lancée : "+b.name+" ("+duration+" secondes).","good");
       const clock=setInterval(()=>{left--;if(desc)desc.textContent="Amélioration de "+b.name+" en cours : "+left+" secondes restantes.";if(left<=0){
         clearInterval(clock);valdrisBuildBusy=false;upgradeButton.disabled=false;
+        O.resources.food+=c.food;O.resources.wood+=c.wood;O.resources.gold+=c.gold;
         if(instantUpgrade)instantUpgrade();
       }},1000);
     };
