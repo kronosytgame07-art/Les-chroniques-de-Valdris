@@ -164,5 +164,170 @@ if landscape_css.strip() not in html:
     if idx < 0: raise SystemExit("style closing tag missing for landscape layout")
     html = html[:idx] + landscape_css + html[idx:]
 
+
+
+# Enforce a single playable orientation. On portrait screens, block the game and
+# offer the browser's native orientation lock where supported; otherwise ask the
+# player to rotate the device. CSS alone cannot rotate iOS Safari's viewport.
+orientation_markup = '''
+<div class="orientation-lock-screen" id="orientation-lock-screen" role="dialog" aria-modal="true" aria-labelledby="orientation-title">
+  <div class="orientation-lock-card panel">
+    <div class="orientation-device" aria-hidden="true">↻</div>
+    <h1 id="orientation-title">VALDRIS SE JOUE EN PAYSAGE</h1>
+    <p>Tournez votre téléphone à l’horizontale pour accéder au royaume. Le jeu ne fonctionne pas en mode portrait.</p>
+    <button class="btn btn-primary" id="orientation-enable" type="button">Activer le mode paysage</button>
+    <small>Si l’écran ne pivote pas, désactivez le verrouillage de rotation de votre appareil.</small>
+  </div>
+</div>
+'''
+if 'id="orientation-lock-screen"' not in html:
+    replace_once('<body>', '<body>\\n  ' + orientation_markup, "landscape orientation gate")
+
+orientation_css = '''
+/* VALDRIS: one orientation only. Portrait is a blocking state, never a playable layout. */
+.orientation-lock-screen{display:none}
+@media (orientation:portrait){
+  html,body{width:100%;height:100%;overflow:hidden!important}
+  .orientation-lock-screen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#263d5b 0%,#0a111d 72%);color:#f7e7bd;text-align:center}
+}
+.orientation-lock-card{width:min(440px,92vw);padding:26px 24px;border:1px solid #d5ad5d;border-radius:18px;background:linear-gradient(145deg,#17263a,#0b1421);box-shadow:0 20px 70px #000b}
+.orientation-device{font-size:58px;line-height:1;margin-bottom:12px;color:#f7da88;transform:rotate(-45deg)}
+.orientation-lock-card h1{margin:0 0 12px;font-size:clamp(18px,4vw,25px);letter-spacing:1px;color:#f7da88}
+.orientation-lock-card p{margin:0 auto 18px;max-width:340px;font-size:14px;line-height:1.5;color:#d4deeb}
+.orientation-lock-card .btn{min-height:42px;padding:10px 18px;font-size:13px}
+.orientation-lock-card small{display:block;margin-top:14px;color:#9eafc3;font-size:11px;line-height:1.4}
+/* Full HUD composition for landscape: clear top resource rail, slim side stacks,
+   bottom action dock and a minimap that never collides with Build. */
+@media (orientation:landscape){
+  .hud-top{position:absolute;top:max(7px,env(safe-area-inset-top));left:9px;right:9px;display:grid;grid-template-columns:minmax(118px,190px) minmax(190px,1fr) auto;align-items:center;gap:8px;z-index:24;pointer-events:none}
+  .lord-badge{min-width:0;max-width:190px;padding:4px 8px 4px 5px;gap:6px;border-radius:10px}
+  .avatar-emblem{width:30px;height:30px;flex:0 0 30px;font-size:16px}
+  .lord-meta{min-width:0}
+  .lord-name{font-size:11px}
+  .lord-power{font-size:9px;white-space:nowrap}
+  .res-bar{min-width:0;max-width:600px;width:100%;justify-self:center;display:flex;flex-wrap:nowrap;justify-content:space-evenly;gap:clamp(5px,1vw,12px);padding:5px 10px;border-radius:12px}
+  .res-pill{gap:4px;font-size:11px;white-space:nowrap}
+  .res-pill small{display:inline;font-size:9px}
+  .top-actions{justify-self:end;display:flex;gap:5px}
+  .hud-btn{width:34px;height:34px;min-width:34px;padding:0;justify-content:center;border-radius:8px;font-size:15px}
+  .left-stack{top:55px;left:9px;width:clamp(170px,21vw,235px);max-height:calc(100dvh - 125px);gap:5px;overflow-y:auto;pointer-events:auto}
+  .tutorial-card{padding:7px 9px;border-radius:10px}
+  .tutorial-card .tut-head{gap:5px}
+  .tutorial-card .tut-speaker{display:none}
+  .tutorial-card .tut-title{font-size:11px;margin:2px 0}
+  .tutorial-card .tut-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:10px;line-height:1.3}
+  .tutorial-card .tut-foot{margin-top:5px}
+  .tutorial-card .btn{padding:5px 8px;font-size:10px}
+  .quest-banner{padding:6px 8px;border-radius:9px}
+  .right-stack{top:55px;right:9px;width:clamp(150px,19vw,210px);max-height:calc(100dvh - 170px);gap:5px;overflow-y:auto}
+  .legion-panel{width:100%;padding:6px;gap:4px}
+  .bottom-left-dock{left:9px;bottom:max(8px,env(safe-area-inset-bottom));gap:7px;align-items:flex-end}
+  .village-orb-btn{width:54px;height:54px;border-width:2px}
+  .vob-icon{font-size:19px}
+  .vob-lbl{font-size:8px}
+  .chat-edge-toggle{display:flex;position:fixed;top:48px;right:82px;z-index:46;width:31px;height:29px;padding:0;align-items:center;justify-content:center;border:1px solid var(--gold-bright);border-radius:0 0 8px 8px;background:linear-gradient(180deg,#ebd07f,#b98f35);color:#161004;font-size:19px;font-weight:900;line-height:1;box-shadow:0 3px 12px #0008;cursor:pointer}
+  .chat-widget{display:flex;position:fixed;top:82px;right:9px;left:auto;bottom:auto;z-index:45;width:min(290px,32vw);max-width:32vw;max-height:calc(100dvh - 96px);overflow:hidden;border-radius:11px;transform:translateX(calc(100% + 14px));transition:transform .22s ease;box-shadow:0 8px 26px #000000a8}
+  .chat-widget.chat-drawer-open{transform:translateX(0)}
+  .chat-widget .chat-body{height:clamp(72px,24dvh,145px);min-height:65px}
+  .bottom-right-wrap{right:9px;bottom:max(8px,env(safe-area-inset-bottom));z-index:21}
+  .minimap-wrap{padding:3px;border-radius:9px;gap:1px}
+  #minimap{width:clamp(82px,12vh,112px);height:clamp(82px,12vh,112px)}
+  .minimap-foot{font-size:8px}
+  .village-hud{bottom:max(8px,env(safe-area-inset-bottom));max-width:min(58vw,650px);padding:6px 9px;gap:6px;border-radius:11px}
+  .vh-title{font-size:11px}
+  .vh-desc{font-size:9.5px;line-height:1.25}
+  .vh-actions{gap:4px;flex-wrap:nowrap}
+  .vh-actions .btn{padding:5px 8px;font-size:10px;white-space:nowrap}
+  #placement-bar{max-width:min(54vw,590px)}
+  .combat-hud{bottom:max(8px,env(safe-area-inset-bottom));max-width:min(60vw,650px);padding:5px 8px;gap:7px;border-radius:11px}
+  .vitals-col{width:clamp(100px,14vw,145px)}
+  .skill-btn{width:clamp(43px,6vh,56px);height:clamp(39px,6vh,48px);border-radius:8px}
+  .sk-key{font-size:13px}
+  .sk-name{font-size:8px}
+  .zoom-controls{right:9px;top:50%;transform:translateY(-50%);gap:3px;padding:3px}
+  .zoom-btn{width:29px;height:29px}
+  .toast-container{top:48px;max-width:55vw}
+  .modal-card{max-height:90dvh}
+}
+@media (orientation:landscape) and (max-height:620px) and (pointer:coarse){
+  .hud-top{top:max(4px,env(safe-area-inset-top));left:6px;right:6px;grid-template-columns:minmax(104px,145px) minmax(155px,1fr) auto;gap:5px}
+  .lord-badge{padding:3px 5px}
+  .avatar-emblem{width:26px;height:26px;flex-basis:26px;font-size:14px}
+  .lord-name{font-size:10px}
+  .lord-power{font-size:8px}
+  .res-bar{gap:5px;padding:4px 6px}
+  .res-pill{font-size:9px;gap:3px}
+  .res-pill small{display:none}
+  .hud-btn{width:29px;height:29px;min-width:29px;font-size:13px}
+  .top-actions{gap:3px}
+  .left-stack{top:43px;left:6px;width:clamp(145px,20vw,185px);max-height:calc(100dvh - 98px);gap:3px}
+  .tutorial-card{padding:5px 7px}
+  .tutorial-card .tut-title{font-size:10px}
+  .tutorial-card .tut-text{-webkit-line-clamp:2;font-size:9px}
+  .tutorial-card .btn{padding:4px 6px;font-size:9px}
+  .right-stack{top:43px;right:6px;width:clamp(130px,17vw,170px);max-height:calc(100dvh - 130px)}
+  .legion-panel{padding:4px;gap:3px}
+  .bottom-left-dock{left:6px;bottom:5px}
+  .village-orb-btn{width:45px;height:45px}
+  .vob-icon{font-size:16px}
+  .vob-lbl{font-size:7px}
+  .chat-edge-toggle{top:39px;right:66px;width:28px;height:26px;font-size:17px}
+  .chat-widget{top:70px;right:6px;width:min(245px,31vw);max-width:31vw;max-height:calc(100dvh - 78px)}
+  .chat-widget .chat-body{height:clamp(58px,22dvh,105px);min-height:52px}
+  .bottom-right-wrap{right:6px;bottom:5px}
+  #minimap{width:clamp(68px,11vh,90px);height:clamp(68px,11vh,90px)}
+  .minimap-foot{font-size:7px}
+  .village-hud{bottom:5px;max-width:min(61vw,520px);padding:4px 6px;gap:4px}
+  .vh-title{font-size:9.5px}
+  .vh-desc{font-size:8px}
+  .vh-actions{gap:3px}
+  .vh-actions .btn{padding:4px 6px;font-size:9px}
+  .combat-hud{bottom:5px;max-width:min(63vw,540px);padding:4px 6px;gap:5px}
+  .vitals-col{width:95px;gap:2px}
+  .sel-title{font-size:9px}
+  .vital-row{font-size:8px}
+  .skill-btn{width:42px;height:36px}
+  .sk-key{font-size:11px}
+  .sk-name{font-size:7px}
+  .zoom-controls{right:6px}
+  .zoom-btn{width:25px;height:25px}
+  .toast-container{top:40px}
+}
+'''
+if orientation_css.strip() not in html:
+    idx = html.rfind('</style>')
+    if idx < 0: raise SystemExit("style closing tag missing for landscape HUD")
+    html = html[:idx] + orientation_css + html[idx:]
+
+orientation_js = '''
+/* VALDRIS LANDSCAPE-ONLY ORIENTATION GATE */
+(()=>{
+  const gate=document.getElementById("orientation-lock-screen");
+  const button=document.getElementById("orientation-enable");
+  if(!gate||!button)return;
+  const isLandscape=()=>window.matchMedia("(orientation: landscape)").matches;
+  const refresh=()=>{gate.setAttribute("aria-hidden",isLandscape()?"true":"false");};
+  const requestLandscape=async()=>{
+    try{
+      if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
+        await document.documentElement.requestFullscreen();
+    }catch(_){}
+    try{
+      if(screen.orientation&&typeof screen.orientation.lock==="function")
+        await screen.orientation.lock("landscape");
+    }catch(_){}
+    refresh();
+  };
+  button.addEventListener("click",requestLandscape);
+  window.addEventListener("orientationchange",refresh,{passive:true});
+  window.addEventListener("resize",refresh,{passive:true});
+  refresh();
+})();
+'''
+if "VALDRIS LANDSCAPE-ONLY ORIENTATION GATE" not in html:
+    script_end = html.rfind('</script>')
+    if script_end < 0: raise SystemExit("application script closing tag missing")
+    html = html[:script_end] + orientation_js + html[script_end:]
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
