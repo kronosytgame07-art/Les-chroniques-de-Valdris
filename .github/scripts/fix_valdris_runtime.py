@@ -842,5 +842,9 @@ html,nn=re.subn(morwenna_pattern,"",html,count=1)
 if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bld_archery",-33,-28,5.6' not in html):
     raise SystemExit("Could not clear rival prebuilt structures")
 
+
+# Isolate roaming wildlife declarations from the bundled game globals.
+html=re.sub(r'((?:const )?valdrisWildlifeGroups_2026=\[\];.*?)(?=const oldEventsPanel=ad;)',r'(()=>{\1})();',html,flags=re.S)
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
