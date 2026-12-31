@@ -76,9 +76,6 @@ else:
     old_roam_count='for(let i=0;i<7;i++)spawnRoamingGroup(i<3?';new_roam_count='for(let i=0;i<15;i++)spawnRoamingGroup(i<6?';
 if old_roam_count in html: html=html.replace(old_roam_count,new_roam_count,1)
 elif new_roam_count not in html: raise SystemExit("Roaming group count anchor missing")
-old_behemoth='i<5?"behemoth"';new_behemoth='i<10?"behemoth"'
-if old_behemoth in html: html=html.replace(old_behemoth,new_behemoth,1)
-elif new_behemoth not in html: raise SystemExit("Roaming behemoth anchor missing")
 
 
 # Rival lords must begin from the same empty town-hall state and resource stock as the player.
@@ -90,10 +87,11 @@ replace_once('power:14800,home:{x:40,z:30}', 'power:0,resources:{food:550,wood:5
 replace_once('power:13900,home:{x:-38,z:-34}', 'power:0,resources:{food:550,wood:550,gold:400},home:{x:-38,z:-34}', "Morwenna equal starting stock")
 replace_once('R("bld_barracks",44,24,5.6,{tintMainHex:x,rotY:-1.1,castShadow:!1}),R("bld_tower",34,24,6.6,{tintMainHex:x,castShadow:!1}),R("bld_house",45,35,4.2,{tintMainHex:x,rotY:2.2,castShadow:!1});', ';', "remove Malakor's prebuilt military and economy")
 replace_once('R("bld_archery",-33,-28,5.6,{tintMainHex:T,rotY:.6,castShadow:!1}),R("bld_tower",-44,-28,6.6,{tintMainHex:T,castShadow:!1}),R("bld_windmill",-44,-39,6.8,{tintMainHex:T,castShadow:!1});', ';', "remove Morwenna's prebuilt military and economy")
-ai_scheduler_old="Ne.spawnMammothHunt(!1)}function pt(s)"
-ai_scheduler_new="Ne.spawnMammothHunt(!1);const rivalStarts=[e,n].map(lord=>({lord,resources:{food:550,wood:550,gold:400},buildings:new Set(),buildLeft:0,trainingLeft:0,army:null,order:[\"farm\",\"windmill\",\"barracks\"]}));setInterval(()=>{rivalStarts.forEach(st=>{const r=st.resources,b=st.buildings;r.food+=.035+(b.has(\"farm\")?.085:0);r.wood+=.018+(b.has(\"windmill\")?.075:0);r.gold+=.008+(b.has(\"market\")?.045:0);if(st.buildLeft>0){st.buildLeft--;if(st.buildLeft===0&&st.building){b.add(st.building);st.building=null}return}if(st.trainingLeft>0){st.trainingLeft--;if(st.trainingLeft===0&&!st.army){const l=st.lord,army=new Ui(wn,Ht,Di,{id:\"ai_\"+l.id+\"_first_army\",name:\"[\"+l.tag.replace(/[\\\\[\\\\]]/g,\"\")+\"] Garnison de départ\",commanderName:l.name,faction:l.id,lordId:l.id,unitType:l.id===\"rival1\"?\"infantry\":\"mages\",badge:\"⚔\",cmdModel:l.id===\"rival1\"?\"hero_malakor\":\"hero_morwenna\",color:l.color,hex:l.hex,tintHex:l.color,maxTroops:1200,atkPerSec:180,range:l.id===\"rival1\"?3.2:10,speed:6.5,x:l.spawn.x,z:l.spawn.z});st.army=army;Oi.push(army);cn.push(army)}return}if(st.order.length){const type=st.order[0],spec=El[type],cost=spec&&spec.cost;if(cost&&r.food>=cost.food&&r.wood>=cost.wood&&r.gold>=cost.gold){r.food-=cost.food;r.wood-=cost.wood;r.gold-=cost.gold;st.order.shift();st.building=type;st.buildLeft=45}return}if(!st.army&&b.has(\"barracks\")&&r.food>=220&&r.wood>=180&&r.gold>=100){r.food-=220;r.wood-=180;r.gold-=100;st.trainingLeft=60}})},1000)}function pt(s)"
-if ai_scheduler_old in html: html=html.replace(ai_scheduler_old,ai_scheduler_new,1)
-elif "const rivalStarts=[e,n]" not in html: raise SystemExit("AI scheduler insertion point missing")
+replace_once(
+'Ne.spawnMammothHunt(!1)}function pt(s)',
+'Ne.spawnMammothHunt(!1);const rivalStarts=[e,n].map(lord=>({lord,resources:{food:550,wood:550,gold:400},buildings:new Set(),buildLeft:0,trainingLeft:0,army:null,order:["farm","windmill","barracks"]}));setInterval(()=>{rivalStarts.forEach(st=>{const r=st.resources,b=st.buildings;r.food+=.035+(b.has("farm")?.085:0);r.wood+=.018+(b.has("windmill")?.075:0);r.gold+=.008+(b.has("market")?.045:0);if(st.buildLeft>0){st.buildLeft--;if(st.buildLeft===0&&st.building){b.add(st.building);st.building=null}return}if(st.trainingLeft>0){st.trainingLeft--;if(st.trainingLeft===0&&!st.army){const l=st.lord,army=new Ui(wn,Ht,Di,{id:"ai_"+l.id+"_first_army",name:"["+l.tag.replace(/[\\[\\]]/g,"")+"] Garnison de départ",commanderName:l.name,faction:l.id,lordId:l.id,unitType:l.id==="rival1"?"infantry":"mages",badge:"⚔",cmdModel:l.id==="rival1"?"hero_malakor":"hero_morwenna",color:l.color,hex:l.hex,tintHex:l.color,maxTroops:1200,atkPerSec:180,range:l.id==="rival1"?3.2:10,speed:6.5,x:l.spawn.x,z:l.spawn.z});st.army=army;Oi.push(army);cn.push(army)}return}if(st.order.length){const type=st.order[0],spec=El[type],cost=spec&&spec.cost;if(cost&&r.food>=cost.food&&r.wood>=cost.wood&&r.gold>=cost.gold){r.food-=cost.food;r.wood-=cost.wood;r.gold-=cost.gold;st.order.shift();st.building=type;st.buildLeft=45}return}if(!st.army&&b.has("barracks")&&r.food>=220&&r.wood>=180&&r.gold>=100){r.food-=220;r.wood-=180;r.gold-=100;st.trainingLeft=60}})},1000)}function pt(s)',
+"give rival lords the same resource stock, building prerequisites and delayed first recruitment"
+)
 
 
 # Waterways are impassable except at the two existing stone bridges.
@@ -765,12 +763,9 @@ html, count = re.subn(pattern, comic_replacement, html, count=1, flags=re.S)
 if count != 1: raise SystemExit(f"comic prologue replacement failed: {count}")
 
 progression_marker = "/* VALDRIS CITY PROGRESSION */"
-progression_end_marker = "/* VALDRIS REQUIRED BUILDINGS:"
 while progression_marker in html:
     start = html.index(progression_marker)
-    end = html.find(progression_end_marker, start)
-    if end < 0:
-        raise SystemExit("End of obsolete city progression block not found")
+    end = html.index("})();", start) + len("})();")
     html = html[:start] + html[end:]
 wall_buttons = list(re.finditer(r'<button[^>]*id="vact-wall"[^>]*>.*?</button>', html, re.S))
 for match in reversed(wall_buttons[1:]):
@@ -855,7 +850,6 @@ if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bl
 
 # Isolate roaming wildlife declarations from the bundled game globals.
 html=re.sub(r'((?:const )?valdrisWildlifeGroups_2026=\[\];.*?)(?=const oldEventsPanel=ad;)',r'(()=>{\1})();',html,flags=re.S)
-
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
