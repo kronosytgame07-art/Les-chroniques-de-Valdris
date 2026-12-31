@@ -73,7 +73,9 @@ if "valdrisWildlifeGroups_2026" not in html:
     if html.count(old_roaming)==0: raise SystemExit("Wildlife insertion point missing")
     html=html.replace(old_roaming,new_roaming,1)
 else:
-    replace_once('for(let i=0;i<7;i++)spawnRoamingGroup(i<3?', 'for(let i=0;i<15;i++)spawnRoamingGroup(i<6?', "increase roaming group count")
+    old_roam_count='for(let i=0;i<7;i++)spawnRoamingGroup(i<3?';new_roam_count='for(let i=0;i<15;i++)spawnRoamingGroup(i<6?';
+if old_roam_count in html: html=html.replace(old_roam_count,new_roam_count,1)
+elif new_roam_count not in html: raise SystemExit("Roaming group count anchor missing")
     replace_once('i<5?"behemoth"', 'i<10?"behemoth"', "increase roaming behemoth count")
 
 
