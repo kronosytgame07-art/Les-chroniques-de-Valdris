@@ -659,7 +659,7 @@ comic_image_css = r'''<style id="valdris-comic-real-art">
 </style>'''
 html = re.sub(r'<style id="valdris-comic-panels">[\s\S]*?</style>', "", html, count=1)
 html = re.sub(r'<style id="valdris-comic-real-art">[\s\S]*?</style>', "", html, count=1)
-html = html.replace("</head>", comic_css + "\n" + comic_image_css + "\\n</head>", 1)
+html = html.replace("</head>", comic_css + "\n" + comic_image_css + "\n</head>", 1)
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
