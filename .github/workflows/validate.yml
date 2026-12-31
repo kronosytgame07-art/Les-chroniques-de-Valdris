@@ -8,133 +8,39 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: valdris-${{ github.event.pull_request.number || github.ref }}
+  group: valdris-\${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
-      - name: Appliquer les correctifs runtime en préservant les GLB
-        run: python3 .github/scripts/fix_valdris_runtime.py
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Vérifier le HTML, le JavaScript et les modèles 3D
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Vérifier l'assemblage et son idempotence
         run: |
-          python3 - <<'PY'
-          import base64
-          import json
-          import re
-          import struct
-          from html.parser import HTMLParser
-          from pathlib import Path
+          python3 build_valdris.py
+          first="$(sha256sum chroniques_de_valdris_3d.html | cut -d' ' -f1)"
+          python3 build_valdris.py
+          second="$(sha256sum chroniques_de_valdris_3d.html | cut -d' ' -f1)"
+          test "$first" = "$second"
+          python3 build_valdris.py --check
+          git diff --exit-code -- chroniques_de_valdris_3d.html src
 
-          game_path = Path("chroniques_de_valdris_3d.html")
-          index_path = Path("index.html")
-          html = game_path.read_text(encoding="utf-8")
-          index = index_path.read_text(encoding="utf-8")
-          assert html.lstrip().lower().startswith("<!doctype html>"), "DOCTYPE HTML absent"
-
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
-          assert len(scripts) >= 2, "Scripts intégrés introuvables"
-          prefix = "window.__VALDRIS_GLB_B64__="
-          model_script = next((x.strip() for x in scripts if x.strip().startswith(prefix)), None)
-          assert model_script, "Données des modèles 3D introuvables"
-          model_json = model_script[len(prefix):].rstrip().removesuffix(";")
-          models = json.loads(model_json)
-
-          app_script = next((x for x in scripts if x.strip() and not x.strip().startswith(prefix)), None)
-          assert app_script, "Code JavaScript du jeu introuvable"
-          extra_scripts = [x for x in scripts if x.strip() and not x.strip().startswith(prefix)]
-          for script_index, script_text in enumerate(extra_scripts):
-              Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
-
-          for name, encoded in models.items():
-              raw = base64.b64decode(encoded, validate=True)
-              assert len(raw) >= 12, f"Modèle GLB trop court : {name}"
-              magic, version, declared_length = struct.unpack_from("<III", raw)
-              assert magic == 0x46546C67, f"Signature GLB invalide : {name}"
-              assert version == 2, f"Version GLB invalide : {name}"
-              assert declared_length == len(raw), f"Taille GLB incohérente : {name}"
-
-          model_match = re.search(r"const ou=\[([^\]]+)\],ar=new Map", app_script)
-          assert model_match, "Liste des modèles utilisés introuvable"
-          used_models = json.loads("[" + model_match.group(1) + "]")
-          assert len(used_models) == len(set(used_models)), "Modèle dupliqué dans la liste"
-          assert set(used_models) == set(models), "Écart entre modèles utilisés et modèles intégrés"
-
-          class IdParser(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.ids = []
-              def handle_starttag(self, tag, attrs):
-                  self.ids.extend(value for key, value in attrs if key == "id")
-
-          parser = IdParser()
-          static_html = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", html, flags=re.I)
-          parser.ids = re.findall(r"""\bid=["']([^"']+)["']""", static_html)
-          assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
-          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
-          referenced_ids = set(re.findall(id_pattern, app_script))
-          # Certains panneaux sont créés à la demande via innerHTML : leurs
-          # identifiants n'existent pas dans le DOM initial, mais sont déclarés
-          # dans les modèles HTML du JavaScript.
-          dynamic_ids = set(re.findall(r"""\bid=["']([^'"]+)["']""", app_script))
-          declared_ids = set(parser.ids) | dynamic_ids
-          missing_ids = sorted(referenced_ids - declared_ids)
-          assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
-          assert "chroniques_de_valdris_3d.html" in index, "La page d'accueil ne pointe pas vers le jeu"
-
-          print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
-          PY
-          for script in /tmp/valdris-app-*.js; do node --check "$script"; done
-
-      - name: Enregistrer les correctifs runtime sur la branche source
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+actions@users.noreply.github.com"
-          git add chroniques_de_valdris_3d.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Fix runtime cleanup and mobile gameplay"
-            if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-              target="${{ github.head_ref }}"
-            else
-              target="${GITHUB_REF_NAME}"
-            fi
-            pushed=0
-            for attempt in 1 2 3; do
-              git fetch origin "$target"
-              if git rebase "origin/$target" && git push origin "HEAD:$target"; then
-                pushed=1
-                break
-              fi
-              git rebase --abort || true
-              if [ "$attempt" -lt 3 ]; then
-                echo "Branche modifiée en parallèle; régénération sur la dernière version (tentative $((attempt + 1))/3)."
-                git fetch origin "$target"
-                git reset --hard "origin/$target"
-                python3 .github/scripts/fix_valdris_runtime.py
-                git add chroniques_de_valdris_3d.html
-                if ! git diff --cached --quiet; then
-                  git commit -m "Fix runtime cleanup and mobile gameplay"
-                else
-                  echo "Le runtime est déjà à jour après synchronisation."
-                  pushed=1
-                  break
-                fi
-              fi
-            done
-            if [ "$pushed" -ne 1 ]; then
-              echo "Impossible de synchroniser les correctifs après trois tentatives."
-              exit 1
-            fi
-          else
-            echo "Aucun correctif runtime supplémentaire à enregistrer."
-          fi
+      - name: Vérifier HTML, CSS, JavaScript et GLB
+        run: python3 .github/scripts/validate_valdris.py
