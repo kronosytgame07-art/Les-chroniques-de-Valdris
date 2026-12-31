@@ -51,7 +51,9 @@ jobs:
 
           app_script = next((x for x in scripts if x.strip() and not x.strip().startswith(prefix)), None)
           assert app_script, "Code JavaScript du jeu introuvable"
-          Path("/tmp/valdris-app.js").write_text(app_script, encoding="utf-8")
+          extra_scripts = [x for x in scripts if x.strip() and not x.strip().startswith(prefix)]
+for script_index, script_text in enumerate(extra_scripts):
+    Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
 
           for name, encoded in models.items():
               raw = base64.b64decode(encoded, validate=True)
@@ -90,7 +92,7 @@ jobs:
 
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
-          node --check /tmp/valdris-app.js
+          for script in /tmp/valdris-app-*.js; do node --check "$script"; done
 
       - name: Enregistrer les correctifs runtime sur la branche source
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
