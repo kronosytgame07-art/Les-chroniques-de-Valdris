@@ -3,6 +3,8 @@ name: Vérifier Chroniques de Valdris
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -72,12 +74,12 @@ jobs:
           parser = IdParser()
           parser.feed(html)
           assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
-          id_pattern = r"""getElementById\\(['"]([^'"]+)['"]\\)"""
+          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
           referenced_ids = set(re.findall(id_pattern, app_script))
           # Certains panneaux sont créés à la demande via innerHTML : leurs
           # identifiants n'existent pas dans le DOM initial, mais sont déclarés
           # dans les modèles HTML du JavaScript.
-          dynamic_ids = set(re.findall(r"""\\bid=["']([^'"]+)["']""", app_script))
+          dynamic_ids = set(re.findall(r"""\bid=["']([^'"]+)["']""", app_script))
           declared_ids = set(parser.ids) | dynamic_ids
           missing_ids = sorted(referenced_ids - declared_ids)
           assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
