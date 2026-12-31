@@ -51,7 +51,8 @@ test("march-line distances are recalculated only after significant movement", ()
 test("building upgrades preserve proportions and add tier visuals", () => {
   assert.match(core, /e\.modelGroup\.scale\.setScalar\(1\+\(e\.lvl-1\)\*\.018\)/);
   assert.match(core, /e\.upgradeDecor=decor/);
-  assert.match(core, /e\.baseMesh=c/);
+  assert.match(core, /baseMesh:c/);
+  assert.match(core, /e\.baseMesh&&e\.baseMesh\.material/);
 });
 
 test("technology state is cached instead of parsed inside the economy tick", () => {
