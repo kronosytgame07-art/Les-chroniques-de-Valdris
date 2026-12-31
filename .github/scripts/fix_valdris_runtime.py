@@ -857,6 +857,35 @@ if (nm!=1 or nn!=1) and not ('R("bld_barracks",44,24,5.6' not in html and 'R("bl
 html=re.sub(r'((?:const )?valdrisWildlifeGroups_2026=\[\];.*?)(?=const oldEventsPanel=ad;)',r'(()=>{\1})();',html,flags=re.S)
 
 
+
+# Rival strongholds must use the same visual scale as the player's level-1 citadel.
+replace_once(
+    'Ka(s,40,30,12.2,x,"west"),R("bld_wonder",40,30,11,{',
+    'Ka(s,40,30,4,x,"west"),R("bld_wonder",40,30,8.6,{',
+    "Malakor fortress scale"
+)
+replace_once(
+    'Ka(s,-38,-34,12.2,T,"east"),R("bld_wonder",-38,-34,11.2,{',
+    'Ka(s,-38,-34,4,T,"east"),R("bld_wonder",-38,-34,8.6,{',
+    "Morwenna fortress scale"
+)
+
+# Rival construction must be visible in the world and their score must follow
+# the actual buildings and living troops, rather than a fixed or oversized value.
+old_rival_build = 'if(st.buildLeft===0&&st.building){b.add(st.building);st.building=null}'
+new_rival_build = 'if(st.buildLeft===0&&st.building){const type=st.building,spec=El[type];b.add(type);if(spec){const slots={farm:[-6,6],windmill:[6,6],barracks:[6,-6],archery:[-6,-6],stables:[0,8],hospital:[0,-8],house:[-8,0],tower:[8,0]},off=slots[type]||[0,0],px=st.lord.home.x+off[0],pz=st.lord.home.z+off[1],mesh=Qr(spec.model,spec.maxH,{tintMainHex:st.lord.color,castShadow:!0});mesh.position.set(px,qn(px,pz),pz);wn.add(mesh);(st.visuals||(st.visuals=[])).push(mesh)}st.building=null}'
+if old_rival_build in html:
+    html=html.replace(old_rival_build,new_rival_build,1)
+elif new_rival_build not in html:
+    raise SystemExit("Rival building completion block missing")
+
+old_rival_power='const r=st.resources,b=st.buildings;'
+new_rival_power='const r=st.resources,b=st.buildings,buildingPower={farm:150,windmill:150,barracks:650,archery:700,stables:700,hospital:750,house:250,tower:1200};st.lord.power=900+[...b].reduce((sum,type)=>sum+(buildingPower[type]||0),0)+(st.army&&st.army.alive?Math.round(st.army.troops*.65):0);'
+if old_rival_power in html:
+    html=html.replace(old_rival_power,new_rival_power,1)
+elif new_rival_power not in html:
+    raise SystemExit("Rival power calculation anchor missing")
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
 
