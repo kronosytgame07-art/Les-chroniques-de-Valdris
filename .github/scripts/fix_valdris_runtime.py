@@ -570,21 +570,18 @@ comic_replacement = r'''function Nv(){
  function renderComic(){
   const t=translations[lang],panels=t.lines[page];
   era.textContent=t.era;title.textContent=t.title;prev.textContent=t.prev;next.textContent=page===2?t.finish:t.next;sound.textContent=muted?t.sound:(lang==="fr"?"♫ Son : Activé":lang==="de"?"♫ Ton: Ein":lang==="es"?"♫ Sonido: Activado":"♫ Sound: On");start.textContent=t.finish;
-  const comicImages=["./8017A33F-2E64-4A66-8915-D19B5A083D3C.jpeg","./5EE51035-AAC7-4EE3-81D4-55E47E45A0AB.jpeg","./87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg"];
-  const bubbleCopy={
-   fr:{intro:["Valdris prospérait avant la Nuit Rouge."],lines:[["Le Sanctuaire garde les braises endormies.","Les routes sont sûres. Que la paix dure.","Le Sceau protège nos trois provinces.","Profitons de cette paix méritée."],["Le Caldeira se fissure ! Regardez le ciel !","Le Sceau se brise ! Les braises s'éveillent !","IGNIS ! Évacuez les habitants !","Même les mammouths fuient vers le Nord !"],["Les survivants doivent rebâtir leur avenir.","Les caravanes de la Route d'Or sont attaquées !","Malakor rassemble ses légions au Bastion Rouge.","Morwenna sauve les archives d'Aurelia.","Nous rebâtirons Valdris. Rassemblez les survivants !","Une nouvelle aube se lèvera."]]},
-   en:{intro:["Valdris prospered before the Red Night."],lines:[["The Sanctuary keeps the embers asleep.","The roads are safe. May peace endure.","The Seal protects all three provinces.","Let us enjoy this hard-won peace."],["Caldeira is splitting! Look at the sky!","The Seal is breaking! The embers awaken!","IGNIS! Evacuate the people!","Even the mammoths flee north!"],["The survivors must forge a new future.","Golden Road caravans are under attack!","Malakor rallies his legions at Red Bastion.","Morwenna is saving Aurelia's archives.","We will rebuild Valdris. Gather the survivors!","A new dawn will rise."]]},
-   de:{intro:["Valdris blühte vor der Roten Nacht."],lines:[["Das Heiligtum hält die Glutnester im Schlaf.","Die Wege sind sicher. Möge der Frieden bleiben.","Das Siegel schützt alle drei Provinzen.","Genießen wir diesen verdienten Frieden."],["Caldeira bricht auf! Seht zum Himmel!","Das Siegel zerbricht! Die Glut erwacht!","IGNIS! Bringt die Menschen in Sicherheit!","Selbst die Mammuts fliehen nach Norden!"],["Die Überlebenden müssen neu beginnen.","Karawanen auf der Goldenen Straße werden überfallen!","Malakor sammelt seine Legionen an der Roten Bastion.","Morwenna rettet Aurelias Archive.","Wir bauen Valdris wieder auf. Sammelt die Überlebenden!","Ein neuer Morgen wird anbrechen."]]},
-   es:{intro:["Valdris prosperaba antes de la Noche Roja."],lines:[["El Santuario mantiene dormidas las brasas.","Los caminos son seguros. Que dure la paz.","El Sello protege las tres provincias.","Disfrutemos de esta paz merecida."],["¡Caldeira se está partiendo! ¡Mirad el cielo!","¡El Sello se rompe! ¡Despiertan las brasas!","¡IGNIS! ¡Evacuad a la población!","¡Hasta los mamuts huyen al norte!"],["Los supervivientes deben forjar un nuevo futuro.","¡Atacan las caravanas de la Ruta Dorada!","Malakor reúne sus legiones en el Bastión Rojo.","Morwenna salva los archivos de Aurelia.","Reconstruiremos Valdris. ¡Reunid a los supervivientes!","Un nuevo amanecer llegará."]]}
-  };
+  const comicImages=["./8017A33F-AAC7-4EE3-81D4-55E47E45A0AB.jpeg","./5EE51035-AAC7-4EE6-8915-D19B5A083D3C.jpeg","./87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg"];
   const bubbleSlots=[
-   [{x:43,y:10,w:13,h:12},{x:69,y:7,w:16,h:12},{x:19,y:52,w:17,h:12},{x:38,y:53,w:17,h:12},{x:78,y:54,w:15,h:12}],
-   [{x:42,y:16,w:13,h:12},{x:69,y:6,w:15,h:12},{x:39,y:73,w:15,h:12},{x:62,y:57,w:15,h:12},{x:81,y:56,w:13,h:12}],
-   [{x:15,y:25,w:15,h:12},{x:71,y:7,w:16,h:12},{x:19,y:55,w:15,h:12},{x:39,y:61,w:15,h:12},{x:66,y:57,w:15,h:12},{x:84,y:56,w:12,h:12}]
+   [{x:4,y:5,w:27,h:18},{x:65,y:5,w:29,h:18},{x:4,y:66,w:28,h:18},{x:66,y:66,w:29,h:18}],
+   [{x:4,y:5,w:27,h:18},{x:66,y:5,w:29,h:18},{x:4,y:73,w:29,h:17},{x:66,y:73,w:29,h:17}],
+   [{x:4,y:5,w:28,h:18},{x:67,y:5,w:28,h:18},{x:4,y:72,w:29,h:17},{x:67,y:72,w:28,h:17}]
   ];
-  const copy=bubbleCopy[lang]||bubbleCopy.fr,slots=bubbleSlots[page],lines=copy.lines[page];
-  const intro=copy.intro[0];
-  const bubbles='<div class="comic-live-bubble comic-live-narration" style="left:'+slots[0].x+'%;top:'+slots[0].y+'%;width:'+slots[0].w+'%;height:'+slots[0].h+'%" aria-label="'+esc(intro)+'">'+esc(intro)+'</div>'+lines.map((line,i)=>{const q=slots[i+1];return q?'<div class="comic-live-bubble" style="left:'+q.x+'%;top:'+q.y+'%;width:'+q.w+'%;height:'+q.h+'%" aria-label="'+esc(panels[i].who+': '+line)+'" title="'+esc(panels[i].who)+'">'+esc(line)+'</div>':''}).join("")+(page===2?'<div class="comic-live-bubble comic-live-epilogue" style="left:'+slots[5].x+'%;top:'+slots[5].y+'%;width:'+slots[5].w+'%;height:'+slots[5].h+'%" aria-label="'+esc(lines[5])+'">'+esc(lines[5])+'</div>':'');
+  const slots=bubbleSlots[page]||bubbleSlots[0];
+  const bubbles=panels.map((p,i)=>{
+   const q=slots[i]||slots[slots.length-1];
+   const speaker=p.who,dialogue=p.say;
+   return '<div class="comic-live-bubble" style="left:'+q.x+'%;top:'+q.y+'%;width:'+q.w+'%;height:'+q.h+'%" aria-label="'+esc(speaker+': '+dialogue)+'"><span class="comic-bubble-speaker">'+esc(speaker)+'</span><span class="comic-bubble-dialogue">'+esc(dialogue)+'</span></div>';
+  }).join("");
   board.innerHTML='<div class="comic-page-art comic-scene-'+page+'"><img class="comic-page-illustration" src="'+comicImages[page]+'" alt="'+esc(t.title+' — '+t.page+' '+(page+1))+'">'+bubbles+'</div>';
   dots.innerHTML=t.lines.map((_,i)=>'<button type="button" class="comic-dot '+(i===page?"is-active":i<page?"is-done":"is-locked")+'" data-page="'+i+'" aria-label="'+t.page+" "+(i+1)+'" aria-current="'+(i===page?"step":"false")+'"><span></span></button>').join("");
  }
