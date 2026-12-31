@@ -93,7 +93,8 @@ jobs:
 
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
-          for script in /tmp/valdris-app-*.js; do node --check "$script"; done
+          set -o pipefail
+          for script in /tmp/valdris-app-*.js; do node --check "$script" 2>&1 | sed -E 's/^.{500,}$/[ligne JavaScript longue masquée]/'; done
 
       - name: Enregistrer les correctifs runtime sur la branche source
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
