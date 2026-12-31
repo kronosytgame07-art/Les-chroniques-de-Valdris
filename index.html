@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1620">
 <title>Chroniques de Valdris</title>
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1620}iframe{display:block;width:100%;height:100%;border:0}</style>
@@ -16,6 +16,45 @@ frame.addEventListener("load",()=>{
  if(!d||d.getElementById("compact-hud-style"))return;
  const style=d.createElement("style");style.id="compact-hud-style";
  style.textContent=`
+ /* Calibrage iPhone : safe areas, hauteur dynamique et commandes compactes */
+ :root{--phone-safe-top:env(safe-area-inset-top,0px);--phone-safe-bottom:env(safe-area-inset-bottom,0px);--phone-safe-left:env(safe-area-inset-left,0px);--phone-safe-right:env(safe-area-inset-right,0px)}
+ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+ body{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;overscroll-behavior:none}
+ #game-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+ .hud-top{position:fixed!important;top:calc(var(--phone-safe-top) + 7px)!important;left:calc(var(--phone-safe-left) + 8px)!important;right:calc(var(--phone-safe-right) + 8px)!important;height:38px;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+ .lord-badge{flex:0 0 36px;width:36px;height:36px;min-width:36px;padding:3px!important;overflow:hidden}
+ #compact-controls{position:fixed!important;top:calc(var(--phone-safe-top) + 7px)!important;right:calc(var(--phone-safe-right) + 8px)!important;gap:5px!important}
+ #compact-controls button{width:35px!important;height:35px!important;min-width:35px!important;padding:0!important;font-size:16px!important}
+ .compact-panel{top:calc(var(--phone-safe-top) + 49px)!important;right:calc(var(--phone-safe-right) + 8px)!important;max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 16px)!important}
+ #compact-resources{left:calc(var(--phone-safe-left) + 8px)!important;right:calc(var(--phone-safe-right) + 8px)!important;justify-content:space-evenly;flex-wrap:wrap}
+ #compact-sections{width:min(210px,calc(100vw - 32px));display:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #compact-sections.open{display:grid!important}
+ #compact-sections button{width:100%!important;height:38px!important}
+ .bottom-left-dock{position:fixed!important;left:calc(var(--phone-safe-left) + 9px)!important;bottom:calc(var(--phone-safe-bottom) + 9px)!important;gap:5px!important}
+ .village-orb-btn{width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important}
+ .combat-hud,.village-hud{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(var(--phone-safe-bottom) + 9px)!important;transform:translateX(-50%)!important;max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 72px)!important;width:max-content;box-sizing:border-box;padding:4px!important;gap:4px!important}
+ .skills-row{display:flex;flex-wrap:nowrap;gap:4px!important;max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .skill-btn{width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;padding:0!important}
+ .village-hud .vh-actions{display:flex;flex-wrap:nowrap;gap:4px!important;overflow-x:auto;max-width:100%}
+ .village-hud .vh-actions button{width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important}
+ .left-stack.compact-open,.right-stack.compact-open{position:fixed!important;top:calc(var(--phone-safe-top) + 52px)!important;bottom:calc(var(--phone-safe-bottom) + 58px)!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain}
+ .left-stack.compact-open{left:calc(var(--phone-safe-left) + 8px)!important;width:min(210px,calc(100vw - 32px))!important}
+ .right-stack.compact-open{right:calc(var(--phone-safe-right) + 8px)!important;width:min(190px,calc(100vw - 32px))!important}
+ .toast-container{top:calc(var(--phone-safe-top) + 52px)!important;left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px)}
+ .chat-widget{bottom:calc(var(--phone-safe-bottom) + 55px)!important}
+ @media(max-width:430px){
+  .hud-top{left:calc(var(--phone-safe-left) + 7px)!important;right:calc(var(--phone-safe-right) + 7px)!important}
+  #compact-controls{right:calc(var(--phone-safe-right) + 7px)!important}
+  #compact-controls button{width:33px!important;height:33px!important;min-width:33px!important}
+  .combat-hud,.village-hud{max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 64px)!important}
+  .skill-btn,.village-hud .vh-actions button{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
+ }
+ @media(orientation:landscape) and (max-height:500px){
+  .hud-top,#compact-controls{top:calc(var(--phone-safe-top) + 4px)!important}
+  .bottom-left-dock{bottom:calc(var(--phone-safe-bottom) + 5px)!important}
+  .combat-hud,.village-hud{bottom:calc(var(--phone-safe-bottom) + 5px)!important}
+  .left-stack.compact-open,.right-stack.compact-open{top:calc(var(--phone-safe-top) + 44px)!important;bottom:calc(var(--phone-safe-bottom) + 45px)!important}
+ }
  /* Interface épurée : priorité absolue à la carte */
  .hud-top{top:8px;left:8px;right:8px;pointer-events:none}
  .hud-top>*{pointer-events:auto}
