@@ -570,7 +570,7 @@ comic_replacement = r'''function Nv(){
  function renderComic(){
   const t=translations[lang],panels=t.lines[page];
   era.textContent=t.era;title.textContent=t.title;prev.textContent=t.prev;next.textContent=page===2?t.finish:t.next;sound.textContent=muted?t.sound:(lang==="fr"?"♫ Son : Activé":lang==="de"?"♫ Ton: Ein":lang==="es"?"♫ Sonido: Activado":"♫ Sound: On");start.textContent=t.finish;
-  const comicImages=["./8017A33F-AAC7-4EE3-81D4-55E47E45A0AB.jpeg","./5EE51035-AAC7-4EE6-8915-D19B5A083D3C.jpeg","./87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg"];
+  const comicImages=["./8017A33F-2E64-4A66-8915-D19B5A083D3C.jpeg","./5EE51035-AAC7-4EE3-81D4-55E47E45A0AB.jpeg","./87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg"];
   const bubbleSlots=[
    [{x:4,y:5,w:27,h:18},{x:65,y:5,w:29,h:18},{x:4,y:66,w:28,h:18},{x:66,y:66,w:29,h:18}],
    [{x:4,y:5,w:27,h:18},{x:66,y:5,w:29,h:18},{x:4,y:73,w:29,h:17},{x:66,y:73,w:29,h:17}],
@@ -645,14 +645,14 @@ comic_css = r'''<style id="valdris-comic-panels">
 @media(min-width:621px){.comic-panel{min-height:clamp(185px,21vw,250px)}}
 </style>'''
 comic_image_css = r'''<style id="valdris-comic-real-art">
-.comic-page-art{position:relative;width:100%;aspect-ratio:1664/928;min-height:0;padding:0!important;overflow:hidden;background:#fff!important;border:3px solid #171b24;border-radius:7px;box-shadow:0 10px 28px #0008}
+.comic-page-art{position:relative;width:100%;aspect-ratio:16/9;min-height:0;padding:0!important;overflow:hidden;background:#fff!important;border:3px solid #171b24;border-radius:7px;box-shadow:0 10px 28px #0008}
 .comic-page-art:before{display:none!important}
-.comic-page-illustration{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.comic-page-illustration{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
 .comic-panels,.comic-narration{display:none!important}
-.comic-live-bubble{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:1.1%;color:#191817;font-family:Georgia,serif;font-size:clamp(7px,.82vw,14px);font-weight:800;line-height:1.12;text-align:center;overflow-wrap:anywhere}
-.comic-live-narration{font-style:italic}
-.comic-live-epilogue{font-style:italic}
-@media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:1664/928}.comic-live-bubble{font-size:clamp(6px,1.65vw,9px);line-height:1.05;padding:.7%}}
+.comic-live-bubble{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;padding:1.2% 1.5%;color:#171717;font-family:Georgia,serif;font-size:clamp(7px,.86vw,14px);font-weight:700;line-height:1.16;text-align:center;overflow-wrap:anywhere}
+.comic-bubble-speaker{display:block;font-size:.86em;font-weight:900;margin-bottom:.22em;text-decoration:underline;text-underline-offset:2px}
+.comic-bubble-dialogue{display:block}
+@media(max-width:620px){.comic-page-art{width:100%;aspect-ratio:16/9}.comic-live-bubble{font-size:clamp(5.5px,1.35vw,8px);line-height:1.06;padding:.8% 1%}.comic-bubble-speaker{margin-bottom:.1em}}
 </style>'''
 html = re.sub(r'<style id="valdris-comic-panels">[\s\S]*?</style>', "", html, count=1)
 html = re.sub(r'<style id="valdris-comic-real-art">[\s\S]*?</style>', "", html, count=1)
