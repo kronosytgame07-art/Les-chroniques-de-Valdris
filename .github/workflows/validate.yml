@@ -72,9 +72,14 @@ jobs:
           parser = IdParser()
           parser.feed(html)
           assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
-          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
+          id_pattern = r"""getElementById\\(['"]([^'"]+)['"]\\)"""
           referenced_ids = set(re.findall(id_pattern, app_script))
-          missing_ids = sorted(referenced_ids - set(parser.ids))
+          # Certains panneaux sont créés à la demande via innerHTML : leurs
+          # identifiants n'existent pas dans le DOM initial, mais sont déclarés
+          # dans les modèles HTML du JavaScript.
+          dynamic_ids = set(re.findall(r"""\\bid=["']([^'"]+)["']""", app_script))
+          declared_ids = set(parser.ids) | dynamic_ids
+          missing_ids = sorted(referenced_ids - declared_ids)
           assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
           assert "chroniques_de_valdris_3d.html" in index, "La page d'accueil ne pointe pas vers le jeu"
 
