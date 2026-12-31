@@ -852,3 +852,5 @@ html=re.sub(r'((?:const )?valdrisWildlifeGroups_2026=\[\];.*?)(?=const oldEvents
 
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
+
+# Re-run the validation after scoping roaming wildlife.
