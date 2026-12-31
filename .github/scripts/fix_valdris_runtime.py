@@ -97,7 +97,7 @@ replace_once(
 )
 replace_once(
     'document.getElementById("chat-header").onclick=s=>{s.target.closest(".chat-tab")||(O.chat.collapsed=!O.chat.collapsed,O.chat.collapsed||(O.chat.unread=0),or())};',
-    'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0;or()}};document.getElementById("chat-header").onclick=s=>{s.target.closest(".chat-tab")||(O.chat.collapsed=!O.chat.collapsed,O.chat.collapsed||(O.chat.unread=0),or())};',
+    'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0}else{O.chat.collapsed=!0}or()};document.getElementById("chat-header").onclick=s=>{s.target.closest(".chat-tab")||(O.chat.collapsed=!O.chat.collapsed,O.chat.collapsed||(O.chat.unread=0),or())};',
     "chat edge toggle behavior"
 )
 chat_drawer_css = '''
