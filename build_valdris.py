@@ -5,6 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 HTML_PATH = ROOT / "chroniques_de_valdris_3d.html"
+CORE_PATH = ROOT / "src" / "valdris-core.js"
 RUNTIME_PATH = ROOT / "src" / "valdris-runtime.js"
 MODULE_RE = re.compile(r'(<script\b[^>]*type=["\']module["\'][^>]*>)([\s\S]*?)(</script>)', re.I)
 MARKER_RE = re.compile(r'/\*\s*(VALDRIS[^*]+?)\s*\*/')
@@ -29,6 +30,7 @@ def marker_counts(source):
 
 def main():
     html = HTML_PATH.read_text(encoding="utf-8")
+    core = CORE_PATH.read_text(encoding="utf-8")
     runtime = RUNTIME_PATH.read_text(encoding="utf-8")
     counts = marker_counts(runtime)
     if set(counts) != REQUIRED or any(value != 1 for value in counts.values()):
@@ -43,9 +45,15 @@ def main():
     if start < 0:
         raise SystemExit("Point d'assemblage runtime introuvable dans le HTML.")
 
-    prefix = current[:start]
+    core_marker = "const ou=["
+    core_start = current.find(core_marker)
+    if core_start < 0 or core_start >= start:
+        raise SystemExit("Point de départ du cœur de jeu introuvable.")
+    three_bundle = current[:core_start]
+    if not core.lstrip().startswith("/*") or core_marker not in core:
+        raise SystemExit("Source du cœur de jeu invalide.")
     runtime_start = runtime.find(marker)
-    assembled = prefix + runtime[runtime_start:]
+    assembled = three_bundle + core + runtime[runtime_start:]
     result = html[:match.start(2)] + assembled + html[match.end(2):]
 
     output_counts = marker_counts(assembled)
