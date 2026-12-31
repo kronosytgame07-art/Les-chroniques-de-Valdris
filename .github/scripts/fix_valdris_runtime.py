@@ -64,6 +64,13 @@ if mobile_css.strip() not in html:
     if idx < 0: raise SystemExit("style closing tag missing for mobile HUD")
     html = html[:idx] + mobile_css + html[idx:]
 
+# Further reduce mobile overlay footprint while keeping tutorial actions available.
+map_css = "\\n@media(max-width:760px){.left-stack{width:min(190px,45vw)}.tutorial-card .tut-speaker{display:none}.tutorial-card .tut-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.legion-panel{max-height:30vh;overflow-y:auto}}\\n"
+if map_css.strip() not in html:
+    idx = html.rfind("</style>")
+    if idx < 0: raise SystemExit("style closing tag missing for map layout")
+    html = html[:idx] + map_css.replace("\\\\n", "\\n") + html[idx:]
+
 # Next safe gameplay/mobile fixes.
 replace_once('touchez une dalle lumineuse « + » (ou le bouton « Construire »)','touchez une case vide de la grille 8×8 (ou le bouton « Construire »)',"tutorial grid instruction")
 replace_once('window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});Cs.addEventListener("touchstart"',
