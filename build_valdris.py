@@ -12,17 +12,20 @@ SRC = ROOT / "src"
 CORE_PATH = SRC / "game-core.js"
 MODULE_DIR = SRC / "modules"
 
-MODULES = [
-    ("VALDRIS LANDSCAPE-ONLY ORIENTATION GATE", "orientation_gate.js"),
-    ("VALDRIS CITY PROGRESSION", "city_progression.js"),
-    ("VALDRIS ECONOMY & REAL-TIME BUILD QUEUE", "economy_queue.js"),
-    ("VALDRIS REQUIRED BUILDINGS: town-hall milestones and army training", "required_buildings.js"),
-    ("VALDRIS MIXED ARMIES AND COMMANDER-LED FORMATIONS", "mixed_armies.js"),
-    ("VALDRIS RECURRING WORLD EVENTS, SANCTUARY PURPOSE AND 3D QUALITY", "world_events.js"),
-    ("VALDRIS CARTOON FANTASY ART PASS — retain original GLB maps and rigs", "cartoon_pass.js"),
-    ("VALDRIS TECHNOLOGY TREE — five permanent unit upgrade levels", "tech_tree.js"),
-    ("VALDRIS COMMANDER 3D PREVIEW", "commander_3d.js"),
+MODULE_FILES = [
+    ("orientation_gate.js", ["VALDRIS LANDSCAPE-ONLY ORIENTATION GATE"]),
+    ("city_progression_economy.js", [
+        "VALDRIS CITY PROGRESSION",
+        "VALDRIS ECONOMY & REAL-TIME BUILD QUEUE",
+    ]),
+    ("required_buildings.js", ["VALDRIS REQUIRED BUILDINGS: town-hall milestones and army training"]),
+    ("mixed_armies.js", ["VALDRIS MIXED ARMIES AND COMMANDER-LED FORMATIONS"]),
+    ("world_events.js", ["VALDRIS RECURRING WORLD EVENTS, SANCTUARY PURPOSE AND 3D QUALITY"]),
+    ("cartoon_pass.js", ["VALDRIS CARTOON FANTASY ART PASS — retain original GLB maps and rigs"]),
+    ("tech_tree.js", ["VALDRIS TECHNOLOGY TREE — five permanent unit upgrade levels"]),
+    ("commander_3d.js", ["VALDRIS COMMANDER 3D PREVIEW"]),
 ]
+EXPECTED_MARKERS = {name for _, names in MODULE_FILES for name in names}
 MARKER_RE = re.compile(r"/\*\s*(VALDRIS [^*]+?)\s*\*/")
 SCRIPT_RE = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script>", re.I)
 CORE_ANCHOR = "const ou=["
@@ -77,21 +80,19 @@ def migrate_sources(html):
         counts[name] += 1
         end = markers[i + 1].start() if i + 1 < len(markers) else len(clean_app)
         sections[name] = clean_app[marker.start():end]
-    for name, _ in MODULES[:-1]:
-        if counts[name] < 1:
-            raise SystemExit(f"Module absent pendant la migration: {name}")
-    unknown = set(counts) - {name for name, _ in MODULES[:-1]}
-    if unknown:
-        raise SystemExit("Marqueurs non inventoriés: " + ", ".join(sorted(unknown)))
+    if set(counts) != EXPECTED_MARKERS:
+        raise SystemExit("Marqueurs sources absents ou inconnus pendant la migration")
     SRC.mkdir(parents=True, exist_ok=True)
     MODULE_DIR.mkdir(parents=True, exist_ok=True)
     CORE_PATH.write_text(clean_app[core_start:markers[0].start()], encoding="utf-8")
-    for name, filename in MODULES[:-1]:
-        (MODULE_DIR / filename).write_text(sections[name], encoding="utf-8")
-    (MODULE_DIR / MODULES[-1][1]).write_text(commander, encoding="utf-8")
+    for filename, names in MODULE_FILES:
+        content = "".join(sections[name] for name in names)
+        if filename == "commander_3d.js":
+            content = commander
+        (MODULE_DIR / filename).write_text(content, encoding="utf-8")
 
 def source_paths():
-    return [CORE_PATH] + [MODULE_DIR / filename for _, filename in MODULES]
+    return [CORE_PATH] + [MODULE_DIR / filename for filename, _ in MODULE_FILES]
 
 def assemble(html):
     paths = source_paths()
@@ -108,11 +109,10 @@ def assemble(html):
     vendor_prefix = app[:core_start]
     core = CORE_PATH.read_text(encoding="utf-8")
     modules = [(MODULE_DIR / filename).read_text(encoding="utf-8")
-               for _, filename in MODULES]
+               for filename, _ in MODULE_FILES]
     rebuilt = vendor_prefix + core + "".join(modules)
     counts = Counter(m.group(1).strip() for m in MARKER_RE.finditer(rebuilt))
-    expected = {name for name, _ in MODULES}
-    if set(counts) != expected or any(value != 1 for value in counts.values()):
+    if set(counts) != EXPECTED_MARKERS or any(value != 1 for value in counts.values()):
         raise SystemExit("Chaque module VALDRIS doit apparaître exactement une fois")
     return rebuilt
 
@@ -140,7 +140,7 @@ def main():
     if output != original:
         HTML_PATH.write_text(output, encoding="utf-8")
     digest = hashlib.sha256(output.encode("utf-8")).hexdigest()
-    print(f"Valdris assemblé: {len(MODULES)} modules uniques; SHA-256 {digest}")
+    print(f"Valdris assemblé: {len(MODULE_FILES)} fichiers gameplay; SHA-256 {digest}")
     return 0
 
 if __name__ == "__main__":
