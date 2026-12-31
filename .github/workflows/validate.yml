@@ -60,7 +60,7 @@ jobs:
           for script_index, script_text in enumerate(extra_scripts):
               Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
 
-          markers = re.findall(r"/\\*\\s*(VALDRIS[^*]+?)\\s*\\*/", app_script)
+          markers = re.findall(r"/\*\s*(VALDRIS[^*]+?)\s*\*/", app_script)
           marker_counts = {name: markers.count(name) for name in set(markers)}
           assert all(count == 1 for count in marker_counts.values()), "Module VALDRIS dupliqué : " + repr(marker_counts)
           expected_markers = {
@@ -81,6 +81,7 @@ jobs:
               "87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg",
           ):
               assert image in html, f"Planche BD absente : {image}"
+              assert Path(image).is_file(), f"Fichier JPEG BD absent : {image}"
 
           for name, encoded in models.items():
               raw = base64.b64decode(encoded, validate=True)
@@ -121,3 +122,4 @@ jobs:
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
           for script in /tmp/valdris-app-*.js; do node --check "$script"; done
+          node --check src/valdris-runtime.js
