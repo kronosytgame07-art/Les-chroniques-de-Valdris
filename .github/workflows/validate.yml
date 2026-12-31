@@ -2,7 +2,7 @@ name: Vérifier Chroniques de Valdris
 
 on:
   push:
-    branches: [main, feat/refonte-3d-bd-commandants]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: valdris-checks
+  group: valdris-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -93,7 +93,7 @@ jobs:
           node --check /tmp/valdris-app.js
 
       - name: Publier les correctifs runtime sur la branche de la PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
