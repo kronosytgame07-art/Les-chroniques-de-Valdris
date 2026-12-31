@@ -124,3 +124,4 @@ jobs:
           for script in /tmp/valdris-app-*.js; do node --check "$script"; done
           node --check src/valdris-core.js
           node --check src/valdris-runtime.js
+          node --test tests/runtime-regressions.test.js
