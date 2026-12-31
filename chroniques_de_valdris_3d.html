@@ -4226,6 +4226,98 @@ void main() {
   };
 })();
 
+
+/* VALDRIS CITY PROGRESSION */
+(()=>{
+  El.archery.unlockLevel=2;El.stables.unlockLevel=2;El.hospital.unlockLevel=3;
+  const add=(k,v)=>{if(!El[k])El[k]=v};
+  add("blacksmith",{type:"blacksmith",name:"Forge des Gardes",icon:"⚒️",wCells:2,dCells:2,maxH:5.8,model:"bld_barracks",tint:0x9b6542,unlockLevel:2,desc:"Débloque les Lanciers et renforce l'infanterie.",cost:{food:260,wood:300,gold:220},unlocksLegion:"legion_spe",bonusType:"atk"});
+  add("market",{type:"market",name:"Grand Marché Royal",icon:"🏪",wCells:2,dCells:1,maxH:4.4,model:"bld_windmill",tint:0xb98a42,unlockLevel:2,desc:"Développe le commerce et les revenus du royaume.",cost:{food:230,wood:260,gold:180},bonusType:"wood"});
+  add("crossbow_range",{type:"crossbow_range",name:"Arsenal des Arbalétriers",icon:"🎯",wCells:2,dCells:2,maxH:5.5,model:"bld_archery",tint:0x527f9b,unlockLevel:3,desc:"Débloque les Arbalétriers à longue portée.",cost:{food:320,wood:340,gold:280},unlocksLegion:"legion_cross",bonusType:"rage"});
+  add("mage_tower",{type:"mage_tower",name:"Tour des Arcanes",icon:"🔮",wCells:1,dCells:2,maxH:7.2,model:"bld_tower",tint:0x7656b5,unlockLevel:3,desc:"Débloque les Mages de bataille.",cost:{food:340,wood:280,gold:360},unlocksLegion:"legion_mage",bonusType:"power"});
+  add("siege_workshop",{type:"siege_workshop",name:"Atelier de Siège",icon:"🛠️",wCells:2,dCells:2,maxH:5.8,model:"bld_barracks",tint:0x6f7782,unlockLevel:4,desc:"Atelier militaire avancé pour préparer les machines de siège.",cost:{food:480,wood:520,gold:400},bonusType:"power"});
+  add("academy",{type:"academy",name:"Académie Royale",icon:"📚",wCells:2,dCells:2,maxH:6.5,model:"bld_sanctuary",tint:0xc2a65c,unlockLevel:5,desc:"Centre d'excellence qui renforce les légions.",cost:{food:650,wood:600,gold:700},bonusType:"power"});
+  uu.spearmen=[[0,1.9],[-2.4,-.4],[2.4,-.4],[-1.4,-2.5],[1.4,-2.5]];
+  uu.crossbowmen=[[0,1.8],[-2.6,-.5],[2.6,-.5],[-1.4,-2.4],[1.4,-2.4]];
+  oa.push(
+    {id:"legion_spe",key:"4",unlocked:false,unlockHint:"Construire la Forge des Gardes",name:"Lanciers",commanderName:"Capitaine des Lanciers",faction:"player",unitType:"spearmen",soldierModel:"unit_infantry",soldierWeapon:"wpn_spear",badge:"🔱",color:0xd19a48,hex:"#d19a48",tintHex:0xb87936,startTroops:1800,maxTroops:5200,atkPerSec:790,range:3.4,speed:7.1,ultName:"Mur de Piques",x:-10,z:35,yaw:Math.PI*.45},
+    {id:"legion_cross",key:"5",unlocked:false,unlockHint:"Construire l'Arsenal des Arbalétriers",name:"Arbalétriers",commanderName:"Capitaine des Arbalétriers",faction:"player",unitType:"crossbowmen",soldierModel:"unit_archer",soldierWeapon:"wpn_bow",badge:"🎯",color:0x72a9c8,hex:"#72a9c8",tintHex:0x527f9b,startTroops:1600,maxTroops:4800,atkPerSec:980,range:15,speed:6.8,ultName:"Salve Perforante",x:-18,z:31,yaw:Math.PI*.4},
+    {id:"legion_mage",key:"6",unlocked:false,unlockHint:"Construire la Tour des Arcanes",name:"Mages de bataille",commanderName:"Cercle des Arcanes",faction:"player",unitType:"mages",badge:"🔮",color:0xa78bfa,hex:"#a78bfa",tintHex:0x7656b5,startTroops:1200,maxTroops:4200,atkPerSec:1120,range:12.8,speed:7.2,ultName:"Éclat Arcanique",x:-20,z:38,yaw:Math.PI*.4}
+  );
+  pv.prototype.applyBuildingVisualLevel=function(b){
+    if(!b||!b.modelGroup)return;
+    (b.upgradeDecorations||[]).forEach(o=>{b.modelGroup.remove(o);if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+    b.upgradeDecorations=[];const l=b.lvl||1,w=b.wCells*Et*.78,d=b.dCells*Et*.78;
+    b.modelGroup.scale.set(1+(l-1)*.025,1+(l-1)*.08,1+(l-1)*.025);
+    const part=(x,y,z,px,py,pz,c)=>{const m=new Ve(new qt(x,y,z),new Vt({color:c,roughness:.48,metalness:.28}));m.position.set(px,py,pz);m.castShadow=true;b.modelGroup.add(m);b.upgradeDecorations.push(m)};
+    if(l>=2){part(w,.12,d,0,1.15,0,l>=4?0xf0cf78:0xb98a42);part(.22,1.05,.22,-w*.38,1.55,-d*.38,0x6d7785);part(.22,1.05,.22,w*.38,1.55,-d*.38,0x6d7785)}
+    if(l>=3){part(.24,1.45,.24,-w*.38,2.2,d*.38,0x8c9aaa);part(.24,1.45,.24,w*.38,2.2,d*.38,0x8c9aaa);part(w*.46,.16,.18,0,2.8,-d*.42,0xc49b50)}
+    if(l>=4){part(.18,1.65,.18,-w*.42,2.7,0,0xe0bd66);part(.18,1.65,.18,w*.42,2.7,0,0xe0bd66);part(w*.7,.12,.16,0,3.55,d*.42,0xe0bd66)}
+    if(l>=5){part(.28,1.8,.28,0,3.9,0,0xf5df9a);part(.16,1.15,.16,-w*.28,3.35,-d*.28,0x8b6bc4);part(.16,1.15,.16,w*.28,3.35,-d*.28,0x8b6bc4)}
+  };
+  const oldUp=pv.prototype.upgradeBuilding;
+  pv.prototype.upgradeBuilding=function(b){const ok=oldUp.call(this,b);if(ok)this.applyBuildingVisualLevel(b);return ok};
+  const oldSpawn=pv.prototype._spawnBuildingAtCell;
+  pv.prototype._spawnBuildingAtCell=function(s,c,r){const b=oldSpawn.call(this,s,c,r);if(b&&b.lvl>1)this.applyBuildingVisualLevel(b);return b};
+  pv.prototype.rebuildWalls=function(){
+    if(this.wallGroup){this.scene.remove(this.wallGroup);this.wallGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m&&m.dispose&&m.dispose())})}
+    const colors=[0x858d98,0x9b7049,0x587d9e,0xc1a052,0x65518e],c=colors[Math.max(0,Math.min(4,(this.wallLevel||1)-1))],g=new At(),L=zs,R=zs+nn*Et,T=Hs,B=Hs+sn*Et;
+    const add=(model,x,z,rot,w,d,h)=>{const p=lu(model,w,d,h,{tintMainHex:c,castShadow:true});p.position.set(x,this.floorY+.05,z);p.rotation.y=rot;g.add(p)};
+    for(let i=0;i<nn;i++){const x=L+(i+.5)*Et;add("bld_wall",x,T+.08,0,Et*.98,.62,2.7+(this.wallLevel||1)*.24);if(i!==Math.floor(nn/2))add("bld_wall",x,B-.08,0,Et*.98,.62,2.7+(this.wallLevel||1)*.24)}
+    for(let i=0;i<sn;i++){const z=T+(i+.5)*Et;add("bld_wall",L+.08,z,Math.PI/2,Et*.98,.62,2.7+(this.wallLevel||1)*.24);add("bld_wall",R-.08,z,Math.PI/2,Et*.98,.62,2.7+(this.wallLevel||1)*.24)}
+    add("bld_wall_gate",L+nn*Et/2,B-.08,0,Et*1.25,.9,3.8+(this.wallLevel||1)*.3);
+    [[L,T],[R,T],[L,B],[R,B]].forEach(([x,z])=>add("bld_wall_tower",x,z,0,1.65,1.65,4.1+(this.wallLevel||1)*.35));
+    this.wallGroup=g;this.scene.add(g);g.visible=!!this.villageMode;
+  };
+  pv.prototype.upgradeWalls=function(){
+    if((this.wallLevel||1)>=5)return false;
+    [this.floorMesh,this.gridPlane,this.gridLines].forEach(o=>{if(!o)return;this.scene.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});
+    nn+=2;sn+=2;zs=di.x-nn*Et/2;Hs=di.z-sn*Et/2;this.grid=Array.from({length:sn},()=>Array(nn).fill(null));
+    this.buildings.forEach(b=>{b.col++;b.row++;const p=this.cellToWorldCenter(b.col,b.row,b.wCells,b.dCells);b.x=p.x;b.z=p.z;b.pos.set(p.x,b.y,p.z);b.obj.position.set(p.x,b.y,p.z);this._markGrid(b,true)});
+    this.wallLevel=(this.wallLevel||1)+1;this._buildFlatSquareFloorAndGrid();this.gridLines.visible=!!this.villageMode;this.rebuildWalls();return true;
+  };
+  const oldMode=pv.prototype.setVillageMode;
+  pv.prototype.setVillageMode=function(v,cb){oldMode.call(this,v,cb);if(this.wallGroup)this.wallGroup.visible=!!v};
+  const oldInit=Sv;Sv=function(){oldInit();Ee.wallLevel=1;Ee.rebuildWalls()};
+  ki=function(b){
+    if(!b)return;O.selectedBuilding=b;const c=Ee.getUpgradeCost(b),n=b.type==="citadel"?b.lvl+1:null,u=n?Object.values(El).filter(x=>x.unlockLevel===n).map(x=>x.name):[];
+    document.getElementById("vh-bld-title").textContent=b.icon+" "+b.name+" · Niv."+b.lvl+"/"+b.maxLvl+" ("+b.wCells+"×"+b.dCells+")";
+    let d=b.lvl>=b.maxLvl?b.desc+" (Niveau maximum atteint !)":b.desc+" · Amélioration : "+c.food+" Nourr., "+c.wood+" Bois, "+c.gold+" Or";
+    if(b.type==="citadel"){d+=" · Hôtel de ville niv."+b.lvl+" · Remparts niv."+(Ee.wallLevel||1)+" · Terrain "+nn+"×"+sn+".";if(u.length)d+=" Prochain niveau : débloque "+u.join(", ")+". "}
+    document.getElementById("vh-bld-desc").textContent=d;const up=document.getElementById("vact-upgrade");up.disabled=b.lvl>=b.maxLvl;up.textContent=b.lvl>=b.maxLvl?"✓ Max":"⬆ Améliorer Niv."+(b.lvl+1);
+    const wall=document.getElementById("vact-wall");if(wall){wall.textContent="🧱 Remparts "+(Ee.wallLevel||1)+"/5";wall.disabled=(Ee.wallLevel||1)>=5}
+  };
+  la=function(cell=null){
+    const free=Ee.getFreeCellCount(),level=Ee.citadel.lvl||1;
+    const cards=Object.values(El).map(item=>{
+      const locked=(item.unlockLevel||1)>level,affordable=O.resources.food>=item.cost.food&&O.resources.wood>=item.cost.wood&&O.resources.gold>=item.cost.gold,spot=!!Ee.findFirstFreeSpot(item.wCells,item.dCells);
+      return '<div class="sub-card '+(item.unlocksLegion?"highlight":"")+'" style="'+(locked?"opacity:.78;border-style:dashed":"")+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong>'+item.icon+" "+item.name+'</strong><span class="cell-badge">'+item.wCells+"×"+item.dCells+'</span></div>'+
+      (locked?'<div style="color:#aab5c5;font-size:10px;font-weight:800">🔒 Débloqué à l’hôtel de ville niveau '+item.unlockLevel+'</div>':(item.unlocksLegion?'<div style="color:#f7da88;font-size:10px;font-weight:800">★ Débloque une nouvelle légion 3D</div>':""))+
+      '<div style="font-size:11px;color:var(--text-muted)">'+item.desc+'</div>'+
+      (locked?"":'<div style="font-size:11px;color:var(--gold-bright)">Coût : '+item.cost.food+" Nourr. · "+item.cost.wood+" Bois · "+item.cost.gold+" Or</div>")+
+      (locked?'<button class="btn btn-ghost" disabled>Améliorer l’hôtel de ville</button>':'<button class="btn btn-primary btn-do-build" data-type="'+item.type+'" '+(affordable&&spot?"":"disabled")+'>'+(spot?"📍 Choisir l’emplacement":"Pas assez de cases")+'</button>')+'</div>';
+    }).join("");
+    const suffix=cell?" · Case [C"+(cell.col+1)+", L"+(cell.row+1)+"]":"";
+    ws("Bâtiments · Terrain "+nn+"×"+sn+" ("+free+"/"+(nn*sn)+" cases libres"+suffix+")",'<div class="grid-2">'+cards+'</div>');
+    document.querySelectorAll(".btn-do-build").forEach(b=>b.onclick=()=>Ev(b.dataset.type,cell));
+  };
+  Ev=function(type,cell=null){
+    const s=El[type];if(!s)return;if((s.unlockLevel||1)>(Ee.citadel.lvl||1)){Ge("Améliorez d’abord l’hôtel de ville au niveau "+s.unlockLevel+".","warn");return}
+    if(O.resources.food<s.cost.food||O.resources.wood<s.cost.wood||O.resources.gold<s.cost.gold){Ge("Ressources insuffisantes pour construire "+s.name+".","warn");return}
+    if(O.viewMode!=="village")pt("village");if(!Ee.startBuildPlacement(type)){Ge("Plus de place sur le terrain "+nn+"×"+sn+". Améliorez les remparts ou déplacez un bâtiment.","warn");return}
+    if(cell){const c=Math.min(cell.col,nn-s.wCells),r=Math.min(cell.row,sn-s.dCells);if(Ee.canPlaceAt(c,r,s.wCells,s.dCells))Ee.updatePlacementCell(c,r)}
+    $t();Hi();Ge("Choisissez une case libre pour "+s.name+".","good");
+  };
+  const wall=document.getElementById("vact-wall");
+  if(wall)wall.onclick=()=>{
+    if(!Ee)return;const l=Ee.wallLevel||1;if(l>=5){Ge("Les remparts sont au niveau maximum.","good");return}
+    const f=Math.pow(1.75,l-1),c={food:Math.round(420*f),wood:Math.round(520*f),gold:Math.round(280*f)};
+    if(O.resources.food<c.food||O.resources.wood<c.wood||O.resources.gold<c.gold){Ge("Coût des remparts : "+c.food+" nourriture, "+c.wood+" bois, "+c.gold+" or.","warn");return}
+    O.resources.food-=c.food;O.resources.wood-=c.wood;O.resources.gold-=c.gold;
+    if(Ee.upgradeWalls()){Ge("🧱 Remparts niveau "+Ee.wallLevel+" ! La cité s’agrandit en "+nn+"×"+sn+" cases et son apparence évolue.","good");ki(O.selectedBuilding||Ee.citadel)}
+  };
+})();
+
 </script>
   <style rel="stylesheet" crossorigin>:root{--bg-panel: rgba(12, 18, 28, .9);--bg-panel-solid: #111926;--gold: #d9b25f;--gold-bright: #f7da88;--gold-dim: #7d6129;--border: rgba(217, 178, 95, .48);--border-soft: rgba(255, 255, 255, .13);--text: #f3f6fa;--text-muted: #a6b4c4;--blue: #3ea6ff;--green: #43cc7e;--red: #ef5350;--cyan: #4dd4f0;--amber: #f0a43c;--shadow: 0 10px 28px rgba(0, 0, 0, .58)}*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0d1620;color:var(--text);font-family:Segoe UI,system-ui,-apple-system,sans-serif;touch-action:none}#game-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#game-canvas:active{cursor:grabbing}#world-tags,#damage-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.panel{background:var(--bg-panel);border:1px solid var(--border);box-shadow:var(--shadow),inset 0 1px #fff0c81f;backdrop-filter:blur(8px)}#loading-screen,#prologue-screen{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 30%,#1c2e48f5,#080d16fa 80%);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .4s ease}#loading-screen.hidden,#prologue-screen.hidden{opacity:0;pointer-events:none;display:none}.loading-card{width:min(440px,92vw);padding:26px;border-radius:16px;text-align:center;background:#0e1622f2;border:1px solid var(--gold)}.loading-emblem{width:58px;height:58px;margin:0 auto 12px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(145deg,#2b5fa8,#142a4f);border:2px solid var(--gold-bright);color:var(--gold-bright)}.loading-card h1{margin:0 0 6px;font-size:19px;letter-spacing:1px;color:var(--gold-bright)}.loading-sub{margin:0 0 16px;font-size:12px;color:var(--text-muted)}.loading-bar{height:9px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-bottom:10px}#loading-fill{width:5%;height:100%;background:linear-gradient(90deg,#3ea6ff,#f7da88);transition:width .12s}#loading-status{font-size:11.5px;color:var(--text-muted)}.prologue-card{width:min(540px,94vw);max-height:90vh;overflow-y:auto;border-radius:16px;padding:22px 24px;text-align:center;border:1.5px solid var(--gold-bright)}.prol-era{font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:var(--cyan);margin-bottom:6px}.prologue-card h2{margin:0 0 10px;font-size:20px;color:var(--gold-bright);letter-spacing:.6px}.prol-divider{width:90px;height:2px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--gold-bright),transparent)}.prol-body{text-align:left;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5;color:#dbe4ef;margin-bottom:16px}.prol-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:18px}.prol-tags span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:14px;background:#d9b25f26;border:1px solid var(--gold-dim);color:var(--gold-bright)}.prol-start-btn{width:100%;padding:12px 16px;font-size:14px;border-radius:11px}
 .comic-card{width:min(620px,95vw);padding:clamp(14px,3vw,24px);background:linear-gradient(155deg,#15253af7,#080f1cfb 78%);box-shadow:0 24px 80px #000b,inset 0 1px #fff3;animation:comic-rise .45s cubic-bezier(.2,.8,.2,1) both}
