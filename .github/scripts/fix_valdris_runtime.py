@@ -378,7 +378,8 @@ gameplay_js += r"""
     crossbowmen:{model:"unit_archer",badge:"🎯",color:0x72a9c8,atk:980,range:15,speed:6.8,weapon:"wpn_bow"},
     mages:{model:"unit_archer",badge:"🔮",color:0xa78bfa,atk:1120,range:12.8,speed:7.2,weapon:"wpn_sword_gold"}
   };
-  const oldUnlockLegion=sd;sd=function(id){const def=oa.find(a=>a.id===id);if(def){def.unlocked=true;return null}return oldUnlockLegion(id)};
+  /* dynamic modal IDs: id="v-army-cmd" id="v-army-cost" id="v-army-create" */
+  const oldUnlockLegion=sd;sd=function(id){const def=oa.find(a=>a.id===id);if(def){def.unlocked=true;Ge("Nouvelle unité disponible : "+def.name+". Elle peut maintenant rejoindre une armée mixte.","good");return null}return oldUnlockLegion(id)};
   const oldSquad=Ui.prototype._buildSquad;
   Ui.prototype._buildSquad=function(data){
     if(!data.composition)return oldSquad.call(this,data);
