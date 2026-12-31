@@ -182,7 +182,7 @@ orientation_markup = '''
 </div>
 '''
 if 'id="orientation-lock-screen"' not in html:
-    replace_once('<body>', '<body>\\n  ' + orientation_markup, "landscape orientation gate")
+    replace_once('<body>', '<body>\n  ' + orientation_markup, "landscape orientation gate")
 
 orientation_css = '''
 /* VALDRIS: one orientation only. Portrait is a blocking state, never a playable layout. */
@@ -479,10 +479,10 @@ gameplay_js += r"""
     material.onBeforeCompile=(shader,renderer)=>{
       if(previous)previous.call(material,shader,renderer);
       if(shader.fragmentShader.includes("#include <map_fragment>")){
-        shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\\n#ifdef USE_UV\\n  float valdrisBrush = 0.975 + 0.025 * sin(vUv.x * 91.0 + sin(vUv.y * 57.0)) * sin(vUv.y * 83.0);\\n  diffuseColor.rgb *= valdrisBrush;\\n#endif");
+        shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n#ifdef USE_UV\n  float valdrisBrush = 0.94 + 0.06 * sin(vUv.x * 47.0 + sin(vUv.y * 31.0)) * sin(vUv.y * 39.0);\n  diffuseColor.rgb *= valdrisBrush;\n#endif");
       }
       if(shader.fragmentShader.includes("#include <opaque_fragment>")){
-        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>","#include <opaque_fragment>\\ngl_FragColor.rgb = floor(gl_FragColor.rgb * 5.0 + 0.5) / 5.0;");
+        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>","#include <opaque_fragment>\ngl_FragColor.rgb = floor(gl_FragColor.rgb * 4.0 + 0.5) / 4.0;");
       }
     };
     material.customProgramCacheKey=()=>"valdris-cartoon-fantasy-v1";
