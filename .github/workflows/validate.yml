@@ -44,3 +44,6 @@ jobs:
 
       - name: Vérifier HTML, CSS, JavaScript et GLB
         run: python3 .github/scripts/validate_valdris.py
+
+      - name: Tester les régressions runtime
+        run: node --test tests/runtime-regressions.test.js
