@@ -22,6 +22,14 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
+      - name: Assembler le HTML autonome et vérifier l'idempotence
+        run: |
+          python3 build_valdris.py
+          first=$(sha256sum chroniques_de_valdris_3d.html | cut -d ' ' -f1)
+          python3 build_valdris.py
+          second=$(sha256sum chroniques_de_valdris_3d.html | cut -d ' ' -f1)
+          test "$first" = "$second" || { echo "Le build Valdris n'est pas idempotent."; exit 1; }
+
       - name: Vérifier le HTML, le JavaScript et les modèles 3D
         run: |
           python3 - <<'PY'
@@ -51,6 +59,28 @@ jobs:
           extra_scripts = [x for x in scripts if x.strip() and not x.strip().startswith(prefix)]
           for script_index, script_text in enumerate(extra_scripts):
               Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
+
+          markers = re.findall(r"/\\*\\s*(VALDRIS[^*]+?)\\s*\\*/", app_script)
+          marker_counts = {name: markers.count(name) for name in set(markers)}
+          assert all(count == 1 for count in marker_counts.values()), "Module VALDRIS dupliqué : " + repr(marker_counts)
+          expected_markers = {
+              "VALDRIS LANDSCAPE-ONLY ORIENTATION GATE",
+              "VALDRIS COMMANDER 3D PREVIEW",
+              "VALDRIS CITY PROGRESSION",
+              "VALDRIS ECONOMY & REAL-TIME BUILD QUEUE",
+              "VALDRIS REQUIRED BUILDINGS: town-hall milestones and army training",
+              "VALDRIS MIXED ARMIES AND COMMANDER-LED FORMATIONS",
+              "VALDRIS RECURRING WORLD EVENTS, SANCTUARY PURPOSE AND 3D QUALITY",
+              "VALDRIS CARTOON FANTASY ART PASS — retain original GLB maps and rigs",
+              "VALDRIS TECHNOLOGY TREE — five permanent unit upgrade levels",
+          }
+          assert set(marker_counts) == expected_markers, "Modules VALDRIS absents ou inattendus"
+          for image in (
+              "8017A33F-2E64-4A66-8915-D19B5A083D3C.jpeg",
+              "5EE51035-AAC7-4EE3-81D4-55E47E45A0AB.jpeg",
+              "87060AF3-D0D1-4C43-8F37-667F94D5C7A9.jpeg",
+          ):
+              assert image in html, f"Planche BD absente : {image}"
 
           for name, encoded in models.items():
               raw = base64.b64decode(encoded, validate=True)
