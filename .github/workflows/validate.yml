@@ -52,8 +52,8 @@ jobs:
           app_script = next((x for x in scripts if x.strip() and not x.strip().startswith(prefix)), None)
           assert app_script, "Code JavaScript du jeu introuvable"
           extra_scripts = [x for x in scripts if x.strip() and not x.strip().startswith(prefix)]
-for script_index, script_text in enumerate(extra_scripts):
-    Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
+          for script_index, script_text in enumerate(extra_scripts):
+              Path(f"/tmp/valdris-app-{script_index}.js").write_text(script_text, encoding="utf-8")
 
           for name, encoded in models.items():
               raw = base64.b64decode(encoded, validate=True)
