@@ -1,0 +1,42 @@
+name: Migration unique des sources Valdris
+
+on:
+  push:
+    branches: [refactor/phase-1-clean-build]
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    if: github.event.head_commit.message != 'chore: generate valdris sources' && github.event.head_commit.message != 'chore: remove one-time migration workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refactor/phase-1-clean-build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Assembler, contrôler et vérifier l'idempotence
+        run: |
+          python3 build_valdris.py
+          first="$(sha256sum chroniques_de_valdris_3d.html | cut -d' ' -f1)"
+          python3 build_valdris.py
+          second="$(sha256sum chroniques_de_valdris_3d.html | cut -d' ' -f1)"
+          test "$first" = "$second"
+          python3 build_valdris.py --check
+          python3 .github/scripts/validate_valdris.py
+      - name: Commit unique des sources générées
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add chroniques_de_valdris_3d.html src
+            git commit -m "chore: generate valdris sources"
+            git push origin refactor/phase-1-clean-build
+          fi
