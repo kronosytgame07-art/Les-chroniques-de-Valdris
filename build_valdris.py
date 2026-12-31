@@ -80,16 +80,18 @@ def migrate_sources(html):
         counts[name] += 1
         end = markers[i + 1].start() if i + 1 < len(markers) else len(clean_app)
         sections[name] = clean_app[marker.start():end]
-    if set(counts) != EXPECTED_MARKERS:
+    source_markers = EXPECTED_MARKERS - {"VALDRIS COMMANDER 3D PREVIEW"}
+    if set(counts) != source_markers:
         raise SystemExit("Marqueurs sources absents ou inconnus pendant la migration")
     SRC.mkdir(parents=True, exist_ok=True)
     MODULE_DIR.mkdir(parents=True, exist_ok=True)
     CORE_PATH.write_text(clean_app[core_start:markers[0].start()], encoding="utf-8")
     for filename, names in MODULE_FILES:
-        content = "".join(sections[name] for name in names)
         if filename == "commander_3d.js":
-            content = commander
-        (MODULE_DIR / filename).write_text(content, encoding="utf-8")
+            module_content = commander
+        else:
+            module_content = "".join(sections[name] for name in names)
+        (MODULE_DIR / filename).write_text(module_content, encoding="utf-8")
 
 def source_paths():
     return [CORE_PATH] + [MODULE_DIR / filename for filename, _ in MODULE_FILES]
