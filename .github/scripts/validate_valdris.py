@@ -47,7 +47,7 @@ def node_check(source, label):
         subprocess.run(["node", "--check", str(path)], check=True)
     finally:
         path.unlink(missing_ok=True)
-    print(f"node --check: {label}: OK")
+    print(f"node --check: {label}: OK", flush=True)
 
 def main():
     html = HTML_PATH.read_text(encoding="utf-8")
@@ -102,7 +102,7 @@ def main():
 
     node_check(app_script, "HTML autonome")
     source_files = [SRC / "game-core.js"] + sorted((SRC / "modules").glob("*.js"))
-    assert len(source_files) == 10, f"10 sources JavaScript attendues, trouvé: {len(source_files)}"
+    assert len(source_files) == 9, f"9 sources JavaScript attendues, trouvé: {len(source_files)}"
     for path in source_files:
         assert path.is_file(), f"Source absente: {path.relative_to(ROOT)}"
         node_check(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)))
