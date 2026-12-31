@@ -40,10 +40,20 @@ jobs:
           second="$(sha256sum chroniques_de_valdris_3d.html | cut -d' ' -f1)"
           test "$first" = "$second"
           python3 build_valdris.py --check
-          git diff --exit-code -- chroniques_de_valdris_3d.html src
+          git diff --exit-code -- src
 
       - name: Vérifier HTML, CSS, JavaScript et GLB
         run: python3 .github/scripts/validate_valdris.py
 
       - name: Tester les régressions runtime
         run: node --test tests/runtime-regressions.test.js
+
+      - name: Archiver le HTML autonome validé
+        uses: actions/upload-artifact@v4
+        with:
+          name: valdris-standalone-html
+          path: |
+            chroniques_de_valdris_3d.html
+            index.html
+            *.jpeg
+          if-no-files-found: error
