@@ -1189,26 +1189,6 @@ new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x
 if old_spacing in html: html=html.replace(old_spacing,new_spacing,1)
 elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
 
-# Add the same 8x8 tiled footprint beneath every AI citadel and keep buildings inside its walls.
-rival_grid_code=r'''
-  function buildRivalVillageGrid(lord){
-    if(lord._villageGridBuilt)return;lord._villageGridBuilt=true;
-    const width=nn*Et,depth=sn*Et,y=qn(lord.home.x,lord.home.z)+.035,group=new At();
-    const floor=new Ve(new qt(width,.14,depth),new Vt({color:11576196,roughness:.92,metalness:.02}));
-    floor.position.set(lord.home.x,y,lord.home.z);floor.receiveShadow=true;group.add(floor);
-    const points=[];
-    for(let col=0;col<=nn;col++){const dx=-width/2+col*Et;points.push(new I(lord.home.x+dx,y+.09,lord.home.z-depth/2),new I(lord.home.x+dx,y+.09,lord.home.z+depth/2))}
-    for(let row=0;row<=sn;row++){const dz=-depth/2+row*Et;points.push(new I(lord.home.x-width/2,y+.09,lord.home.z+dz),new I(lord.home.x+width/2,y+.09,lord.home.z+dz))}
-    const lines=new Xo(new Ct().setFromPoints(points),new Qs({color:16243336,transparent:true,opacity:.48}));
-    group.add(lines);wn.add(group);lord.villageGround=group;
-  }
-  rivalStarts.forEach(st=>buildRivalVillageGrid(st.lord));
-'''
-if "function buildRivalVillageGrid(lord)" not in html:
-    anchor='setInterval(()=>{rivalStarts.forEach(st=>{'
-    if html.count(anchor)!=1: raise SystemExit("AI village grid insertion point missing")
-    html=html.replace(anchor,rival_grid_code+anchor,1)
-# The extra lords are created immediately before the grid helper, so the helper sees all 20.
 path.write_text(html, encoding="utf-8")
 
 path.write_text(html, encoding="utf-8")
