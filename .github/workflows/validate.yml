@@ -77,7 +77,8 @@ jobs:
                   self.ids.extend(value for key, value in attrs if key == "id")
 
           parser = IdParser()
-          parser.feed(re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", html, flags=re.I))
+          static_html = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", html, flags=re.I)
+          parser.ids = re.findall(r"""\bid=["']([^"']+)["']""", static_html)
           assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
           id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
           referenced_ids = set(re.findall(id_pattern, app_script))
