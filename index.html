@@ -1,185 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0d1620">
-<title>Chroniques de Valdris</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1620}iframe{display:block;width:100%;height:100%;border:0}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1620">
+  <title>Chroniques de Valdris</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#0d1620; }
+    body { position:fixed; inset:0; }
+    #game { display:block; width:100%; height:100%; height:100dvh; border:0; }
+  </style>
 </head>
 <body>
-<iframe id="game" src="chroniques_de_valdris_3d.html" title="Chroniques de Valdris"></iframe>
-<script>
-const frame=document.getElementById("game");
-frame.addEventListener("load",()=>{
- const d=frame.contentDocument;
- if(!d||d.getElementById("compact-hud-style"))return;
- const style=d.createElement("style");style.id="compact-hud-style";
- style.textContent=`
- /* Calibrage iPhone : safe areas, hauteur dynamique et commandes compactes */
- :root{--phone-safe-top:env(safe-area-inset-top,0px);--phone-safe-bottom:env(safe-area-inset-bottom,0px);--phone-safe-left:env(safe-area-inset-left,0px);--phone-safe-right:env(safe-area-inset-right,0px)}
- html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
- body{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;overscroll-behavior:none}
- #game-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
- .hud-top{position:fixed!important;top:calc(var(--phone-safe-top) + 7px)!important;left:calc(var(--phone-safe-left) + 8px)!important;right:calc(var(--phone-safe-right) + 8px)!important;height:38px;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
- .lord-badge{flex:0 0 36px;width:36px;height:36px;min-width:36px;padding:3px!important;overflow:hidden}
- #compact-controls{position:fixed!important;top:calc(var(--phone-safe-top) + 7px)!important;right:calc(var(--phone-safe-right) + 8px)!important;gap:5px!important}
- #compact-controls button{width:35px!important;height:35px!important;min-width:35px!important;padding:0!important;font-size:16px!important}
- .compact-panel{top:calc(var(--phone-safe-top) + 49px)!important;right:calc(var(--phone-safe-right) + 8px)!important;max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 16px)!important}
- #compact-resources{left:calc(var(--phone-safe-left) + 8px)!important;right:calc(var(--phone-safe-right) + 8px)!important;justify-content:space-evenly;flex-wrap:wrap}
- #compact-sections{width:min(210px,calc(100vw - 32px));display:none;grid-template-columns:repeat(3,minmax(0,1fr))}
- #compact-sections.open{display:grid!important}
- #compact-sections button{width:100%!important;height:38px!important}
- .bottom-left-dock{position:fixed!important;left:calc(var(--phone-safe-left) + 9px)!important;bottom:calc(var(--phone-safe-bottom) + 9px)!important;gap:5px!important}
- .village-orb-btn{width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important}
- .combat-hud,.village-hud{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(var(--phone-safe-bottom) + 9px)!important;transform:translateX(-50%)!important;max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 72px)!important;width:max-content;box-sizing:border-box;padding:4px!important;gap:4px!important}
- .skills-row{display:flex;flex-wrap:nowrap;gap:4px!important;max-width:100%;overflow-x:auto;scrollbar-width:none}
- .skill-btn{width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;padding:0!important}
- .village-hud .vh-actions{display:flex;flex-wrap:nowrap;gap:4px!important;overflow-x:auto;max-width:100%}
- .village-hud .vh-actions button{width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important}
- .left-stack.compact-open,.right-stack.compact-open{position:fixed!important;top:calc(var(--phone-safe-top) + 52px)!important;bottom:calc(var(--phone-safe-bottom) + 58px)!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain}
- .left-stack.compact-open{left:calc(var(--phone-safe-left) + 8px)!important;width:min(210px,calc(100vw - 32px))!important}
- .right-stack.compact-open{right:calc(var(--phone-safe-right) + 8px)!important;width:min(190px,calc(100vw - 32px))!important}
- .toast-container{top:calc(var(--phone-safe-top) + 52px)!important;left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px)}
- .chat-widget{bottom:calc(var(--phone-safe-bottom) + 55px)!important}
- @media(max-width:430px){
-  .hud-top{left:calc(var(--phone-safe-left) + 7px)!important;right:calc(var(--phone-safe-right) + 7px)!important}
-  #compact-controls{right:calc(var(--phone-safe-right) + 7px)!important}
-  #compact-controls button{width:33px!important;height:33px!important;min-width:33px!important}
-  .combat-hud,.village-hud{max-width:calc(100vw - var(--phone-safe-left) - var(--phone-safe-right) - 64px)!important}
-  .skill-btn,.village-hud .vh-actions button{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
- }
- @media(orientation:landscape) and (max-height:500px){
-  .hud-top,#compact-controls{top:calc(var(--phone-safe-top) + 4px)!important}
-  .bottom-left-dock{bottom:calc(var(--phone-safe-bottom) + 5px)!important}
-  .combat-hud,.village-hud{bottom:calc(var(--phone-safe-bottom) + 5px)!important}
-  .left-stack.compact-open,.right-stack.compact-open{top:calc(var(--phone-safe-top) + 44px)!important;bottom:calc(var(--phone-safe-bottom) + 45px)!important}
- }
- /* Interface épurée : priorité absolue à la carte */
- .hud-top{top:8px;left:8px;right:8px;pointer-events:none}
- .hud-top>*{pointer-events:auto}
- .lord-badge{width:36px;height:36px;padding:3px;justify-content:center;border-radius:10px}
- .lord-badge .lord-meta{display:none}.avatar-emblem{width:27px;height:27px;font-size:16px}
- .res-bar,.top-actions,.left-stack,.right-stack,.chat-widget{display:none!important}
- .bottom-left-dock{bottom:8px;left:8px;gap:5px}
- .village-orb-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--gold-bright);box-shadow:0 3px 10px #0009}
- .vob-icon{font-size:17px}.vob-lbl{display:none}
- .combat-hud,.village-hud{bottom:8px;left:50%;right:auto;transform:translateX(-50%);padding:4px;gap:4px;background:#09111bbd;backdrop-filter:blur(5px);border-radius:12px}
- .combat-hud .vitals-col{display:none}.skills-row{gap:4px}
- .skill-btn{width:34px;height:34px;padding:0;border-radius:50%;gap:0;background:#142236eF;border:1px solid #b68b3b}
- .sk-key{font-size:15px}.sk-name{display:none}
- .village-hud .vh-info{display:none}.village-hud .vh-actions{gap:4px;justify-content:center}
- .village-hud .vh-actions button{width:34px;height:34px;padding:0;border-radius:50%;font-size:0}
- #vact-build:before{content:"🔨";font-size:15px}#vact-upgrade:before{content:"⬆️";font-size:15px}#vact-move:before{content:"✥";font-size:15px}#vact-train:before{content:"⚔️";font-size:15px}#vact-heal:before{content:"💚";font-size:15px}
- .bottom-right-wrap{right:7px;bottom:7px}.minimap-wrap{padding:2px;border-radius:7px;background:#08111bbd}
- #minimap{width:76px;height:76px;border-radius:5px}.minimap-foot{display:none}
- .toast-container{top:52px}
- #compact-controls{position:fixed;z-index:90;top:8px;right:8px;display:flex;gap:5px;pointer-events:auto}
- #compact-controls button,.compact-panel button{width:36px;height:36px;border-radius:10px;border:1px solid #c5a052a6;background:#101d2ddd;color:#f7da88;font-size:16px;font-weight:800;box-shadow:0 3px 10px #0008;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
- #compact-controls button:active,.compact-panel button:active{transform:scale(.94);background:#493719}
- .compact-panel{display:none;position:fixed;z-index:89;top:51px;right:8px;max-width:calc(100vw - 16px);padding:6px;gap:5px;flex-wrap:wrap;border:1px solid #c5a052a6;border-radius:12px;background:#0a1422f2;box-shadow:0 6px 20px #000b;backdrop-filter:blur(8px)}
- .compact-panel.open{display:flex}
- #compact-resources{right:8px;left:8px;justify-content:space-around}
- #compact-sections{max-width:220px}
- .left-stack.compact-open,.right-stack.compact-open{display:flex!important;position:fixed;top:54px;max-height:58vh;overflow:auto;pointer-events:auto;z-index:80}
- .left-stack.compact-open{left:8px;width:min(220px,72vw)}
- .right-stack.compact-open{right:8px}
- .legion-panel{width:min(190px,58vw)}
- .zoom-controls{display:flex}
- @media(max-width:540px){
-  .skill-btn{width:32px;height:32px}
-  #minimap{width:70px;height:70px}
-  #compact-controls button,.compact-panel button{width:34px;height:34px}
- }
- `;
- d.head.appendChild(style);
- const hudStyle=d.createElement('style');hudStyle.id='rise-kingdoms-hud-style';hudStyle.textContent="\n/* HUD stratégique inspiré des jeux 4X mobiles */\n#rk-hud-dock{position:fixed;z-index:120;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 9px;border:1px solid #c9a65c;border-radius:16px;background:linear-gradient(180deg,#1b2b40f5,#08111ff7);box-shadow:0 6px 24px #000b,inset 0 1px #ffffff20;max-width:calc(100vw - 18px);backdrop-filter:blur(12px)}\n#rk-hud-dock button{width:44px;height:44px;min-width:44px;border:1px solid #b8944d88;border-radius:11px;background:linear-gradient(145deg,#263d59,#101d30);color:#f5d98d;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 6px #0008}\n#rk-hud-dock button span{font:800 8px/1 system-ui;letter-spacing:.2px;color:#d9e3ef}\n#rk-hud-dock button:active{transform:scale(.94);background:#594321}\n#rk-hud-dock button.active{border-color:#ffe08a;box-shadow:0 0 10px #e8bd5b77}\n.hud-top{top:calc(env(safe-area-inset-top,0px) + 7px)!important;left:8px!important;right:8px!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;pointer-events:none!important}\n.hud-top>*{pointer-events:auto!important}\n.lord-badge{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:38px!important}\n.lord-badge .lord-meta{display:block!important}\n.res-bar{display:flex!important;position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 51px)!important;left:50%!important;transform:translateX(-50%)!important;gap:12px!important;padding:7px 12px!important;white-space:nowrap!important;flex-wrap:nowrap!important;z-index:25!important;background:#091522eF!important;border:1px solid #b8944d77!important;border-radius:13px!important}\n.top-actions{display:none!important}\n.left-stack{display:flex!important;top:calc(env(safe-area-inset-top,0px) + 94px)!important;left:8px!important;width:min(205px,31vw)!important;max-height:calc(100dvh - 190px)!important;overflow-y:auto!important;gap:6px!important;z-index:28!important;pointer-events:auto!important}\n.left-stack>*{pointer-events:auto!important}\n.tutorial-card{padding:8px!important}.tut-text{font-size:10px!important}\n.right-stack{display:flex!important;top:calc(env(safe-area-inset-top,0px) + 94px)!important;right:8px!important;max-height:calc(100dvh - 190px)!important;overflow-y:auto!important;z-index:28!important;pointer-events:auto!important}\n.legion-panel{width:min(190px,29vw)!important}\n.bottom-left-dock{left:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 75px)!important;z-index:35!important}\n.village-orb-btn{width:48px!important;height:48px!important;border-radius:13px!important}\n.vob-icon{font-size:20px!important}.vob-lbl{display:block!important;font-size:8px!important}\n.chat-widget{display:flex!important;position:fixed!important;left:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 132px)!important;z-index:140!important;width:min(310px,calc(100vw - 24px))!important;max-height:38dvh!important;box-shadow:0 8px 26px #000c!important}\n.chat-widget.collapsed{width:210px!important;height:38px!important}\n.chat-widget.collapsed .chat-preview{display:block!important}\n.chat-widget:not(.collapsed) .chat-body{height:min(130px,20dvh)!important}\n#world-action-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;z-index:32!important}\n.village-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;z-index:32!important}\n.bottom-right-wrap{right:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important;z-index:24!important}\n.toast-container{z-index:200!important}\n@media(max-width:700px){\n .lord-badge .lord-meta{display:none!important}\n .res-bar{top:calc(env(safe-area-inset-top,0px) + 50px)!important;left:8px!important;right:8px!important;transform:none!important;justify-content:space-around!important;gap:5px!important;padding:6px 5px!important}\n .res-pill{font-size:10px!important;gap:3px!important}.res-pill small{font-size:8px!important}\n .left-stack,.right-stack{display:none!important}\n .left-stack.compact-open,.right-stack.compact-open{display:flex!important;top:calc(env(safe-area-inset-top,0px) + 91px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 139px)!important;max-height:none!important;width:min(205px,54vw)!important;background:#081321eF!important;border:1px solid #b8944d88!important;border-radius:12px!important;padding:6px!important;overflow:auto!important}\n .right-stack.compact-open{right:7px!important;left:auto!important}\n #rk-hud-dock{gap:4px;padding:6px}\n #rk-hud-dock button{width:39px;height:41px;min-width:39px;font-size:17px}\n .bottom-left-dock{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}\n .village-orb-btn{width:40px!important;height:40px!important}\n #world-action-bar,.village-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;max-width:calc(100vw - 95px)!important}\n .chat-widget{bottom:calc(env(safe-area-inset-bottom,0px) + 125px)!important}\n .chat-widget.collapsed{width:min(190px,52vw)!important}\n .bottom-right-wrap{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important}\n}\n@media(max-width:390px){\n #rk-hud-dock button{width:35px;height:39px;min-width:35px}\n #rk-hud-dock button span{font-size:7px}\n .res-pill small{display:none}\n}\n@media(orientation:landscape) and (max-height:500px){\n .res-bar{top:calc(env(safe-area-inset-top,0px) + 43px)!important}\n .left-stack,.right-stack{top:calc(env(safe-area-inset-top,0px) + 80px)!important;max-height:calc(100dvh - 145px)!important}\n #rk-hud-dock{bottom:calc(env(safe-area-inset-bottom,0px) + 4px)!important}\n #rk-hud-dock button{height:35px;width:40px;min-width:40px}\n #world-action-bar,.village-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 52px)!important}\n .bottom-left-dock{bottom:calc(env(safe-area-inset-bottom,0px) + 52px)!important}\n .chat-widget{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}\n}\n";d.head.appendChild(hudStyle);
- const legacyControls=d.getElementById('compact-controls');if(legacyControls)legacyControls.style.display='none';['compact-resources','compact-sections'].forEach(id=>{const el=d.getElementById(id);if(el)el.style.display='none'});
-
- // HUD 4X : raccourcis fixes, panneaux latéraux et chat repliable.
- const hud=d.createElement("nav");hud.id="rk-hud-dock";hud.setAttribute("aria-label","Commandes principales");
- const mk=(id,ico,label,fn)=>{const b=d.createElement("button");b.type="button";b.id=id;b.innerHTML=ico+'<span>'+label+'</span>';b.addEventListener("click",fn);hud.appendChild(b);return b};
- const toggle=(selector,button)=>{const el=d.querySelector(selector);if(!el)return;el.classList.toggle("compact-open");button.classList.toggle("active",el.classList.contains("compact-open"))};
- mk("rk-city","🏰","VILLE",()=>d.getElementById("btn-village-toggle")?.click());
- const q=mk("rk-quests","📜","QUÊTES",()=>toggle(".left-stack",q));
- const a=mk("rk-armies","⚔️","ARMÉES",()=>toggle(".right-stack",a));
- mk("rk-commanders","👑","HÉROS",()=>d.getElementById("btn-commanders")?.click());
- mk("rk-events","🏆","EVENTS",()=>d.getElementById("btn-events")?.click());
- mk("rk-lore","📖","LORE",()=>d.getElementById("btn-lore")?.click());
- const c=mk("rk-chat","💬","CHAT",()=>{const w=d.getElementById("chat-widget");if(!w)return;w.classList.toggle("collapsed");c.classList.toggle("active",!w.classList.contains("collapsed"));});
- d.body.appendChild(hud);
- // Le chat reste une fenêtre flottante, jamais au milieu de la zone de jeu.
- const chat=d.getElementById("chat-widget");if(chat){chat.classList.add("collapsed");d.body.appendChild(chat)}
- // Le bouton ville reste visible, mais ne se superpose plus au chat.
- const dock=d.querySelector(".bottom-left-dock");if(dock)dock.style.setProperty("pointer-events","none");
- const city=d.getElementById("btn-village-toggle");if(city)city.style.setProperty("pointer-events","auto");
-
- const controls=d.createElement("div");controls.id="compact-controls";
- const resources=d.createElement("div");resources.id="compact-resources";resources.className="compact-panel";
- const sections=d.createElement("div");sections.id="compact-sections";sections.className="compact-panel";
- d.body.append(resources,sections);
- const button=(parent,id,icon,title,fn)=>{
-  const b=d.createElement("button");b.id=id;b.type="button";b.textContent=icon;b.title=title;b.setAttribute("aria-label",title);b.addEventListener("click",fn);parent.appendChild(b);return b;
- };
- const closePanels=()=>{resources.classList.remove("open");sections.classList.remove("open")};
- button(controls,"compact-resource-toggle","◈","Ressources",()=>{sections.classList.remove("open");resources.classList.toggle("open")});
- button(controls,"compact-menu-toggle","☰","Menu",()=>{resources.classList.remove("open");sections.classList.toggle("open")});
- d.body.appendChild(controls);
- const res=d.querySelector(".res-bar");
- if(res){
-  ["res-food","res-wood","res-gold","res-mana","res-gems"].forEach(id=>{const el=d.getElementById(id);if(el){const pill=el.closest(".res-pill");if(pill)resources.appendChild(pill.cloneNode(true))}});
- }
- const top=d.querySelector(".top-actions");
- if(top){
-  const entries=[["btn-commanders","👑","Commandants"],["btn-events","🔔","Événements"],["btn-lore","📖","Lore"],["btn-online","🌐","Seigneurs IA"]];
-  entries.forEach(([id,icon,label])=>button(sections,"compact-"+id,icon,label,()=>{const original=d.getElementById(id);if(original)original.click();closePanels()}));
- }
- button(sections,"compact-quests","📜","Quêtes et didacticiel",()=>{d.querySelector(".left-stack")?.classList.toggle("compact-open");closePanels()});
- button(sections,"compact-armies","⚔️","Armées",()=>{d.querySelector(".right-stack")?.classList.toggle("compact-open");closePanels()});
- button(sections,"compact-chat","✉","Discussion",()=>{const w=d.getElementById("chat-widget");if(w){w.style.setProperty("display","flex","important");w.classList.remove("collapsed");}closePanels()});
- // Keep the resource values live while displaying them in the compact drawer.
- const refresh=()=>{resources.querySelectorAll(".res-pill").forEach((pill,i)=>{const ids=["res-food","res-wood","res-gold","res-mana","res-gems"];const src=d.getElementById(ids[i]);const value=pill.querySelector("span:last-child");if(src&&value&&value.textContent!==src.textContent)value.textContent=src.textContent})};
- new MutationObserver(refresh).observe(d.body,{subtree:true,childList:true,characterData:true});
-
- // Remplace le texte d'introduction par une véritable planche de BD.
- const comicStyle=d.createElement("style");comicStyle.id="valdris-comic-style";
- comicStyle.textContent=`
- #prologue-screen{z-index:1000!important;padding:clamp(8px,2.2vw,24px)!important;background:radial-gradient(ellipse at 50% 0%,#263d5a 0%,#0a111d 62%,#05080e 100%)!important;overflow:auto!important}
- .valdris-comic{width:min(980px,100%);max-height:96dvh;overflow:auto;margin:auto;padding:clamp(12px,2.4vw,24px);border:1px solid #b8944d;border-radius:16px;background:linear-gradient(145deg,#17263a,#090f19 72%);box-shadow:0 18px 70px #000c;color:#f4ead2}
- .comic-top,.comic-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}.comic-top{font-size:10px;letter-spacing:1.6px;color:#e6c77e;font-weight:900}
- #comic-sound{border:1px solid #92733e;background:#17253a;color:#f5d98d;border-radius:20px;padding:7px 12px;font-size:10px;font-weight:900}
- .comic-heading{text-align:center;padding:8px 0 14px}.comic-heading small{font-size:9px;letter-spacing:3px;color:#8eb4d1}.comic-heading h2{margin:5px 0 0;font:900 clamp(18px,3vw,29px)/1.1 Georgia,serif;letter-spacing:.7px;color:#f5d98d;text-shadow:0 2px 14px #d08b34aa}
- .comic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .comic-panel{position:relative;min-height:clamp(150px,25vw,250px);overflow:hidden;border:3px solid #d5c39c;border-radius:5px;background:#111b2b;box-shadow:0 4px 12px #0009;cursor:pointer;isolation:isolate;animation:comicReveal .55s both}
- .comic-panel:nth-child(2){animation-delay:.1s}.comic-panel:nth-child(3){animation-delay:.2s}.comic-panel:nth-child(4){animation-delay:.3s}
- .comic-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.comic-panel:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#070b12ef);z-index:1;pointer-events:none}
- .comic-caption{position:absolute;z-index:2;left:10px;right:10px;bottom:9px;color:#fff4df;text-shadow:0 2px 4px #000;font:700 clamp(11px,1.55vw,15px)/1.35 Georgia,serif}.comic-caption b{display:block;color:#f4d184;font:900 9px/1.2 system-ui,sans-serif;letter-spacing:1.4px;margin-bottom:4px}
- .comic-panel:focus-visible{outline:3px solid #f5d98d;outline-offset:2px}.comic-flash{position:absolute;inset:0;z-index:3;background:#fff9;opacity:0;pointer-events:none}.comic-panel.impact .comic-flash{animation:comicFlash .45s ease-out}
- .comic-art .flame{transform-origin:50% 80%;animation:flameDance 1.8s ease-in-out infinite alternate}.comic-art .smoke{animation:smokeDrift 5s ease-in-out infinite alternate}.comic-art .sword{transform-origin:50% 70%;animation:swordGlint 2.8s ease-in-out infinite}.comic-art .rune{animation:runePulse 2.4s ease-in-out infinite}
- .comic-footer{padding:12px 0 8px;color:#d4bd87;font-size:10px;font-weight:900;letter-spacing:1px}.comic-dots{display:flex;gap:6px}.comic-dot{width:7px;height:7px;border-radius:50%;background:#687487}.comic-dot.active{background:#f2d18a;box-shadow:0 0 9px #f2d18a}
- .comic-next,.comic-start{border:1px solid #e0bd6d;border-radius:8px;background:linear-gradient(135deg,#9b6929,#e0bd6d);color:#17100a;font-weight:1000;letter-spacing:.7px;padding:10px 15px}.comic-start{display:block;width:100%;margin-top:5px;padding:13px;font-size:14px}
- .comic-hint{text-align:center;color:#8b9caf;font-size:9px;margin-top:8px}
- @keyframes comicReveal{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}@keyframes comicFlash{0%{opacity:0}18%{opacity:.8}100%{opacity:0}}@keyframes flameDance{from{transform:scale(.94) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}@keyframes smokeDrift{from{transform:translate(-3px,5px);opacity:.45}to{transform:translate(5px,-12px);opacity:.8}}@keyframes swordGlint{0%,75%,100%{filter:drop-shadow(0 0 0 transparent)}82%{filter:drop-shadow(0 0 9px #fff)}}@keyframes runePulse{0%,100%{opacity:.45}50%{opacity:1;filter:drop-shadow(0 0 8px #f5d98d)}}
- @media(max-width:600px){.valdris-comic{padding:10px;border-radius:11px}.comic-grid{gap:7px}.comic-panel{min-height:clamp(135px,28vw,205px);border-width:2px}.comic-caption{left:7px;right:7px;bottom:6px}.comic-footer{padding:9px 0 6px}}
- @media(max-height:650px) and (orientation:landscape){.valdris-comic{max-height:98dvh}.comic-heading{padding:3px 0 7px}.comic-panel{min-height:120px}.comic-start{padding:8px}.comic-hint{display:none}}
- @media(prefers-reduced-motion:reduce){.comic-panel,.comic-art *{animation:none!important}}
- `;
- d.head.appendChild(comicStyle);
- const scenes=[
- {tag:"LA NUIT ROUGE",text:"Depuis trois siècles, le Sanctuaire de l'Aube retenait les braises sous le Mont Caldeira. Puis le Sceau Solaire se brisa.",art:`<svg class="comic-art" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky1" x2="0" y2="1"><stop stop-color="#172947"/><stop offset="1" stop-color="#d05c38"/></linearGradient><radialGradient id="lava1"><stop stop-color="#fff5a0"/><stop offset=".3" stop-color="#ff8b36"/><stop offset="1" stop-color="#a52620" stop-opacity="0"/></radialGradient></defs><rect width="600" height="340" fill="url(#sky1)"/><circle cx="300" cy="210" r="115" fill="url(#lava1)"/><path d="M0 300L90 205 155 245 290 80 385 215 470 150 600 280V340H0Z" fill="#17202d"/><path d="M260 170L290 80 318 155 300 210Z" fill="#f3a34b"/><path d="M288 90L275 35M305 115L350 45M275 140L225 88" stroke="#ffb05b" stroke-width="8" opacity=".8"/><path class="smoke" d="M270 100Q210 50 260 15Q330 -10 345 45Q390 80 320 115Z" fill="#111827" opacity=".8"/><path d="M0 305Q130 280 230 310T600 300V340H0" fill="#080d16"/><path class="rune" d="M300 250l18 22-18 22-18-22Z" fill="none" stroke="#ffe59b" stroke-width="4"/></svg>`},
- {tag:"LE RÉVEIL D'IGNIS",text:"La montagne s'ouvrit. Ignis, le Dragon des Cendres, jaillit du cratère. Les cités royales furent consumées et les routes se changèrent en champs de cendres.",art:`<svg class="comic-art" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky2" x2="0" y2="1"><stop stop-color="#261b2b"/><stop offset="1" stop-color="#a33b2c"/></linearGradient></defs><rect width="600" height="340" fill="url(#sky2)"/><path d="M0 300L80 230 180 250 280 110 390 235 480 185 600 275V340H0" fill="#281b20"/><g class="flame" fill="#ff8a36"><path d="M260 235Q210 140 270 95Q250 165 310 180Q350 95 360 70Q390 170 340 240Z"/><path d="M310 245Q290 185 330 150Q330 210 365 220Z" fill="#ffd36c"/></g><path d="M245 180Q180 80 105 130L155 65 235 100 285 155 350 110 435 70 400 150 355 195Z" fill="#151d2b" stroke="#0a101a" stroke-width="8"/><path d="M285 145L300 105 325 145 315 190Z" fill="#f2a04b"/><circle cx="318" cy="150" r="7" fill="#fff2a6"/><path d="M0 300Q130 270 250 310T600 295V340H0" fill="#0c1018"/><g fill="#f8a04a"><circle cx="120" cy="240" r="4"/><circle cx="470" cy="220" r="5"/><circle cx="420" cy="280" r="3"/></g></svg>`},
- {tag:"LES TROIS MAISONS",text:"La Couronne d'Aurore tomba. À l'Est, Malakor rassemble la Légion de Fer. Au Nord-Ouest, Morwenna protège les archives d'Aurelia. Les survivants se réfugient derrière les remparts.",art:`<svg class="comic-art" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky3" x2="0" y2="1"><stop stop-color="#30435d"/><stop offset="1" stop-color="#b17b56"/></linearGradient></defs><rect width="600" height="340" fill="url(#sky3)"/><path d="M0 245L100 145 175 205 280 95 390 190 500 125 600 225V340H0Z" fill="#293448"/><g fill="#9aa6ad" stroke="#1b2635" stroke-width="5"><path d="M35 220V135H95V220ZM25 145L65 95 105 145Z"/><path d="M445 230V115H515V230ZM435 125L480 70 525 125Z"/></g><g fill="#f2bd6d"><rect x="55" y="165" width="12" height="24"/><rect x="470" y="150" width="12" height="26"/></g><path d="M250 340V230L300 190 350 230V340Z" fill="#141e2d" stroke="#d4b16a" stroke-width="4"/><path d="M270 250L300 220 330 250" fill="none" stroke="#d4b16a" stroke-width="5"/><g fill="#172232"><circle cx="145" cy="260" r="18"/><path d="M125 285h40l10 55h-60Z"/><circle cx="410" cy="260" r="18"/><path d="M390 285h40l10 55h-60Z"/></g><path d="M145 235V165M410 235V165" stroke="#c7a25b" stroke-width="5"/><path d="M145 170l38 12-38 12ZM410 170l-38 12 38 12Z" fill="#a33b35"/></svg>`},
- {tag:"L'HÉRITIER DE VALDRIS",text:"Il ne reste qu'une citadelle isolée et quelques soldats. Il vous revient de rebâtir le village, lever vos légions et protéger les caravanes. L'avenir de Valdris commence ici.",art:`<svg class="comic-art" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky4" x2="0" y2="1"><stop stop-color="#172b47"/><stop offset="1" stop-color="#d59b5a"/></linearGradient></defs><rect width="600" height="340" fill="url(#sky4)"/><circle cx="470" cy="80" r="42" fill="#f6d99b" opacity=".8"/><path d="M0 265L110 185 200 225 315 135 430 220 520 165 600 230V340H0Z" fill="#26394a"/><path d="M205 275V185H395V275Z" fill="#6c6254" stroke="#18283b" stroke-width="7"/><path d="M190 190L300 110 410 190Z" fill="#3c4b5c" stroke="#18283b" stroke-width="7"/><path d="M270 275V220Q300 185 330 220V275" fill="#172235"/><path d="M300 115V45" stroke="#d7bb79" stroke-width="5"/><path d="M302 48L355 65 302 82Z" fill="#a83c36"/><g class="sword"><path d="M120 210L165 85" stroke="#e9e3d5" stroke-width="9"/><path d="M145 145L182 158" stroke="#b88d4c" stroke-width="8"/><path d="M165 85L178 60 172 92Z" fill="#fff"/></g><g fill="#101c2c"><circle cx="445" cy="245" r="15"/><path d="M428 262h34l10 62h-55Z"/></g><path d="M0 315Q160 285 300 315T600 310V340H0" fill="#111a24"/></svg>`}
- ];
- let sceneIndex=0,ctxAudio=null,muted=false;
- function playFx(type){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ctxAudio)ctxAudio=new AC();if(ctxAudio.state==="suspended")ctxAudio.resume();const c=ctxAudio,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);if(type==="sword"){o.type="sawtooth";o.frequency.setValueAtTime(740,t);o.frequency.exponentialRampToValueAtTime(110,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.start(t);o.stop(t+.36);const n=c.createOscillator(),ng=c.createGain();n.type="triangle";n.frequency.setValueAtTime(1700,t+.12);n.frequency.exponentialRampToValueAtTime(420,t+.3);ng.gain.setValueAtTime(.0001,t+.12);ng.gain.exponentialRampToValueAtTime(.07,t+.14);ng.gain.exponentialRampToValueAtTime(.0001,t+.32);n.connect(ng);ng.connect(c.destination);n.start(t+.12);n.stop(t+.34)}else{o.type="sine";o.frequency.setValueAtTime(type==="boom"?95:260,t);o.frequency.exponentialRampToValueAtTime(type==="boom"?38:120,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==="boom"?.22:.07,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.56)}}catch(e){}}
- function renderComic(){const grid=d.getElementById("comic-grid"),s=scenes[sceneIndex];d.getElementById("comic-era").textContent=d.getElementById("prol-era").textContent;d.getElementById("comic-title").textContent=d.getElementById("prol-title").textContent;d.getElementById("comic-count").textContent="PLANCHE "+(sceneIndex+1)+" / "+scenes.length;grid.innerHTML=scenes.map((p,i)=>'<article class="comic-panel" tabindex="0" data-scene="'+i+'">'+p.art+'<div class="comic-flash"></div><div class="comic-caption"><b>'+String(i+1).padStart(2,"0")+' · '+p.tag+'</b>'+p.text+'</div></article>').join("");d.getElementById("comic-dots").innerHTML=scenes.map((p,i)=>'<i class="comic-dot '+(i===sceneIndex?"active":"")+'"></i>').join("");d.getElementById("comic-next").innerHTML=sceneIndex===scenes.length-1?'TERMINER <span>⚔</span>':'SUIVANT <span>➜</span>';grid.querySelectorAll(".comic-panel").forEach((el,i)=>el.addEventListener("click",()=>{el.classList.remove("impact");void el.offsetWidth;el.classList.add("impact");playFx(i===1?"boom":i===2?"sword":"whoosh");if(i===sceneIndex)advanceComic()}))}
- function advanceComic(){if(sceneIndex<scenes.length-1){sceneIndex++;renderComic();playFx(sceneIndex===1?"boom":"whoosh")}else d.getElementById("btn-start-journey").click()}
- function activateComic(){const screen=d.getElementById("prologue-screen");if(!screen||screen.dataset.comicReady==="1")return;const era=d.getElementById("prol-era")?.textContent||"AN 412 · ÈRE DES CENDRES",title=d.getElementById("prol-title")?.textContent||"LA CHUTE DE LA COURONNE D'AURORE";screen.dataset.comicReady="1";screen.style.pointerEvents="auto";screen.style.zIndex="2147483000";screen.style.position="fixed";screen.style.inset="0";screen.style.touchAction="manipulation";screen.innerHTML='<section class="valdris-comic" aria-label="Bande dessinée du prologue"><header class="comic-top"><span id="comic-era">'+era+'</span><button id="comic-sound" type="button">🔊 SON</button></header><div class="comic-heading"><small>LES CHRONIQUES DE VALDRIS</small><h2 id="comic-title">'+title+'</h2></div><div id="comic-grid" class="comic-grid"></div><footer class="comic-footer"><span id="comic-count"></span><div id="comic-dots" class="comic-dots"></div><button id="comic-next" class="comic-next" type="button">SUIVANT ➜</button></footer><button id="btn-start-journey" class="comic-start" type="button">⚔ BÂTIR MON ROYAUME</button><div class="comic-hint">Touchez une case pour avancer · Sons activables</div></section>';sceneIndex=0;renderComic();const next=d.getElementById("comic-next"),sound=d.getElementById("comic-sound"),start=d.getElementById("btn-start-journey");[next,sound,start].forEach(b=>{b.style.setProperty("pointer-events","auto","important");b.style.setProperty("touch-action","manipulation","important");b.style.position="relative";b.style.zIndex="2147483001";b.disabled=false});let started=false;const begin=e=>{if(e){e.preventDefault?.();e.stopPropagation?.();e.stopImmediatePropagation?.()}if(started)return;started=true;screen.classList.add("hidden");screen.style.pointerEvents="none";playFx("sword");const toast=d.defaultView.Ge;if(typeof toast==="function")toast("Départ de zéro ! Suivez Lyra : touchez votre Village pour construire votre 1er bâtiment 3D.","good")};next.onclick=e=>{e.preventDefault();e.stopPropagation();advanceComic()};sound.onclick=e=>{e.preventDefault();e.stopPropagation();muted=!muted;sound.textContent=muted?"🔇 MUET":"🔊 SON";if(!muted)playFx("whoosh")};start.onclick=begin;start.addEventListener("pointerdown",begin,{capture:true});start.addEventListener("touchend",begin,{capture:true,passive:false});screen.addEventListener("click",e=>{const b=e.target?.closest?.("#btn-start-journey");if(b)begin(e);else if(e.target?.closest?.("#comic-next")){e.preventDefault();e.stopPropagation();advanceComic()}else if(e.target?.closest?.("#comic-sound")){e.preventDefault();e.stopPropagation();muted=!muted;sound.textContent=muted?"🔇 MUET":"🔊 SON";if(!muted)playFx("whoosh")}},true);}
- const prologue=d.getElementById("prologue-screen");
- if(prologue){const watch=new MutationObserver(()=>{if(!prologue.classList.contains("hidden"))activateComic()});watch.observe(prologue,{attributes:true,attributeFilter:["class"]});if(!prologue.classList.contains("hidden"))activateComic()}
-
-});
-</script>
+  <iframe id="game" src="chroniques_de_valdris_3d.html" title="Chroniques de Valdris" allow="fullscreen; gamepad" allowfullscreen></iframe>
 </body>
 </html>

@@ -1,0 +1,93 @@
+from pathlib import Path
+import re
+
+path = Path("chroniques_de_valdris_3d.html")
+html = path.read_text(encoding="utf-8")
+original = html
+
+def replace_once(old, new, label):
+    global html
+    count = html.count(old)
+    if count == 0 and html.count(new) >= 1:
+        return
+    if count != 1:
+        raise SystemExit(f"{label}: occurrence attendue 1, trouvée {count}")
+    html = html.replace(old, new, 1)
+
+# Dispose the cloned geometry/materials used by the placement preview.
+replace_once(
+    'this.scene.remove(this.placement.ghostGroup),this.placement=null',
+    'this.scene.remove(this.placement.ghostGroup),this.placement.ghostGroup.traverse(e=>{if(e.geometry)e.geometry.dispose();if(e.material)(Array.isArray(e.material)?e.material:[e.material]).forEach(t=>t&&t.dispose&&t.dispose())}),this.placement=null',
+    "placement ghost disposal"
+)
+
+# Ambush raiders must never enter the normal defeated-army respawn queue.
+replace_once(
+    'this.respawnTimer=this.isBoss?35:this.faction==="player"?12:24',
+    'this.respawnTimer=this.isCaravanRaider?Infinity:this.isBoss?35:this.faction==="player"?12:24',
+    "ambush respawn"
+)
+
+replace_once('[X:-2, Z:-26]', '[X:-14, Z:-28]', "mammoth coordinates")
+
+replace_once(
+    '_cleanupCaravan(){if(!this.caravan)return;const e=this.caravan;e.active=!1,this.scene.remove(e.rig.group),this.scene.remove(e.ring),this.scene.remove(e.routeLine),e.tag.remove(),this.caravan=null}',
+    '_cleanupCaravan(){if(!this.caravan)return;const e=this.caravan;e.active=!1,this.scene.remove(e.rig.group),this.scene.remove(e.ring),this.scene.remove(e.routeLine),e.tag&&e.tag.remove&&e.tag.remove(),(e.ambushers||[]).forEach(t=>{t.alive=!1,t.respawnTimer=Infinity,t.attackTarget=null,t.moveTarget=null,t.gatherTarget=null,t.marchLine&&t.marchLine.group&&this.scene.remove(t.marchLine.group),t.rig&&t.rig.group&&this.scene.remove(t.rig.group),t.ring&&this.scene.remove(t.ring),t.tag&&t.tag.remove&&t.tag.remove()}),this.enemyArmies=this.enemyArmies.filter(t=>!(e.ambushers||[]).includes(t)),this.allArmies=this.allArmies.filter(t=>!(e.ambushers||[]).includes(t)),this.caravan=null}',
+    "ambush cleanup"
+)
+
+# Hard guards: keep the embedded GLB payload and exact model registry untouched.
+prefix = "window.__VALDRIS_GLB_B64__="
+def embedded_payload(source):
+    start = source.index(prefix)
+    end = source.index("</script>", start)
+    return source[start:end]
+if embedded_payload(original) != embedded_payload(html):
+    raise SystemExit("Le bloc des 40 modèles GLB a été modifié")
+model_registry = re.search(r'const ou=\[[^\]]+\],ar=new Map', original)
+model_registry_after = re.search(r'const ou=\[[^\]]+\],ar=new Map', html)
+if not model_registry or not model_registry_after or model_registry.group(0) != model_registry_after.group(0):
+    raise SystemExit("La signature ou la liste des 40 modèles a été modifiée")
+
+# The prologue is already the interactive comic implementation; leave it intact.
+
+# Compact the mobile top HUD into icon-sized actions so the map remains visible.
+replace_once(
+    '<button class="hud-btn panel cmd-glow" id="btn-commanders">👑 Commandants <span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events"><span class="notif-dot"></span>Événements</button>\n      <button class="hud-btn panel" id="btn-lore">Lore</button>\n      <button class="hud-btn panel" id="btn-online"><span class="online-dot"></span>IA (3)</button>',
+    '<button class="hud-btn panel cmd-glow" id="btn-commanders" title="Commandants" aria-label="Commandants">👑<span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\n      <button class="hud-btn panel" id="btn-lore" title="Chroniques" aria-label="Chroniques">📜</button>\n      <button class="hud-btn panel" id="btn-online" title="Seigneurs IA" aria-label="Seigneurs IA">🤖<span class="online-dot"></span></button>',
+    "compact top HUD buttons"
+)
+
+mobile_css = "\n@media(max-width:760px){.hud-top{top:max(5px,env(safe-area-inset-top));left:5px;right:5px;gap:4px;align-items:flex-start}.lord-badge{padding:4px 6px;min-width:34px;min-height:34px;justify-content:center}.lord-meta{display:none}.avatar-emblem{width:26px;height:26px;font-size:13px}.res-bar{gap:3px;padding:5px 6px;border-radius:12px;flex:1;min-width:0;justify-content:space-around}.res-pill{gap:3px;font-size:10px;padding:0}.res-pill small{display:none}.dot{width:6px;height:6px}.top-actions{gap:3px}.hud-btn{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;font-size:14px}.cmd-badge{position:absolute;top:-5px;right:-5px;min-width:13px;height:13px;font-size:8px;padding:0 3px}.left-stack{top:48px;left:5px;width:min(210px,55vw);gap:4px}.tutorial-card{padding:6px 8px}.tutorial-card .tut-text,.tutorial-card .tut-desc{font-size:10px}}\n"
+if mobile_css.strip() not in html:
+    idx = html.rfind('</style>')
+    if idx < 0: raise SystemExit("style closing tag missing for mobile HUD")
+    html = html[:idx] + mobile_css + html[idx:]
+
+# Further reduce mobile overlay footprint while keeping tutorial actions available.
+map_css = "\n@media(max-width:760px){.left-stack{width:min(190px,45vw)}.tutorial-card .tut-speaker{display:none}.tutorial-card .tut-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.legion-panel{max-height:30vh;overflow-y:auto}}\n"
+if map_css.strip() not in html:
+    idx = html.rfind("</style>")
+    if idx < 0: raise SystemExit("style closing tag missing for map layout")
+    html = html[:idx] + map_css + html[idx:]
+
+# Next safe gameplay/mobile fixes.
+replace_once('touchez une dalle lumineuse « + » (ou le bouton « Construire »)','touchez une case vide de la grille 8×8 (ou le bouton « Construire »)',"tutorial grid instruction")
+replace_once('window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});Cs.addEventListener("touchstart"',
+'window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});window.addEventListener("pointercancel",()=>{Z.dragging=!1,Ss=!1,Z.pinchDist=0});Cs.addEventListener("touchcancel",()=>{Z.dragging=!1,Ss=!1,Z.pinchDist=0},{passive:!0});Cs.addEventListener("touchstart"', "touch cancellation")
+replace_once('i.shadow.mapSize.set(512,512)','i.shadow.mapSize.set(1024,1024)',"shadow map resolution")
+replace_once('ei.shadowMap.type=el;','ei.shadowMap.type=_d;',"soft shadow filtering")
+replace_once('Ee.update(Cn,O.time)','Ee.update(Cn,O.time,i)',"building update delta")
+replace_once('update(e){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach','update(e,elapsed=0,delta=0){const t=window.innerWidth,n=window.innerHeight;this.buildings.forEach',"building update signature")
+
+# Do not close the WebAudio context immediately after starting the prologue transition tone.
+replace_once(
+    'tone(660,.16);if(audio&&audio.state==="running")audio.close().catch(()=>{});Ge(',
+    'tone(660,.16);Ge(',
+    "prologue transition audio"
+)
+
+# The comic prologue and its styles already exist in the source; preserve them unchanged.
+
+path.write_text(html, encoding="utf-8")
+print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")

@@ -2,11 +2,13 @@ name: Vérifier Chroniques de Valdris
 
 on:
   push:
+    branches: [main, feat/refonte-3d-bd-commandants]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: valdris-checks
@@ -19,6 +21,9 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+
+      - name: Appliquer les correctifs runtime en préservant les GLB
+        run: python3 .github/scripts/fix_valdris_runtime.py
 
       - name: Vérifier le HTML, le JavaScript et les modèles 3D
         run: |
@@ -72,12 +77,12 @@ jobs:
           parser = IdParser()
           parser.feed(html)
           assert len(parser.ids) == len(set(parser.ids)), "Identifiant HTML dupliqué"
-          id_pattern = r"""getElementById\\(['"]([^'"]+)['"]\\)"""
+          id_pattern = r"""getElementById\(['"]([^'"]+)['"]\)"""
           referenced_ids = set(re.findall(id_pattern, app_script))
           # Certains panneaux sont créés à la demande via innerHTML : leurs
           # identifiants n'existent pas dans le DOM initial, mais sont déclarés
           # dans les modèles HTML du JavaScript.
-          dynamic_ids = set(re.findall(r"""\\bid=["']([^'"]+)["']""", app_script))
+          dynamic_ids = set(re.findall(r"""\bid=["']([^'"]+)["']""", app_script))
           declared_ids = set(parser.ids) | dynamic_ids
           missing_ids = sorted(referenced_ids - declared_ids)
           assert not missing_ids, "Identifiants HTML manquants : " + ", ".join(missing_ids)
@@ -86,3 +91,16 @@ jobs:
           print(f"Contrôles réussis : {len(models)} modèles GLB valides, {len(parser.ids)} identifiants HTML uniques.")
           PY
           node --check /tmp/valdris-app.js
+
+      - name: Publier les correctifs runtime sur la branche de la PR
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chroniques_de_valdris_3d.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Fix runtime cleanup and placement leaks"
+            git fetch origin "${{ github.head_ref }}"
+            git rebase FETCH_HEAD
+            git push origin HEAD:${{ github.head_ref }}
+          fi
