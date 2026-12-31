@@ -1189,6 +1189,9 @@ new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x
 if old_spacing in html: html=html.replace(old_spacing,new_spacing,1)
 elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
 
+app_scripts_debug = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
+if app_scripts_debug:
+    print("DEBUG_JS_TAIL_BEGIN\\n" + app_scripts_debug[-1][-5000:] + "\\nDEBUG_JS_TAIL_END")
 path.write_text(html, encoding="utf-8")
 
 path.write_text(html, encoding="utf-8")
