@@ -49,6 +49,26 @@ model_registry_after = re.search(r'const ou=\[[^\]]+\],ar=new Map', html)
 if not model_registry or not model_registry_after or model_registry.group(0) != model_registry_after.group(0):
     raise SystemExit("La signature ou la liste des 40 modèles a été modifiée")
 
+# Make the opening lore overlay resilient to missing/late DOM nodes.
+replace_once(
+    'function Nv(){document.getElementById("prol-era").textContent=Ja.era,document.getElementById("prol-title").textContent=Ja.title,document.getElementById("prol-body").innerHTML=Ja.paragraphs.map(e=>`<p style="margin:0">${e}</p>`).join("");const s=document.getElementById("prologue-screen");s.classList.remove("hidden"),document.getElementById("btn-start-journey").onclick=()=>{s.classList.add("hidden"),Ge("Départ de zéro ! Suivez Lyra : touchez votre Village pour construire votre 1er bâtiment 3D.","good")}}',
+    'function Nv(){const e=document.getElementById("prol-era"),t=document.getElementById("prol-title"),n=document.getElementById("prol-body"),i=document.getElementById("prologue-screen"),r=document.getElementById("btn-start-journey");if(!e||!t||!n||!i||!r){console.error("Prologue Valdris incomplet : éléments HTML manquants");return}e.textContent=Ja.era,t.textContent=Ja.title,n.innerHTML=Ja.paragraphs.map(e=>`<p style="margin:0">${e}</p>`).join(""),i.classList.remove("hidden"),r.onclick=()=>{i.classList.add("hidden"),Ge("Départ de zéro ! Suivez Lyra : touchez votre Village pour construire votre 1er bâtiment 3D.","good")}}',
+    "prologue DOM guards"
+)
+
+# Compact the mobile top HUD into icon-sized actions so the map remains visible.
+replace_once(
+    '<button class="hud-btn panel cmd-glow" id="btn-commanders">👑 Commandants <span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events"><span class="notif-dot"></span>Événements</button>\n      <button class="hud-btn panel" id="btn-lore">Lore</button>\n      <button class="hud-btn panel" id="btn-online"><span class="online-dot"></span>IA (3)</button>',
+    '<button class="hud-btn panel cmd-glow" id="btn-commanders" title="Commandants" aria-label="Commandants">👑<span class="cmd-badge" id="ui-cmd-pts">3</span></button>\n      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\n      <button class="hud-btn panel" id="btn-lore" title="Chroniques" aria-label="Chroniques">📜</button>\n      <button class="hud-btn panel" id="btn-online" title="Seigneurs IA" aria-label="Seigneurs IA">🤖<span class="online-dot"></span></button>',
+    "compact top HUD buttons"
+)
+
+mobile_css = '\\n@media(max-width:760px){.hud-top{top:max(5px,env(safe-area-inset-top));left:5px;right:5px;gap:4px;align-items:flex-start}.lord-badge{padding:4px 6px;min-width:34px;min-height:34px;justify-content:center}.lord-meta{display:none}.avatar-emblem{width:26px;height:26px;font-size:13px}.res-bar{gap:3px;padding:5px 6px;border-radius:12px;flex:1;min-width:0;justify-content:space-around}.res-pill{gap:3px;font-size:10px;padding:0}.res-pill small{display:none}.dot{width:6px;height:6px}.top-actions{gap:3px}.hud-btn{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;font-size:14px}.cmd-badge{position:absolute;top:-5px;right:-5px;min-width:13px;height:13px;font-size:8px;padding:0 3px}.left-stack{top:48px;left:5px;width:min(210px,55vw);gap:4px}.tutorial-card{padding:6px 8px}.tutorial-card .tut-text,.tutorial-card .tut-desc{font-size:10px}}\\n'
+if mobile_css.strip() not in html:
+    idx = html.rfind('</style>')
+    if idx < 0: raise SystemExit("style closing tag missing for mobile HUD")
+    html = html[:idx] + mobile_css.replace('\\\\n','\\n') + html[idx:]
+
 # Next safe gameplay/mobile fixes.
 replace_once('touchez une dalle lumineuse « + » (ou le bouton « Construire »)','touchez une case vide de la grille 8×8 (ou le bouton « Construire »)',"tutorial grid instruction")
 replace_once('window.addEventListener("pointerup",s=>{if(Ss){Ss=!1;return}if(!Z.dragging)return;const e=Z.dragMoved;Z.dragging=!1,!(e||s.button===2||!Ln)&&ud(s.clientX,s.clientY)});Cs.addEventListener("touchstart"',
