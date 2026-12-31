@@ -1,3 +1,4 @@
+/* CORE SOURCE BEGIN */
 /*
  * Les Chroniques de Valdris — original gameplay core.
  * Kept in the same ES module after the vendored Three.js r170 bundle.
