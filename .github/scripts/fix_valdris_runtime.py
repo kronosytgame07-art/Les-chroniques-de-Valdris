@@ -95,7 +95,7 @@ html=html.replace(old_roaming,new_roaming,1)
 aiSpawnPattern = r'const e=O\.aiLords\.rival1,t=new Ui\(wn,Ht,Di,\{id:"ai_malakor_1".*?Oi\.push\(i\),cn\.push\(i\),';
 aiSpawnReplacement = 'const e=O.aiLords.rival1,n=O.aiLords.rival2;';
 html, aiSpawnCount = re.subn(aiSpawnPattern, aiSpawnReplacement, html, count=1, flags=re.S)
-if aiSpawnCount != 1: raise SystemExit("Could not equalize rival starting armies")
+if aiSpawnCount != 1 and aiSpawnReplacement not in html: raise SystemExit("Could not equalize rival starting armies")
 replace_once('power:14800,home:{x:40,z:30}', 'power:0,resources:{food:550,wood:550,gold:400},home:{x:40,z:30}', "Malakor equal starting stock")
 replace_once('power:13900,home:{x:-38,z:-34}', 'power:0,resources:{food:550,wood:550,gold:400},home:{x:-38,z:-34}', "Morwenna equal starting stock")
 replace_once('R("bld_barracks",44,24,5.6,{tintMainHex:x,rotY:-1.1,castShadow:!1}),R("bld_tower",34,24,6.6,{tintMainHex:x,castShadow:!1}),R("bld_house",45,35,4.2,{tintMainHex:x,rotY:2.2,castShadow:!1});', ';', "remove Malakor's prebuilt military and economy")
