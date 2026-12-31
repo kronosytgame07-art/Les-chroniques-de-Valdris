@@ -920,8 +920,8 @@ replace_once(
 
 
 # Make the character dossier show the same animated 3D commander assets used by field armies.
-old_avatar = '<div class="chh-avatar" style="border-color:\${h.color}">\${h.avatar}</div>'
-new_avatar = '<div class="chh-avatar cmd-3d-frame" style="border-color:\${h.color}"><canvas class="cmd-3d-preview" data-cmd-id="\${h.id}" aria-label="Modèle 3D de \${h.name}"></canvas></div>'
+old_avatar = '<div class="chh-avatar" style="border-color:${h.color}">${h.avatar}</div>'
+new_avatar = '<div class="chh-avatar cmd-3d-frame" style="border-color:${h.color}"><canvas class="cmd-3d-preview" data-cmd-id="${h.id}" aria-label="Modèle 3D de ${h.name}"></canvas></div>'
 if old_avatar in html:
     html = html.replace(old_avatar, new_avatar, 1)
 elif new_avatar not in html:
