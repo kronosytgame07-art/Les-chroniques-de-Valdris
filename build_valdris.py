@@ -45,12 +45,14 @@ def main():
     if start < 0:
         raise SystemExit("Point d'assemblage runtime introuvable dans le HTML.")
 
-    core_marker = "const ou=["
+    core_marker = "/* CORE SOURCE BEGIN */"
     core_start = current.find(core_marker)
+    if core_start < 0:
+        core_start = current.find("const ou=[")
     if core_start < 0 or core_start >= start:
         raise SystemExit("Point de départ du cœur de jeu introuvable.")
     three_bundle = current[:core_start]
-    if not core.lstrip().startswith("/*") or core_marker not in core:
+    if not core.startswith(core_marker) or "const ou=[" not in core:
         raise SystemExit("Source du cœur de jeu invalide.")
     runtime_start = runtime.find(marker)
     assembled = three_bundle + core + runtime[runtime_start:]
