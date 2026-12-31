@@ -119,13 +119,13 @@ if chat_drawer_css.strip() not in html:
 
 # Put the mobile chat trigger directly below the Events action; keep the drawer on the upper-right edge.
 replace_once(
-    '      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\\n      <button class="hud-btn panel" id="btn-lore"',
-    '      <button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>\\n      <button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">⌄</button>\\n      <button class="hud-btn panel" id="btn-lore"',
+    '<button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button>',
+    '<button class="hud-btn panel event-glow" id="btn-events" title="Événements" aria-label="Événements">⚑<span class="notif-dot"></span></button><button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">⌄</button>',
     "move chat trigger below events"
 )
 replace_once(
-    '      <button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">›</button>\\n      <div class="chat-header"',
-    '      <div class="chat-header"',
+    '<button class="chat-edge-toggle" id="chat-edge-toggle" type="button" aria-label="Ouvrir le chat" title="Ouvrir le chat">›</button>',
+    '',
     "remove chat trigger from bottom dock"
 )
 old_chat_handlers = 'document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0;or()}};document.getElementById("chat-edge-toggle").onclick=()=>{const w=document.getElementById("chat-widget"),opening=!w.classList.contains("chat-drawer-open");w.classList.toggle("chat-drawer-open",opening);document.getElementById("chat-edge-toggle").textContent=opening?"‹":"›";document.getElementById("chat-edge-toggle").setAttribute("aria-label",opening?"Fermer le chat":"Ouvrir le chat");if(opening){O.chat.collapsed=!1;O.chat.unread=0}else{O.chat.collapsed=!0}or()};'
