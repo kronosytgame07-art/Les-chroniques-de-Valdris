@@ -598,5 +598,41 @@ script_end = html.rfind("</script>")
 if script_end < 0: raise SystemExit("application script closing tag missing for progression")
 html = html[:script_end] + "\n" + gameplay_js + "\n" + html[script_end:]
 
+
+# Comic page layout: four sequential illustrated dialogue panels with speech balloons.
+comic_css = r'''<style id="valdris-comic-panels">
+.comic-card.comic-book{width:min(1120px,97vw);max-height:96dvh;overflow-y:auto;padding:clamp(12px,2vw,22px)}
+.comic-book .comic-heading{position:relative;padding-right:140px}
+.comic-language{position:absolute;right:0;top:2px;max-width:132px;background:#17283d;color:#fff;border:1px solid #d5b36c;border-radius:8px;padding:8px;font-weight:800}
+.comic-board{width:100%;margin:12px auto 0}
+.comic-page-art{position:relative;overflow:hidden;padding:clamp(9px,1.4vw,16px);border:4px solid #161b25;border-radius:8px;background:linear-gradient(145deg,#172e4a,#59728a 52%,#d1a16a);box-shadow:0 10px 28px #0008,inset 0 0 0 2px #e6d3a6}
+.comic-page-art:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.38;background:radial-gradient(ellipse at 18% 12%,#fff8,transparent 28%),linear-gradient(135deg,transparent 45%,#091525 46% 58%,transparent 59%)}
+.comic-scene-1{background:linear-gradient(145deg,#350e17,#9d3425 42%,#e37b32 72%,#201a25)}
+.comic-scene-2{background:linear-gradient(145deg,#243d56,#657f8d 42%,#b48c63 75%,#1b2b3b)}
+.comic-panels{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.3vw,14px)}
+.comic-panel{position:relative;display:flex;align-items:flex-end;min-height:clamp(160px,24vw,245px);overflow:hidden;border:3px solid #171b24;border-radius:5px;padding:10px;background:linear-gradient(160deg,#8eb6cb 0%,#d6c39c 53%,#536b53 54%,#263d3d 100%);box-shadow:inset 0 0 30px #1118}
+.comic-scene-0 .comic-panel:nth-child(2){background:linear-gradient(150deg,#8cc4dc,#f5d28b 54%,#537b67 55%,#263f47)}
+.comic-scene-0 .comic-panel:nth-child(3){background:linear-gradient(150deg,#aec6d6,#d7b17b 50%,#7c684f 51%,#283849)}
+.comic-scene-1 .comic-panel{background:linear-gradient(150deg,#361b2c,#c34b2b 52%,#f1a04a 53%,#3b2024)}
+.comic-scene-1 .comic-panel:nth-child(2),.comic-scene-1 .comic-panel:nth-child(4){background:linear-gradient(150deg,#2c1c2a,#e05b2d 48%,#ffb44d 49%,#3b2927)}
+.comic-scene-2 .comic-panel{background:linear-gradient(150deg,#819db2,#c7b58c 52%,#556c5b 53%,#293b45)}
+.comic-scene-figure{position:absolute;left:8px;bottom:2px;z-index:1;width:clamp(76px,10vw,112px);height:clamp(100px,14vw,150px);display:grid;place-items:center;font-size:clamp(52px,7vw,82px);filter:drop-shadow(0 7px 4px #0009);text-shadow:2px 3px #1a2433;transform-origin:bottom center;animation:comic-hero-arrive .45s ease both}
+.comic-panel:nth-child(even) .comic-scene-figure{left:auto;right:8px}
+.comic-speech{position:relative;z-index:2;align-self:flex-start;width:calc(100% - 78px);margin:2px 2px 0 auto;padding:10px 12px 12px;background:#fffdf2;color:#1b2430;border:3px solid #151922;border-radius:22px 22px 22px 7px;box-shadow:3px 4px 0 #0005;min-height:105px}
+.comic-panel:nth-child(even) .comic-speech{margin-left:2px;margin-right:auto;border-radius:22px 22px 7px 22px}
+.comic-speaker{font-size:clamp(11px,1.2vw,14px);font-weight:1000;color:#8a5422;line-height:1.15}
+.comic-role{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#69717d;margin:3px 0 6px}
+.comic-speech p{margin:0;font-size:clamp(11px,1.15vw,14px);font-weight:750;line-height:1.32;color:#202936}
+.comic-tail{position:absolute;left:18px;bottom:-14px;width:18px;height:18px;background:#fffdf2;border-left:3px solid #151922;border-bottom:3px solid #151922;transform:skew(-28deg) rotate(-35deg)}
+.comic-panel:nth-child(even) .comic-tail{left:auto;right:18px;transform:skew(28deg) rotate(35deg)}
+.comic-narration{position:relative;z-index:2;display:table;margin:0 auto 10px;padding:7px 15px;background:#fff0c9;border:2px solid #1a1c24;box-shadow:3px 3px 0 #0008;color:#2b2630;font-family:Georgia,serif;font-size:clamp(10px,1.1vw,13px);font-weight:900;letter-spacing:.6px;text-align:center;text-transform:uppercase}
+.comic-book .comic-dots{padding:10px 0 7px}
+.comic-book .comic-controls{margin-top:4px}
+@keyframes comic-hero-arrive{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:620px){.comic-book .comic-heading{padding-right:0;padding-top:34px}.comic-language{top:0;left:0;right:auto}.comic-panels{grid-template-columns:1fr}.comic-panel{min-height:155px}.comic-scene-figure{width:76px;height:100px;font-size:55px}.comic-speech{width:calc(100% - 66px);min-height:90px;padding:8px 10px}.comic-speech p{font-size:12px}.comic-role{font-size:8px}.comic-page-art{padding:7px}.comic-book .comic-controls{grid-template-columns:1fr 1fr}.comic-book #comic-sound{display:none}}
+@media(min-width:621px){.comic-panel{min-height:clamp(185px,21vw,250px)}}
+</style>'''
+html = html.replace("</head>", comic_css + "\n</head>", 1)
+
 path.write_text(html, encoding="utf-8")
 print("Correctifs appliqués; bloc GLB et registre des modèles préservés.")
