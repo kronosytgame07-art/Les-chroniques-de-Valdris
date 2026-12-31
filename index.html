@@ -16,35 +16,70 @@ frame.addEventListener("load",()=>{
  if(!d||d.getElementById("compact-hud-style"))return;
  const style=d.createElement("style");style.id="compact-hud-style";
  style.textContent=`
- .hud-top{top:8px;left:8px;right:8px;gap:6px;align-items:flex-start;flex-wrap:nowrap}
- .lord-badge{width:38px;height:38px;padding:3px;justify-content:center;border-radius:11px}.lord-badge .lord-meta{display:none}.avatar-emblem{width:28px;height:28px;font-size:17px}
- .res-bar{display:none;position:absolute;top:46px;left:0;right:auto;max-width:min(330px,90vw);padding:7px 9px;justify-content:flex-start;gap:8px;background:#0b1423f2}.res-bar.hud-visible{display:flex}.res-pill{font-size:10px;gap:3px}.res-pill small{display:none}
- .top-actions{margin-left:auto;display:flex;gap:5px;flex-wrap:nowrap}.hud-btn{width:38px;height:38px;min-width:38px;padding:0;justify-content:center;border-radius:11px;font-size:0;gap:0}.hud-btn:before{font-size:17px;line-height:1}
- #btn-commanders:before{content:"👑"}#btn-events:before{content:"🔔"}#btn-lore:before{content:"📖"}#btn-online:before{content:"🌐"}#btn-hud-resources:before{content:"💰"}#btn-hud-quests:before{content:"📜"}#btn-hud-armies:before{content:"⚔️"}
- #btn-events .notif-dot,#btn-online .online-dot{position:absolute;top:5px;right:5px}#ui-cmd-pts{position:absolute;right:-3px;top:-4px;font-size:9px}
- .hud-extra-btn{background:rgba(12,18,28,.9);border:1px solid var(--border);color:white;cursor:pointer}
- .left-stack,.right-stack{display:none;top:54px;max-height:calc(100vh - 125px);overflow:auto;pointer-events:auto}.left-stack.hud-visible,.right-stack.hud-visible{display:flex}.left-stack{left:8px;width:min(230px,70vw)}.right-stack{right:8px}
- .tutorial-card{padding:8px 9px}.legion-panel{width:min(190px,55vw)}.zoom-controls{padding:3px}
- .bottom-left-dock{bottom:8px;left:8px;gap:5px}.village-orb-btn{width:44px;height:44px;border-width:1.5px}.village-orb-btn .vob-icon{font-size:17px}.village-orb-btn .vob-lbl{font-size:8px}.chat-widget{display:none!important}
- .combat-hud,.village-hud{bottom:8px;left:50%;right:auto;transform:translateX(-50%);padding:4px 6px;gap:5px;background:rgba(9,15,24,.62);backdrop-filter:blur(5px)}.combat-hud .vitals-col{display:none}.skills-row{gap:4px}
- .skill-btn{width:38px;height:38px;padding:2px;border-radius:50%;font-size:0;gap:0}.skill-btn .sk-key{font-size:16px}.skill-btn .sk-name{display:none}
- .village-hud{max-width:calc(100vw - 16px)}.village-hud .vh-info{display:none}.village-hud .vh-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.village-hud .vh-actions button{width:38px;height:38px;padding:0;font-size:0;border-radius:50%}
- #vact-build:before{content:"🔨";font-size:16px}#vact-upgrade:before{content:"⬆️";font-size:16px}#vact-move:before{content:"✥";font-size:16px}#vact-train:before{content:"⚔️";font-size:16px}#vact-heal:before{content:"💚";font-size:16px}
- #placement-bar{max-width:calc(100vw - 16px)}.toast-container{top:54px}
- @media(max-width:540px){.res-bar{order:initial;width:auto}.left-stack{top:54px;width:min(210px,72vw)}.right-stack{top:54px}.combat-hud,.village-hud{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 16px)}.skill-btn{width:36px;height:36px}.village-orb-btn{width:44px;height:44px}}
+ /* Interface épurée : priorité absolue à la carte */
+ .hud-top{top:8px;left:8px;right:8px;pointer-events:none}
+ .hud-top>*{pointer-events:auto}
+ .lord-badge{width:36px;height:36px;padding:3px;justify-content:center;border-radius:10px}
+ .lord-badge .lord-meta{display:none}.avatar-emblem{width:27px;height:27px;font-size:16px}
+ .res-bar,.top-actions,.left-stack,.right-stack,.chat-widget{display:none!important}
+ .bottom-left-dock{bottom:8px;left:8px;gap:5px}
+ .village-orb-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--gold-bright);box-shadow:0 3px 10px #0009}
+ .vob-icon{font-size:17px}.vob-lbl{display:none}
+ .combat-hud,.village-hud{bottom:8px;left:50%;right:auto;transform:translateX(-50%);padding:4px;gap:4px;background:#09111bbd;backdrop-filter:blur(5px);border-radius:12px}
+ .combat-hud .vitals-col{display:none}.skills-row{gap:4px}
+ .skill-btn{width:34px;height:34px;padding:0;border-radius:50%;gap:0;background:#142236eF;border:1px solid #b68b3b}
+ .sk-key{font-size:15px}.sk-name{display:none}
+ .village-hud .vh-info{display:none}.village-hud .vh-actions{gap:4px;justify-content:center}
+ .village-hud .vh-actions button{width:34px;height:34px;padding:0;border-radius:50%;font-size:0}
+ #vact-build:before{content:"🔨";font-size:15px}#vact-upgrade:before{content:"⬆️";font-size:15px}#vact-move:before{content:"✥";font-size:15px}#vact-train:before{content:"⚔️";font-size:15px}#vact-heal:before{content:"💚";font-size:15px}
+ .bottom-right-wrap{right:7px;bottom:7px}.minimap-wrap{padding:2px;border-radius:7px;background:#08111bbd}
+ #minimap{width:76px;height:76px;border-radius:5px}.minimap-foot{display:none}
+ .toast-container{top:52px}
+ #compact-controls{position:fixed;z-index:90;top:8px;right:8px;display:flex;gap:5px;pointer-events:auto}
+ #compact-controls button,.compact-panel button{width:36px;height:36px;border-radius:10px;border:1px solid #c5a052a6;background:#101d2ddd;color:#f7da88;font-size:16px;font-weight:800;box-shadow:0 3px 10px #0008;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+ #compact-controls button:active,.compact-panel button:active{transform:scale(.94);background:#493719}
+ .compact-panel{display:none;position:fixed;z-index:89;top:51px;right:8px;max-width:calc(100vw - 16px);padding:6px;gap:5px;flex-wrap:wrap;border:1px solid #c5a052a6;border-radius:12px;background:#0a1422f2;box-shadow:0 6px 20px #000b;backdrop-filter:blur(8px)}
+ .compact-panel.open{display:flex}
+ #compact-resources{right:8px;left:8px;justify-content:space-around}
+ #compact-sections{max-width:220px}
+ .left-stack.compact-open,.right-stack.compact-open{display:flex!important;position:fixed;top:54px;max-height:58vh;overflow:auto;pointer-events:auto;z-index:80}
+ .left-stack.compact-open{left:8px;width:min(220px,72vw)}
+ .right-stack.compact-open{right:8px}
+ .legion-panel{width:min(190px,58vw)}
+ .zoom-controls{display:flex}
+ @media(max-width:540px){
+  .skill-btn{width:32px;height:32px}
+  #minimap{width:70px;height:70px}
+  #compact-controls button,.compact-panel button{width:34px;height:34px}
+ }
  `;
  d.head.appendChild(style);
- const actions=d.querySelector(".top-actions");
- const configs=[["btn-hud-resources","💰","Ressources",".res-bar"],["btn-hud-quests","📜","Quêtes et didacticiel",".left-stack"],["btn-hud-armies","⚔️","Armées",".right-stack"]];
- const panels=configs.map(([id,icon,label,selector])=>({id,panel:d.querySelector(selector)}));
- configs.forEach(([id,icon,label,selector])=>{
-  const b=d.createElement("button");b.id=id;b.className="hud-btn panel hud-extra-btn";b.type="button";b.textContent=icon;b.title=label;b.setAttribute("aria-label",label);actions.appendChild(b);
-  b.addEventListener("click",()=>{
-   const p=d.querySelector(selector),opening=!p.classList.contains("hud-visible");
-   panels.forEach(({panel})=>panel&&panel.classList.remove("hud-visible"));
-   if(opening)p.classList.add("hud-visible");
-  });
- });
+ const controls=d.createElement("div");controls.id="compact-controls";
+ const resources=d.createElement("div");resources.id="compact-resources";resources.className="compact-panel";
+ const sections=d.createElement("div");sections.id="compact-sections";sections.className="compact-panel";
+ d.body.append(resources,sections);
+ const button=(parent,id,icon,title,fn)=>{
+  const b=d.createElement("button");b.id=id;b.type="button";b.textContent=icon;b.title=title;b.setAttribute("aria-label",title);b.addEventListener("click",fn);parent.appendChild(b);return b;
+ };
+ const closePanels=()=>{resources.classList.remove("open");sections.classList.remove("open")};
+ button(controls,"compact-resource-toggle","◈","Ressources",()=>{sections.classList.remove("open");resources.classList.toggle("open")});
+ button(controls,"compact-menu-toggle","☰","Menu",()=>{resources.classList.remove("open");sections.classList.toggle("open")});
+ d.body.appendChild(controls);
+ const res=d.querySelector(".res-bar");
+ if(res){
+  ["res-food","res-wood","res-gold","res-mana","res-gems"].forEach(id=>{const el=d.getElementById(id);if(el){const pill=el.closest(".res-pill");if(pill)resources.appendChild(pill.cloneNode(true))}});
+ }
+ const top=d.querySelector(".top-actions");
+ if(top){
+  const entries=[["btn-commanders","👑","Commandants"],["btn-events","🔔","Événements"],["btn-lore","📖","Lore"],["btn-online","🌐","Seigneurs IA"]];
+  entries.forEach(([id,icon,label])=>button(sections,"compact-"+id,icon,label,()=>{const original=d.getElementById(id);if(original)original.click();closePanels()}));
+ }
+ button(sections,"compact-quests","📜","Quêtes et didacticiel",()=>{d.querySelector(".left-stack")?.classList.toggle("compact-open");closePanels()});
+ button(sections,"compact-armies","⚔️","Armées",()=>{d.querySelector(".right-stack")?.classList.toggle("compact-open");closePanels()});
+ button(sections,"compact-chat","✉","Discussion",()=>{const w=d.getElementById("chat-widget");if(w){w.style.setProperty("display","flex","important");w.classList.remove("collapsed");}closePanels()});
+ // Keep the resource values live while displaying them in the compact drawer.
+ const refresh=()=>{resources.querySelectorAll(".res-pill").forEach((pill,i)=>{const ids=["res-food","res-wood","res-gold","res-mana","res-gems"];const src=d.getElementById(ids[i]);const value=pill.querySelector("span:last-child");if(src&&value)value.textContent=src.textContent})};
+ new MutationObserver(refresh).observe(d.body,{subtree:true,childList:true,characterData:true});
 });
 </script>
 </body>
