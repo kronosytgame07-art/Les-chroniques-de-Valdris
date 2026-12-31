@@ -765,9 +765,12 @@ html, count = re.subn(pattern, comic_replacement, html, count=1, flags=re.S)
 if count != 1: raise SystemExit(f"comic prologue replacement failed: {count}")
 
 progression_marker = "/* VALDRIS CITY PROGRESSION */"
+progression_end_marker = "/* VALDRIS REQUIRED BUILDINGS:"
 while progression_marker in html:
     start = html.index(progression_marker)
-    end = html.index("})();", start) + len("})();")
+    end = html.find(progression_end_marker, start)
+    if end < 0:
+        raise SystemExit("End of obsolete city progression block not found")
     html = html[:start] + html[end:]
 wall_buttons = list(re.finditer(r'<button[^>]*id="vact-wall"[^>]*>.*?</button>', html, re.S))
 for match in reversed(wall_buttons[1:]):
