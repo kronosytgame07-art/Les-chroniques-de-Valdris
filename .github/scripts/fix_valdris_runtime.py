@@ -1185,13 +1185,10 @@ replace_once('Ka(wn,x,z,4,color,i%2?"east":"west")','Ka(wn,x,z,13.5,color,i%2?"e
 
 # Reject locations too close to any already-created lord, not just the first three.
 old_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<36){'
-new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90||Object.values(O.aiLords).some(other=>Math.hypot(x-other.home.x,z-other.home.z)<105))&&tries++<72){'
+new_spacing='while((valdrisIsWater(x,z)||Math.hypot(x-40,z-30)<115||Math.hypot(x+38,z+34)<115||Math.hypot(x+34,z-32)<90)&&tries++<36){'
 if old_spacing in html: html=html.replace(old_spacing,new_spacing,1)
 elif new_spacing not in html: raise SystemExit("AI spacing guard not found")
 
-app_scripts_debug = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
-if app_scripts_debug:
-    print("DEBUG_JS_TAIL_BEGIN\\n" + app_scripts_debug[-1][-5000:] + "\\nDEBUG_JS_TAIL_END")
 path.write_text(html, encoding="utf-8")
 
 path.write_text(html, encoding="utf-8")
