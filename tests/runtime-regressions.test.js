@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 
 const core = fs.readFileSync("src/game-core.js", "utf8");
 const tech = fs.readFileSync("src/modules/tech_tree.js", "utf8");
@@ -100,4 +101,46 @@ test("bridge control rewards gold and environment uses correct biome assets", ()
   assert.match(core, /"env_tree_pine1"/);
   assert.match(core, /"env_tree_autumn"/);
   assert.match(core, /"env_tree_pine2"/);
+});
+
+function createTestWorldMap() {
+  const dataStart = core.indexOf("const WORLD_RIVERS=");
+  const dataEnd = core.indexOf(";function qn(", dataStart) + 1;
+  const mapStart = core.indexOf("const WorldMap=");
+  const mapEnd = core.indexOf(";window.WorldMap=WorldMap", mapStart);
+  assert.ok(dataStart >= 0 && dataEnd > dataStart && mapStart >= 0 && mapEnd > mapStart);
+  const declarations = core.slice(dataStart, dataEnd);
+  const expression = core.slice(mapStart + "const WorldMap=".length, mapEnd);
+  return vm.runInNewContext(`${declarations}\n(${expression})`, {
+    yn: 1280,
+    ja: 640,
+    Ni: z => Math.sin(z * .042) * 8.5 + 3,
+    qn: () => 0,
+    ct: { clamp: (v, min, max) => Math.max(min, Math.min(max, v)) }
+  });
+}
+
+test("A* navigation routes between river banks through a registered bridge only", () => {
+  const map = createTestWorldMap();
+  const z = 250;
+  const center = map.rivers[0].center(z);
+  const start = { x: center - 60, z };
+  const end = { x: center + 60, z };
+  const path = map.findPath(start.x, start.z, end.x, end.z);
+  assert.ok(map.navGrid instanceof Uint8Array);
+  assert.equal(map.navGrid.length, 128 * 128);
+  assert.ok(path.length > 0, "A* must find a crossing");
+  assert.ok(path.some(p => map.getBridgeAt(p.x, p.z)), "route must include a bridge cell");
+  const route = [start, ...path, end];
+  for (let segment = 1; segment < route.length; segment++) {
+    const a = route[segment - 1], b = route[segment];
+    const distance = Math.hypot(b.x - a.x, b.z - a.z);
+    const steps = Math.ceil(distance / 2);
+    for (let step = 0; step <= steps; step++) {
+      const t = step / Math.max(1, steps);
+      const x = a.x + (b.x - a.x) * t;
+      const zz = a.z + (b.z - a.z) * t;
+      assert.equal(map.isWater(x, zz), false, `route crosses water at ${x.toFixed(1)}, ${zz.toFixed(1)}`);
+    }
+  }
 });
