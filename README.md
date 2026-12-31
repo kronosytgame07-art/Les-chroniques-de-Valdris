@@ -21,3 +21,11 @@ Le jeu et ses 40 modèles 3D sont intégrés dans le fichier HTML principal. Auc
 Le fichier jouable est `chroniques_de_valdris_3d.html`. La page d'accueil `index.html` redirige vers ce fichier.
 
 Les vérifications automatiques contrôlent la structure HTML, les références aux éléments de l'interface, la syntaxe JavaScript et l'intégrité des 40 fichiers GLB intégrés.
+
+## Sources et génération
+
+- Le runtime additionnel maintenu est dans `src/valdris-runtime.js`, avec un seul exemplaire de chaque module Valdris.
+- `build_valdris.py` assemble ce runtime dans `chroniques_de_valdris_3d.html` sans modifier le bundle Three.js, les 40 GLB intégrés ni les planches JPEG du prologue.
+- Générer le HTML localement avec `python3 build_valdris.py`. Le script est idempotent : une seconde exécution ne change pas le fichier.
+- `.github/scripts/fix_valdris_runtime.py` est conservé comme point d'entrée de compatibilité et délègue au générateur.
+- La CI valide le résultat en lecture seule ; elle ne pousse plus de modifications automatiques sur la branche source.
