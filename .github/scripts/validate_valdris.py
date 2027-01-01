@@ -105,6 +105,7 @@ def main():
     for number, script in enumerate(index_scripts, 1):
         if script.strip():
             node_check(script, f"index.html inline script {number}")
+    node_check(ROOT / "valdris_progression_rules.js", "Valdris progression rules")
     source_files = [SRC / "game-core.js"] + sorted((SRC / "modules").glob("*.js"))
     assert len(source_files) == 9, f"9 sources JavaScript attendues, trouvé: {len(source_files)}"
     for path in source_files:
