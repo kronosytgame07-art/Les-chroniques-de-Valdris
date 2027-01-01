@@ -210,13 +210,13 @@ function createWaterTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#1b7a9e';
+  ctx.fillStyle = '#24b5e8';
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 220; i++) {
+  for (let i = 0; i < 240; i++) {
     const x = Math.random() * size, y = Math.random() * size;
     const w = 14 + Math.random() * 28;
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(180,235,255,0.22)' : 'rgba(12,68,94,0.25)';
-    ctx.fillRect(x, y, w, 2.2);
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(220,250,255,0.36)' : 'rgba(18,128,176,0.28)';
+    ctx.fillRect(x, y, w, 2.6);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -226,16 +226,16 @@ function createWaterTexture() {
 }
 
 /**
- * Perfectly SQUARE, SEAMLESS, CONTINUOUS stone fortress enclosure!
+ * Perfectly SQUARE, SEAMLESS, CONTINUOUS Clash-style stone fortress enclosure!
  */
 function buildFortressWalls(scene, cx, cz, halfSpan, tintHex, openSide = 'east') {
   const group = new THREE.Group();
   const y = getTerrainHeight(cx, cz);
 
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xb5b3aa, roughness: 0.86, metalness: 0.05 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x8a877d, roughness: 0.88, metalness: 0.05 });
-  const walkMat = new THREE.MeshStandardMaterial({ color: 0x7a5c3e, roughness: 0.84, metalness: 0.02 });
-  const bannerMat = new THREE.MeshStandardMaterial({ color: tintHex, roughness: 0.55, metalness: 0.08 });
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6ccb4, roughness: 0.78, metalness: 0.03 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x9b8667, roughness: 0.80, metalness: 0.04 });
+  const walkMat = new THREE.MeshStandardMaterial({ color: 0x9c6e44, roughness: 0.76, metalness: 0.02 });
+  const bannerMat = new THREE.MeshStandardMaterial({ color: tintHex, roughness: 0.45, metalness: 0.08 });
 
   const wallH = 3.2;
   const wallT = 1.35;
@@ -352,14 +352,14 @@ export function buildFantasyWorld(scene) {
   const decorObjects = [];
   const villageLods = [];
 
-  // 1. Vibrant PBR 3-Point Daylight & Atmosphere
-  scene.background = new THREE.Color(0x88b4cc);
-  scene.fog = new THREE.FogExp2(0x88b4cc, 0.0022);
+  // 1. Vibrant Clash of Clans Sunny 3-Point Daylight & Sky
+  scene.background = new THREE.Color(0x6ec6ff);
+  scene.fog = new THREE.FogExp2(0x7cccf8, 0.0015);
 
-  const hemi = new THREE.HemisphereLight(0xe4f5ff, 0x4c6838, 1.38);
+  const hemi = new THREE.HemisphereLight(0xe4f7ff, 0x5d8c32, 1.55);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff4d8, 2.65);
+  const sun = new THREE.DirectionalLight(0xfff2c6, 2.85);
   sun.position.set(-40, 78, 130);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -373,7 +373,7 @@ export function buildFantasyWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const rimLight = new THREE.DirectionalLight(0xaad5ff, 0.82);
+  const rimLight = new THREE.DirectionalLight(0xffe19c, 0.88);
   rimLight.position.set(-90, 52, -80);
   scene.add(rimLight);
 
@@ -385,7 +385,7 @@ export function buildFantasyWorld(scene) {
   sancLight.position.set(KINGDOM_LOCATIONS.sanctuary.x, 5.2, KINGDOM_LOCATIONS.sanctuary.z);
   scene.add(sancLight);
 
-  // 2. 340x340 PBR Procedural 5-Biome Terrain with Smooth Vertex Transitions
+  // 2. 340x340 PBR Procedural 5-Biome Terrain with Vibrant Clash Transitions
   const segs = 112;
   const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, segs, segs);
   geo.rotateX(-Math.PI / 2);
@@ -393,13 +393,13 @@ export function buildFantasyWorld(scene) {
   const colors = new Float32Array(pos.count * 3);
   const cTmp = new THREE.Color();
 
-  const cForest  = new THREE.Color(0x4d803c);
-  const cDesert  = new THREE.Color(0xd4ab5c);
-  const cSnow    = new THREE.Color(0xdceaf2);
-  const cSwamp   = new THREE.Color(0x3a4f38);
-  const cVolcano = new THREE.Color(0x362726);
-  const cRoad    = new THREE.Color(0xa69b7f);
-  const cBank    = new THREE.Color(0x9a8e6c);
+  const cForest  = new THREE.Color(0x62b842);
+  const cDesert  = new THREE.Color(0xefc667);
+  const cSnow    = new THREE.Color(0xeef7ff);
+  const cSwamp   = new THREE.Color(0x4b7044);
+  const cVolcano = new THREE.Color(0x49312f);
+  const cRoad    = new THREE.Color(0xd8c89e);
+  const cBank    = new THREE.Color(0xdcc58c);
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
