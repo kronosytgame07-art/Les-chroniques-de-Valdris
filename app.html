@@ -74,10 +74,12 @@
     </div>
   </div>
 
-  <!-- TOP MOBILE HUD BAR -->
+  <!-- TOP MOBILE HUD BAR: PROFILE TOP-LEFT + RESOURCE BARS TOP-RIGHT -->
   <header class="hud-top">
     <div class="lord-badge panel" id="lord-badge" title="Profil & Seigneurs IA">
-      <div class="avatar-emblem" id="hud-avatar-emblem">🛡</div>
+      <div class="avatar-emblem" id="hud-avatar-emblem">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffe07d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3v6c0 5-3.2 9.4-7 11-3.8-1.6-7-6-7-11V5l7-3z" fill="#2563eb"/><path d="M9 11l2 2 4-4" stroke="#ffe07d"/></svg>
+      </div>
       <div class="lord-meta">
         <div class="lord-name"><span id="hud-lord-name">Valdris</span> <span id="ui-mode-pill" class="mode-pill">CARTE</span></div>
         <div class="lord-power">
@@ -87,21 +89,59 @@
     </div>
 
     <div class="res-bar panel">
-      <div class="res-pill" title="Nourriture"><span class="dot food"></span><small>Nourr.</small><span id="res-food">550</span></div>
-      <div class="res-pill" title="Bois"><span class="dot wood"></span><small>Bois</small><span id="res-wood">550</span></div>
-      <div class="res-pill" title="Or"><span class="dot gold"></span><small>Or</small><span id="res-gold">400</span></div>
-      <div class="res-pill" title="Mana"><span class="dot mana"></span><small>Mana</small><span id="res-mana">200</span></div>
-      <div class="res-pill" title="Gemmes"><span class="dot gems"></span><small>Gemmes</small><span id="res-gems">180</span></div>
-    </div>
-
-    <div class="top-actions">
-      <button class="hud-btn panel cmd-glow" id="btn-commanders">👑 Commandants <span class="cmd-badge" id="ui-cmd-pts">3</span></button>
-      <button class="hud-btn panel event-glow" id="btn-events"><span class="notif-dot"></span>Événements</button>
-      <button class="hud-btn panel" id="btn-lore">Lore</button>
-      <button class="hud-btn panel" id="btn-online"><span class="online-dot"></span>IA (3)</button>
-      <button class="hud-btn panel" id="btn-main-menu">☰ Menu</button>
+      <div class="res-bar-item" title="Nourriture">
+        <span class="res-svg"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3c4 2 6 6 6 10a6 6 0 11-12 0c0-4 2-8 6-10z" fill="#63e05c" stroke="#1b4d18" stroke-width="1.8"/></svg></span>
+        <div class="res-track"><div class="res-fill food" style="width:65%"></div><span id="res-food">550</span></div>
+      </div>
+      <div class="res-bar-item" title="Bois">
+        <span class="res-svg"><svg viewBox="0 0 24 24" width="14" height="14"><rect x="4" y="7" width="16" height="10" rx="4" fill="#b46e36" stroke="#3e200b" stroke-width="1.8"/><circle cx="8" cy="12" r="2.2" fill="#e6b07c"/></svg></span>
+        <div class="res-track"><div class="res-fill wood" style="width:65%"></div><span id="res-wood">550</span></div>
+      </div>
+      <div class="res-bar-item" title="Or">
+        <span class="res-svg"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="8.5" fill="#ffd23f" stroke="#6b4400" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="#fff2a6"/></svg></span>
+        <div class="res-track"><div class="res-fill gold" style="width:55%"></div><span id="res-gold">400</span></div>
+      </div>
+      <div class="res-bar-item" title="Élixir / Mana">
+        <span class="res-svg"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3c3.5 5 6 8.5 6 12a6 6 0 11-12 0c0-3.5 2.5-7 6-12z" fill="#d946ef" stroke="#4a044e" stroke-width="1.8"/></svg></span>
+        <div class="res-track"><div class="res-fill mana" style="width:45%"></div><span id="res-mana">200</span></div>
+      </div>
+      <div class="res-bar-item" title="Gemmes">
+        <span class="res-svg"><svg viewBox="0 0 24 24" width="14" height="14"><polygon points="12,2 20,8 17,21 7,21 4,8" fill="#22e58a" stroke="#064e3b" stroke-width="1.8"/></svg></span>
+        <div class="res-track"><div class="res-fill gems" style="width:75%"></div><span id="res-gems">180</span></div>
+      </div>
     </div>
   </header>
+
+  <!-- COLLAPSIBLE SIDE RAIL: ARMIES, CHAT, EVENTS, MINIMAP, COMMANDERS, MENU (DRAWN SVG ICONS) -->
+  <nav class="clash-side-rail" aria-label="Outils">
+    <button class="clash-icon-btn panel cmd-glow" id="btn-commanders" title="Commandants">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffe07d" stroke-width="2" stroke-linejoin="round"><path d="M3 18h18l-2-9-4 4-3-6-3 6-4-4-2 9z" fill="#f59e0b"/></svg>
+      <span class="cmd-badge" id="ui-cmd-pts">3</span>
+    </button>
+    <button class="clash-icon-btn panel event-glow" id="btn-events" title="Événements">
+      <span class="notif-dot"></span>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"><path d="M4 14V10l12-4v12L4 14z" fill="#fb923c"/><path d="M16 9l4-2v10l-4-2" stroke="#ffe07d"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-toggle-armies" title="Armées">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#e2f0ff" stroke-width="2"><path d="M6 19V11a6 6 0 0112 0v8H6z" fill="#3b82f6"/><path d="M10 11h4" stroke="#ffe07d"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-toggle-chat" title="Chat">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#e2f0ff" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z" fill="#2563eb"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-toggle-minimap" title="Minicarte">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#e2f0ff" stroke-width="2" stroke-linejoin="round"><polygon points="3,6 9,4 15,6 21,4 21,18 15,20 9,18 3,20" fill="#16a34a"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-lore" title="Codex">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fde68a" stroke-width="2"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 00-3 3V4z" fill="#7c2d12"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-online" title="Seigneurs IA">
+      <span class="online-dot"></span>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#bbf7d0" stroke-width="2"><circle cx="12" cy="8" r="4" fill="#22c55e"/><path d="M5 20a7 7 0 0114 0" fill="#16a34a"/></svg>
+    </button>
+    <button class="clash-icon-btn panel" id="btn-main-menu" title="Menu">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg>
+    </button>
+  </nav>
 
   <!-- LEFT STACK: INTERACTIVE START-FROM-ZERO TUTORIAL + QUESTS + LIVE EVENT PILL -->
   <div class="left-stack">
@@ -139,9 +179,9 @@
     </div>
   </div>
 
-  <!-- RIGHT MOBILE PANEL: LEGIONS & TOUCH ZOOM -->
+  <!-- COLLAPSIBLE RIGHT DRAWER: LEGIONS & TOUCH ZOOM (CLOSED BY DEFAULT ON MOBILE) -->
   <aside class="right-stack">
-    <div class="legion-panel panel" id="legion-panel">
+    <div class="legion-panel panel hud-drawer-hidden" id="legion-panel">
       <div class="lp-header">
         <span class="lp-title">ARMÉES</span>
         <button class="lp-all-btn" id="btn-select-all">TOUTES</button>
@@ -152,14 +192,25 @@
     <div class="zoom-controls panel">
       <button class="zoom-btn" id="btn-zoom-in" title="Zoomer">+</button>
       <button class="zoom-btn" id="btn-zoom-out" title="Dézoomer">−</button>
-      <button class="zoom-btn" id="btn-rot" title="Pivoter caméra 45°">↻</button>
+      <button class="zoom-btn" id="btn-rot" title="Pivoter caméra">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
     </div>
   </aside>
 
-  <!-- BOTTOM-LEFT: BIG MOBILE CIRCULAR VILLAGE / WORLD MAP TOGGLE + CHAT DRAWER -->
+  <!-- BOTTOM-LEFT: BIG CLASH ATTACK BUTTON + VILLAGE TOGGLE + COLLAPSIBLE CHAT -->
   <div class="bottom-left-dock">
-    <button class="village-orb-btn" id="btn-village-toggle" title="Basculer entre votre Plan de Village 3D et la Carte du Monde">
-      <span class="vob-icon" id="vob-icon">🏰</span>
+    <button class="clash-big-btn attack" id="btn-attack-big" title="Attaquer l'ennemi le plus proche">
+      <span class="cbb-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff7d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L9 15M5 19l4-4M15 19l4-4M5 5l10 10" stroke="#ffe07d"/><path d="M19 5l-3 1 2 2 1-3zM5 5l3 1-2 2-1-3z" fill="#ffe07d"/></svg>
+      </span>
+      <span class="cbb-lbl">Attaquer</span>
+    </button>
+
+    <button class="village-orb-btn" id="btn-village-toggle" title="Basculer Village / Carte">
+      <span class="vob-icon" id="vob-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff7d6" stroke-width="2" stroke-linejoin="round"><path d="M4 20V9l4-3 4 3 4-3 4 3v11H4z" fill="#2563eb"/><rect x="10" y="14" width="4" height="6" fill="#fbbf24"/></svg>
+      </span>
       <span class="vob-lbl" id="vob-lbl">Village</span>
     </button>
 
@@ -172,7 +223,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:5px">
           <span class="chat-unread" id="chat-unread">0</span>
-          <span id="chat-toggle-icon" style="font-size:11px; color:var(--gold-bright)">▴</span>
+          <span id="chat-toggle-icon" style="font-size:11px; color:var(--gold-bright)">^</span>
         </div>
       </div>
       <div class="chat-preview" id="chat-preview"></div>
@@ -185,13 +236,13 @@
       </div>
       <div class="chat-input-row">
         <input id="chat-input" type="text" placeholder="Écrire aux Seigneurs IA..." autocomplete="off" />
-        <button class="chat-send-btn" id="chat-send-btn">➤</button>
+        <button class="chat-send-btn" id="chat-send-btn">OK</button>
       </div>
     </section>
   </div>
 
-  <!-- BOTTOM CENTER: WORLD MAP ARMY COMMAND BAR -->
-  <section class="combat-hud panel" id="world-action-bar">
+  <!-- BOTTOM CENTER: COMPACT ARMY BAR (HIDDEN BEHIND DRAWER UNLESS NEEDED) -->
+  <section class="combat-hud panel hud-drawer-hidden" id="world-action-bar">
     <div class="vitals-col">
       <div class="sel-title" id="sel-army-name">Légion I · Infanterie</div>
       <div class="vital-row">
@@ -206,11 +257,11 @@
       </div>
     </div>
     <div class="skills-row">
-      <button class="skill-btn" id="act-attack"><span class="sk-key">⚔</span><span class="sk-name">Assaut</span></button>
-      <button class="skill-btn" id="act-gather"><span class="sk-key">⛏</span><span class="sk-name">Récolter</span></button>
-      <button class="skill-btn ult" id="act-ult"><span class="sk-key">✦</span><span class="sk-name" id="lbl-ult">Égide</span></button>
-      <button class="skill-btn" id="act-rally"><span class="sk-key">🚩</span><span class="sk-name">Ralliement</span></button>
-      <button class="skill-btn" id="act-return"><span class="sk-key">🏰</span><span class="sk-name">Retour</span></button>
+      <button class="skill-btn" id="act-attack"><span class="sk-key">ATQ</span><span class="sk-name">Assaut</span></button>
+      <button class="skill-btn" id="act-gather"><span class="sk-key">REC</span><span class="sk-name">Récolter</span></button>
+      <button class="skill-btn ult" id="act-ult"><span class="sk-key">ULT</span><span class="sk-name" id="lbl-ult">Égide</span></button>
+      <button class="skill-btn" id="act-rally"><span class="sk-key">RAL</span><span class="sk-name">Ralliement</span></button>
+      <button class="skill-btn" id="act-return"><span class="sk-key">RET</span><span class="sk-name">Retour</span></button>
     </div>
   </section>
 
@@ -221,35 +272,44 @@
       <div class="vh-desc" id="vh-bld-desc">Touchez une case vide de la grille pour bâtir ou un bâtiment pour l'améliorer / déplacer.</div>
     </div>
     <div class="vh-actions" id="vh-actions">
-      <button class="btn btn-primary" id="vact-build">🔨 Construire</button>
-      <button class="btn btn-success" id="vact-upgrade">⬆ Améliorer</button>
-      <button class="btn btn-ghost" id="vact-move">✥ Déplacer</button>
-      <button class="btn btn-ghost" id="vact-train">⚔ Former</button>
-      <button class="btn btn-ghost" id="vact-heal">💚 Soigner</button>
+      <button class="btn btn-primary" id="vact-build">Construire</button>
+      <button class="btn btn-success" id="vact-upgrade">Améliorer</button>
+      <button class="btn btn-ghost" id="vact-move">Déplacer</button>
+      <button class="btn btn-ghost" id="vact-train">Former</button>
+      <button class="btn btn-ghost" id="vact-heal">Soigner</button>
     </div>
   </section>
 
   <!-- BOTTOM CENTER: LIVE 3D GRID PLACEMENT BAR (SHOWN WHILE PLACING OR MOVING A BUILDING) -->
   <section class="village-hud panel placement-hud" id="placement-bar" style="display:none">
     <div class="vh-info">
-      <div class="vh-title" id="pl-title">📍 Placement 3D : Caserne (2×2 cases)</div>
+      <div class="vh-title" id="pl-title">Placement 3D : Caserne (2×2 cases)</div>
       <div class="vh-desc" id="pl-status">Touchez ou survolez une case de la grille 8×8 pour choisir l'emplacement exact, puis confirmez.</div>
     </div>
     <div class="vh-actions">
-      <button class="btn btn-success" id="pl-confirm">✓ Poser ici</button>
-      <button class="btn btn-ghost" id="pl-cancel">✕ Annuler</button>
+      <button class="btn btn-success" id="pl-confirm">Poser ici</button>
+      <button class="btn btn-ghost" id="pl-cancel">Annuler</button>
     </div>
   </section>
 
-  <!-- BOTTOM RIGHT MINIMAP (HIDDEN ON VERY NARROW MOBILE IN VILLAGE MODE) -->
-  <div class="bottom-right-wrap" id="minimap-wrap">
-    <div class="minimap-wrap panel">
-      <canvas id="minimap" width="144" height="144"></canvas>
-      <div class="minimap-foot">
-        <span id="ui-pos">X:-24 Z:28</span>
-        <span id="ui-fps">60 FPS</span>
+  <!-- BOTTOM RIGHT: COLLAPSIBLE MINIMAP + BIG CLASH BOUTIQUE BUTTON -->
+  <div class="bottom-right-dock">
+    <div class="bottom-right-wrap hud-drawer-hidden" id="minimap-wrap">
+      <div class="minimap-wrap panel">
+        <canvas id="minimap" width="144" height="144"></canvas>
+        <div class="minimap-foot">
+          <span id="ui-pos">X:-184 Z:176</span>
+          <span id="ui-fps">60 FPS</span>
+        </div>
       </div>
     </div>
+
+    <button class="clash-big-btn shop" id="btn-shop-hud" title="Boutique de Cosmétiques">
+      <span class="cbb-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff7d6" stroke-width="2" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2" fill="#f59e0b"/><path d="M3 9l2-5h14l2 5H3z" fill="#fbbf24"/><rect x="10" y="13" width="4" height="4" rx="1" fill="#78350f"/></svg>
+      </span>
+      <span class="cbb-lbl">Boutique</span>
+    </button>
   </div>
 
   <div class="toast-container" id="toast-container"></div>

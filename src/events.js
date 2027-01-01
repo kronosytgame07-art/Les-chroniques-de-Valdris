@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createCaravanRig } from './models.js';
-import { getWalkableHeight } from './world.js';
+import { getWalkableHeight, KINGDOM_LOCATIONS } from './world.js';
 import { Army } from './armies.js';
 
 /**
@@ -22,7 +22,7 @@ export class WorldEventsManager {
   }
 
   /**
-   * Spawns the Giant Woolly Mammoth Hunt event on the Northern Plains (-2, -26)!
+   * Spawns the Giant Woolly Mammoth Hunt event on the Northern Plains!
    */
   spawnMammothHunt(announce = true) {
     if (this.mammothArmy && this.mammothArmy.alive) {
@@ -53,8 +53,8 @@ export class WorldEventsManager {
         atkPerSec: 820,
         range: 4.8,
         speed: 5.5,
-        x: -52,
-        z: -56
+        x: -104,
+        z: -112
       });
       this.enemyArmies.push(this.mammothArmy);
       this.allArmies.push(this.mammothArmy);
@@ -62,7 +62,7 @@ export class WorldEventsManager {
 
     if (announce && this.cb.onEventAnnounce) {
       this.cb.onEventAnnounce(
-        'ÉVÉNEMENT : Harde de Mammouths Géants repérée dans la Toundra [X:-52, Z:-56] ! Chassez-les pour +1 400 Nourr., +1 100 Or & +150 Gemmes !',
+        'ÉVÉNEMENT : Harde de Mammouths Géants repérée dans la Toundra [X:-104, Z:-112] ! Chassez-les pour +1 400 Nourr., +1 100 Or & +150 Gemmes !',
         'mammoth'
       );
     }
@@ -70,20 +70,22 @@ export class WorldEventsManager {
   }
 
   /**
-   * Launches a live 3D Caravan Escort Defense event from Valdris Gate (-74, 82)
-   * along the Golden Trade Road to Aurelia (-80, -76), with 2 Ambush Waves!
+   * Launches a live 3D Caravan Escort Defense event from Valdris Gate
+   * along the Golden Trade Road to Aurelia, with 2 Ambush Waves!
    */
   startCaravanEscort() {
     if (this.caravan && this.caravan.active) {
       return this.caravan;
     }
 
+    const p = KINGDOM_LOCATIONS.player;
+    const w = KINGDOM_LOCATIONS.rival2;
     const waypoints = [
-      new THREE.Vector3(-74, 0, 82),
-      new THREE.Vector3(-54, 0, 42),
-      new THREE.Vector3(-46, 0, 0),
-      new THREE.Vector3(-58, 0, -42),
-      new THREE.Vector3(-80, 0, -76)
+      new THREE.Vector3(p.x + 24, 0, p.z - 12),
+      new THREE.Vector3(-108, 0, 84),
+      new THREE.Vector3(-92, 0, 0),
+      new THREE.Vector3(-116, 0, -84),
+      new THREE.Vector3(w.x + 20, 0, w.z + 18)
     ];
 
     const rig = createCaravanRig();

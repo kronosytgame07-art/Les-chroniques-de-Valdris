@@ -11,18 +11,20 @@ const loreSrc = fs.readFileSync("src/lore.js", "utf8");
 const mainSrc = fs.readFileSync("src/main.js", "utf8");
 const modelsSrc = fs.readFileSync("src/models.js", "utf8");
 
-test("world map is expanded at least 4x (340x340) with 5 distinct biomes", () => {
-  assert.match(worldSrc, /export const WORLD_SIZE = 340;/);
+test("world map is expanded 4x (680x680) with 5 distinct biomes and 50+ player villages", () => {
+  assert.match(worldSrc, /export const WORLD_SIZE = 680;/);
   for (const id of ["forest", "desert", "snow", "swamp", "volcano"]) {
     assert.match(worldSrc, new RegExp(`id:\\s*'${id}'`), `Biome ${id} missing`);
   }
   assert.match(worldSrc, /export function getBiomeWeights\(/);
+  assert.match(worldSrc, /export const PLAYER_VILLAGES = generatePlayerVillages\(\);/);
+  assert.match(worldSrc, /list\.length < 56/);
 });
 
 test("dispersed kingdoms are well separated with no overlap and Town-Hall-only on World Map", () => {
-  assert.match(worldSrc, /player:\s*\{\s*x:\s*-92,\s*z:\s*88/);
-  assert.match(worldSrc, /rival1:\s*\{\s*x:\s*96,\s*z:\s*84/);
-  assert.match(worldSrc, /rival2:\s*\{\s*x:\s*-94,\s*z:\s*-88/);
+  assert.match(worldSrc, /player:\s*\{\s*x:\s*-184,\s*z:\s*176/);
+  assert.match(worldSrc, /rival1:\s*\{\s*x:\s*192,\s*z:\s*168/);
+  assert.match(worldSrc, /rival2:\s*\{\s*x:\s*-188,\s*z:\s*-176/);
   assert.match(worldSrc, /playerWalls\.group\.visible = false;/);
   assert.match(worldSrc, /function buildWorldMapTownHall\(/);
   assert.match(villageSrc, /root\.visible = this\.villageMode \|\| cfg\.type === 'citadel';/);

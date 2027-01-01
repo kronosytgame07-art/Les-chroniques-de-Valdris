@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadAllModels } from './models.js';
-import { buildFantasyWorld, getTerrainHeight, getWalkableHeight, getRiverCenterX, getTributaryZ, isWaterAt, ABYSSAL_LAKE, KINGDOM_LOCATIONS, BIOMES, BRIDGES, WORLD_SIZE, WORLD_HALF } from './world.js';
+import { buildFantasyWorld, getTerrainHeight, getWalkableHeight, getRiverCenterX, getTributaryZ, isWaterAt, ABYSSAL_LAKE, SCENIC_LAKES, PLAYER_VILLAGES, KINGDOM_LOCATIONS, BIOMES, BRIDGES, WORLD_SIZE, WORLD_HALF } from './world.js';
 import { VFXManager } from './vfx.js';
 import { Army } from './armies.js';
 import { VillageManager, BUILDING_CATALOG } from './village.js';
@@ -43,13 +43,15 @@ const STATE = {
     rival1: {
       id: 'rival1', name: 'Baron Malakor', tag: '[DRK]', title: 'Seigneur de Fer · Désert d\'Or',
       color: 0xef5350, hex: '#ef5350', relation: 'hostile',
-      power: 1900, home: { x: KINGDOM_LOCATIONS.rival1.x, z: KINGDOM_LOCATIONS.rival1.z }, spawn: { x: 76, z: 74 },
+      power: 1900, home: { x: KINGDOM_LOCATIONS.rival1.x, z: KINGDOM_LOCATIONS.rival1.z },
+      spawn: { x: KINGDOM_LOCATIONS.rival1.x - 20, z: KINGDOM_LOCATIONS.rival1.z - 10 },
       lastChat: -10, banterTimer: 20, reinforcementSpawned: false
     },
     rival2: {
       id: 'rival2', name: 'Dame Morwenna', tag: '[ARC]', title: 'Archimage d\'Aurelia · Toundra Enneigée',
       color: 0xf0a43c, hex: '#f0a43c', relation: 'neutral',
-      power: 1900, home: { x: KINGDOM_LOCATIONS.rival2.x, z: KINGDOM_LOCATIONS.rival2.z }, spawn: { x: -74, z: -76 },
+      power: 1900, home: { x: KINGDOM_LOCATIONS.rival2.x, z: KINGDOM_LOCATIONS.rival2.z },
+      spawn: { x: KINGDOM_LOCATIONS.rival2.x + 20, z: KINGDOM_LOCATIONS.rival2.z + 12 },
       lastChat: -10, banterTimer: 26, reinforcementSpawned: false
     }
   },
@@ -57,7 +59,7 @@ const STATE = {
     collapsed: true, channel: 'world', unread: 2,
     messages: [
       { chan: 'world', author: 'Lyra (Scribe)', color: '#4dd4f0', text: 'Bienvenue sur Valdris ! Explorez les 5 biomes et rebâtissez votre cité carrée en Forêt Émeraude.' },
-      { chan: 'world', author: '[DRK] Baron Malakor', color: '#ef5350', text: 'Un survivant en Forêt Émeraude ? Bâtis vite tes murailles, mes légions tiennent le Désert d\'Or [X:96, Z:84] !' },
+      { chan: 'world', author: '[DRK] Baron Malakor', color: '#ef5350', text: `Un survivant en Forêt Émeraude ? Bâtis vite tes murailles, mes légions tiennent le Désert d'Or [X:${KINGDOM_LOCATIONS.rival1.x}, Z:${KINGDOM_LOCATIONS.rival1.z}] !` },
       { chan: 'world', author: '[ARC] Dame Morwenna', color: '#f0a43c', text: 'Courage Seigneur ! Écris « alliance » quand tu seras prêt à chasser les 5 Béhémoths de Valdris !' }
     ]
   }
@@ -66,9 +68,9 @@ const STATE = {
 const QUESTS = [
   { chapter: 'CHAPITRE I', title: 'Vaincre 2 Armées Barbares sur la carte 3D', target: 2, getVal: () => STATE.stats.armiesDefeated, reward: { food: 500, wood: 500, gold: 450, gems: 60 } },
   { chapter: 'CHAPITRE II', title: 'Escorter une Caravane Marchande jusqu\'à Aurelia', target: 1, getVal: () => STATE.stats.caravansCompleted, reward: { food: 700, wood: 700, gold: 900, gems: 120 } },
-  { chapter: 'CHAPITRE III', title: 'Chasser la Harde de Mammouths Géants [X:-52, Z:-56]', target: 1, getVal: () => STATE.stats.mammothsSlain, reward: { food: 1000, wood: 800, gold: 1000, gems: 150 } },
-  { chapter: 'CHAPITRE IV', title: 'Capturer le Sanctuaire de l\'Aube [X:8, Z:-12]', target: 1, getVal: () => STATE.sanctuaryOwner === 'player' ? 1 : 0, reward: { food: 900, wood: 900, gold: 900, gems: 140 } },
-  { chapter: 'CHAPITRE V', title: 'Vaincre Ignis, le Dragon des Cendres [X:90, Z:-86]', target: 1, getVal: () => STATE.stats.dragonSlain, reward: { food: 1800, wood: 1800, gold: 1800, gems: 350 } }
+  { chapter: 'CHAPITRE III', title: 'Chasser la Harde de Mammouths Géants [X:-104, Z:-112]', target: 1, getVal: () => STATE.stats.mammothsSlain, reward: { food: 1000, wood: 800, gold: 1000, gems: 150 } },
+  { chapter: 'CHAPITRE IV', title: `Capturer le Sanctuaire de l'Aube [X:${KINGDOM_LOCATIONS.sanctuary.x}, Z:${KINGDOM_LOCATIONS.sanctuary.z}]`, target: 1, getVal: () => STATE.sanctuaryOwner === 'player' ? 1 : 0, reward: { food: 900, wood: 900, gold: 900, gems: 140 } },
+  { chapter: 'CHAPITRE V', title: `Vaincre Ignis, le Dragon des Cendres [X:${KINGDOM_LOCATIONS.volcano.x}, Z:${KINGDOM_LOCATIONS.volcano.z}]`, target: 1, getVal: () => STATE.stats.dragonSlain, reward: { food: 1800, wood: 1800, gold: 1800, gems: 350 } }
 ];
 
 /* ============================================================================
@@ -81,21 +83,21 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.24;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 480);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 760);
 
-// Top-down strategic isometric camera angle (like Rise of Kingdoms & Viking Rise!)
+// Closer Clash of Clans isometric camera angle!
 const CAM = {
-  yaw: 0.42,
-  targetYaw: 0.42,
-  pitch: 0.96,        // ~55 deg crisp top-down view!
-  targetPitch: 0.96,
-  dist: 36,
-  targetDist: 36,
-  target: new THREE.Vector3(-82, 1.5, 84),
-  freePan: new THREE.Vector3(-82, 1.5, 84),
+  yaw: 0.785,
+  targetYaw: 0.785,
+  pitch: 0.88,
+  targetPitch: 0.88,
+  dist: 27,
+  targetDist: 27,
+  target: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 6, 1.5, KINGDOM_LOCATIONS.player.z + 2),
+  freePan: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 6, 1.5, KINGDOM_LOCATIONS.player.z + 2),
   dragging: false, dragMoved: false, lastX: 0, lastY: 0,
   pinchDist: 0
 };
@@ -126,21 +128,21 @@ const LEGION_SLOTS = [
     name: 'Infanterie', commanderName: 'Aldric 1★',
     faction: 'player', unitType: 'infantry', badge: '🛡', color: 0x3ea6ff, hex: '#3ea6ff', tintHex: 0x2574d8,
     startTroops: 1500, maxTroops: 4000, atkPerSec: 680, range: 3.0, speed: 8.6, ultName: 'Égide Solaire',
-    x: -72, z: 86, yaw: Math.PI * 0.45
+    x: KINGDOM_LOCATIONS.player.x + 20, z: KINGDOM_LOCATIONS.player.z - 2, yaw: Math.PI * 0.45
   },
   {
     id: 'legion_arc', key: '2', unlocked: false, unlockHint: 'Bâtir Champ de Tir', cmdId: 'sylvara',
     name: 'Archers', commanderName: 'Sylvara 1★',
     faction: 'player', unitType: 'archers', badge: '🏹', color: 0x43cc7e, hex: '#43cc7e', tintHex: 0x2e9e5c,
     startTroops: 2500, maxTroops: 5000, atkPerSec: 860, range: 13.5, speed: 9.2, ultName: 'Pluie de Flèches',
-    x: -75, z: 94, yaw: Math.PI * 0.40
+    x: KINGDOM_LOCATIONS.player.x + 17, z: KINGDOM_LOCATIONS.player.z + 6, yaw: Math.PI * 0.40
   },
   {
     id: 'legion_cav', key: '3', unlocked: false, unlockHint: 'Bâtir Écuries', cmdId: 'valkor',
     name: 'Cavalerie', commanderName: 'Valkor 1★',
     faction: 'player', unitType: 'cavalry', badge: '🐎', color: 0x4dd4f0, hex: '#4dd4f0', tintHex: 0x1e88c7,
     startTroops: 2500, maxTroops: 5000, atkPerSec: 880, range: 3.5, speed: 12.8, ultName: 'Charge Foudroyante',
-    x: -73, z: 76, yaw: Math.PI * 0.50
+    x: KINGDOM_LOCATIONS.player.x + 19, z: KINGDOM_LOCATIONS.player.z - 12, yaw: Math.PI * 0.50
   }
 ];
 
@@ -207,11 +209,11 @@ function initWorldEntities() {
 
   // 4. Roaming Barbarian Hordes + Sanctuary Guard + 5 Land Biome Behemoths + 1 Aquatic Behemoth
   const eDefs = [
-    { id: 'barb_1', name: 'Horde Barbare Niv.1', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '☠', color: 0xe57373, hex: '#ef5350', maxTroops: 2400, atkPerSec: 210, range: 3.0, speed: 6.2, x: -50, z: 56 },
-    { id: 'barb_2', name: 'Horde du Désert Niv.2', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '☠', color: 0xe57373, hex: '#ef5350', maxTroops: 5200, atkPerSec: 390, range: 3.0, speed: 6.4, x: 48, z: 42 },
-    { id: 'barb_3', name: 'Raiders Boréaux Niv.2', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '☠', color: 0xe57373, hex: '#ef5350', maxTroops: 5800, atkPerSec: 420, range: 3.0, speed: 6.4, x: -44, z: -46 },
-    { id: 'barb_4', name: 'Pillards Cendrés Niv.3', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '☠', color: 0xe57373, hex: '#ef5350', maxTroops: 7500, atkPerSec: 500, range: 3.0, speed: 6.6, x: 44, z: -40 },
-    { id: 'sanc_guard', name: 'Garnison du Sanctuaire', commanderName: 'Gardien Doré', faction: 'barbarian', unitType: 'infantry', badge: '⚜', color: 0xf7da88, hex: '#f7da88', tintHex: 0xc99a2e, maxTroops: 10500, atkPerSec: 600, range: 3.2, speed: 6.4, x: KINGDOM_LOCATIONS.sanctuary.x, z: KINGDOM_LOCATIONS.sanctuary.z + 4 },
+    { id: 'barb_1', name: 'Horde Barbare Niv.1', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '⚔', color: 0xe57373, hex: '#ef5350', maxTroops: 2400, atkPerSec: 210, range: 3.0, speed: 6.2, x: -100, z: 112 },
+    { id: 'barb_2', name: 'Horde du Désert Niv.2', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '⚔', color: 0xe57373, hex: '#ef5350', maxTroops: 5200, atkPerSec: 390, range: 3.0, speed: 6.4, x: 96, z: 84 },
+    { id: 'barb_3', name: 'Raiders Boréaux Niv.2', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '⚔', color: 0xe57373, hex: '#ef5350', maxTroops: 5800, atkPerSec: 420, range: 3.0, speed: 6.4, x: -88, z: -92 },
+    { id: 'barb_4', name: 'Pillards Cendrés Niv.3', commanderName: 'Chef Pillard', faction: 'barbarian', unitType: 'barbarians', badge: '⚔', color: 0xe57373, hex: '#ef5350', maxTroops: 7500, atkPerSec: 500, range: 3.0, speed: 6.6, x: 88, z: -80 },
+    { id: 'sanc_guard', name: 'Garnison du Sanctuaire', commanderName: 'Gardien Doré', faction: 'barbarian', unitType: 'infantry', badge: '⚜', color: 0xf7da88, hex: '#f7da88', tintHex: 0xc99a2e, maxTroops: 10500, atkPerSec: 600, range: 3.2, speed: 6.4, x: KINGDOM_LOCATIONS.sanctuary.x, z: KINGDOM_LOCATIONS.sanctuary.z + 6 },
 
     // Biome Behemoth 1: Forêt Émeraude (Easy - opens in 10s)
     {
@@ -219,7 +221,7 @@ function initWorldEntities() {
       faction: 'boss', unitType: 'behemoth_forest', isBehemoth: true, biomeId: 'forest', biomeName: 'Forêt Émeraude',
       difficulty: '★ Facile', arenaOpenTimer: 10,
       respawnDelay: 45, rewards: { wood: 900, food: 700, gems: 100, tomes: 2 },
-      badge: '🌳', color: 0x4caf50, hex: '#4caf50', maxTroops: 14000, atkPerSec: 560, range: 4.5, speed: 5.0, x: -58, z: 46
+      badge: '🌳', color: 0x4caf50, hex: '#4caf50', maxTroops: 14000, atkPerSec: 560, range: 4.5, speed: 5.0, x: -116, z: 92
     },
     // Biome Behemoth 2: Marais Putrides (Normal - opens in 20s)
     {
@@ -227,7 +229,7 @@ function initWorldEntities() {
       faction: 'boss', unitType: 'behemoth_swamp', isBehemoth: true, biomeId: 'swamp', biomeName: 'Marais Putrides',
       difficulty: '★★ Normal', arenaOpenTimer: 20,
       respawnDelay: 45, rewards: { mana: 1000, gold: 900, gems: 130, starMedals: 2 },
-      badge: '🦇', color: 0xa855f7, hex: '#a855f7', maxTroops: 19000, atkPerSec: 700, range: 5.0, speed: 5.6, x: -8, z: 18
+      badge: '🦇', color: 0xa855f7, hex: '#a855f7', maxTroops: 19000, atkPerSec: 700, range: 5.0, speed: 5.6, x: -16, z: 32
     },
     // Biome Behemoth 3: Désert d'Or (Hard - opens in 30s)
     {
@@ -235,7 +237,7 @@ function initWorldEntities() {
       faction: 'boss', unitType: 'behemoth_desert', isBehemoth: true, biomeId: 'desert', biomeName: 'Désert d\'Or',
       difficulty: '★★★ Difficile', arenaOpenTimer: 30,
       respawnDelay: 45, rewards: { gold: 1200, food: 800, gems: 140, goldKeys: 1 },
-      badge: '🏜', color: 0xf59e0b, hex: '#f59e0b', maxTroops: 22000, atkPerSec: 780, range: 4.8, speed: 5.2, x: 58, z: 48
+      badge: '🏜', color: 0xf59e0b, hex: '#f59e0b', maxTroops: 22000, atkPerSec: 780, range: 4.8, speed: 5.2, x: 116, z: 96
     },
     // Aquatic Behemoth: Lac Abyssal (Hard + Requires Alliance Boat Tech! - opens in 35s)
     {
@@ -311,7 +313,9 @@ function setViewMode(mode) {
 
   document.getElementById('ui-mode-pill').textContent = inVillage ? 'VILLAGE' : 'CARTE';
   document.getElementById('ui-mode-pill').classList.toggle('village', inVillage);
-  document.getElementById('vob-icon').textContent = inVillage ? '🌍' : '🏰';
+  document.getElementById('vob-icon').innerHTML = inVillage
+    ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff7d6" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#0284c7"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff7d6" stroke-width="2" stroke-linejoin="round"><path d="M4 20V9l4-3 4 3 4-3 4 3v11H4z" fill="#2563eb"/><rect x="10" y="14" width="4" height="6" fill="#fbbf24"/></svg>';
   document.getElementById('vob-lbl').textContent = inVillage ? 'Carte' : 'Village';
   document.getElementById('btn-village-toggle').classList.toggle('in-village', inVillage);
 
@@ -327,14 +331,14 @@ function setViewMode(mode) {
     STATE.stats.visitedVillage++;
     CAM.freePan.set(KINGDOM_LOCATIONS.player.x, 1.6, KINGDOM_LOCATIONS.player.z);
     CAM.targetYaw = 0;      // Perfectly square-aligned top-down blueprint angle!
-    CAM.targetPitch = 1.12; // Clear view of the entire 8×8 grid + connected square walls
-    CAM.targetDist = 29;
+    CAM.targetPitch = 1.04; // Clear closer view of the entire 8×8 grid + connected square walls
+    CAM.targetDist = 24;
     onVillageBuildingSelected(STATE.selectedBuilding || village.citadel);
     checkTutorialProgress();
   } else {
-    CAM.targetYaw = 0.42;
-    CAM.targetPitch = 0.96; // Classic Rise of Kingdoms top-down world map angle!
-    CAM.targetDist = 36;
+    CAM.targetYaw = 0.785;
+    CAM.targetPitch = 0.88; // Closer Clash of Clans isometric world angle!
+    CAM.targetDist = 24;
     if (playerArmies[0]) {
       CAM.freePan.set(playerArmies[0].pos.x, 1.5, playerArmies[0].pos.z);
     }
@@ -1223,7 +1227,7 @@ window.addEventListener('pointermove', (e) => {
   const sin = Math.sin(CAM.yaw), cos = Math.cos(CAM.yaw);
   CAM.freePan.x -= (dx * cos + dy * sin) * panScale;
   CAM.freePan.z -= (-dx * sin + dy * cos) * panScale;
-  const clampR = STATE.viewMode === 'village' ? 18 : 156;
+  const clampR = STATE.viewMode === 'village' ? 18 : WORLD_HALF - 26;
   if (STATE.viewMode === 'village') {
     CAM.freePan.x = THREE.MathUtils.clamp(CAM.freePan.x, KINGDOM_LOCATIONS.player.x - clampR, KINGDOM_LOCATIONS.player.x + clampR);
     CAM.freePan.z = THREE.MathUtils.clamp(CAM.freePan.z, KINGDOM_LOCATIONS.player.z - clampR, KINGDOM_LOCATIONS.player.z + clampR);
@@ -1262,7 +1266,7 @@ domEl.addEventListener('touchmove', (e) => {
       e.touches[0].clientX - e.touches[1].clientX,
       e.touches[0].clientY - e.touches[1].clientY
     );
-    CAM.targetDist = THREE.MathUtils.clamp(CAM.targetDist - (nd - CAM.pinchDist) * 0.12, 16, 110);
+    CAM.targetDist = THREE.MathUtils.clamp(CAM.targetDist - (nd - CAM.pinchDist) * 0.14, 14, 185);
     CAM.pinchDist = nd;
   }
 }, { passive: true });
@@ -1306,16 +1310,16 @@ function handleMapTap(clientX, clientY) {
   const hitEnemy = allArmies.find((a) => a.alive && a.faction !== 'player' && raycaster.intersectObject(a.group, true).length > 0);
   if (hitEnemy && isHostileTo(selectedArmies[0], hitEnemy)) {
     if (hitEnemy.isBehemoth && !hitEnemy.isArenaOpen) {
-      showToast(`🔒 Arène de ${hitEnemy.name} verrouillée encore ${Math.ceil(hitEnemy.arenaOpenTimer)}s !`, 'warn');
+      showToast(`Arène de ${hitEnemy.name} verrouillée encore ${Math.ceil(hitEnemy.arenaOpenTimer)}s !`, 'warn');
       return;
     }
     if (hitEnemy.isAquatic && !STATE.allianceTech.boatUnlocked) {
-      showToast('⛵ Débloquez la Technologie « Bateau de l\'Alliance » (Événements / Alliance) pour affronter le Léviathan !', 'warn');
+      showToast('Débloquez la Technologie « Bateau de l\'Alliance » (Événements / Alliance) pour affronter le Léviathan !', 'warn');
       return;
     }
     selectedArmies.forEach((a) => a.orderAttack(hitEnemy));
     vfx.spawnRing(hitEnemy.pos.x, hitEnemy.pos.y, hitEnemy.pos.z, 0xef5350, 4.8, 0.55);
-    showToast(`⚔ Assaut ordonné sur ${hitEnemy.name} !`, 'good');
+    showToast(`Assaut ordonné sur ${hitEnemy.name} !`, 'good');
     return;
   }
 
@@ -1324,13 +1328,20 @@ function handleMapTap(clientX, clientY) {
   if (hitRes && selectedArmies[0]) {
     selectedArmies[0].orderGather(hitRes);
     vfx.spawnRing(hitRes.pos.x, hitRes.pos.y, hitRes.pos.z, 0xf7da88, 4.0, 0.55);
-    showToast(`⛏ ${selectedArmies[0].name} récolte : ${hitRes.name}`, 'good');
+    showToast(`${selectedArmies[0].name} récolte : ${hitRes.name}`, 'good');
     return;
   }
 
-  // 5. Tap on Rival AI Fortress -> open Server Diplomacy
+  // 5. Tap on Rival AI / Player Village -> open Server Diplomacy or show Village info
   const hitAiCity = world.interactables.find((it) => it.kind === 'ai_city' && raycaster.intersectObject(it.obj, true).length > 0);
-  if (hitAiCity) { openServerModal(); return; }
+  if (hitAiCity) {
+    if (hitAiCity.lordId === 'rival1' || hitAiCity.lordId === 'rival2') {
+      openServerModal();
+    } else {
+      showToast(`Village de joueur : ${hitAiCity.name}`, 'good');
+    }
+    return;
+  }
 
   // 6. Tap on open 3D ground -> march selected armies there!
   const hits = raycaster.intersectObject(world.terrainMesh);
@@ -1357,7 +1368,7 @@ domEl.addEventListener('contextmenu', (e) => {
 
 domEl.addEventListener('wheel', (e) => {
   e.preventDefault();
-  CAM.targetDist = THREE.MathUtils.clamp(CAM.targetDist + e.deltaY * 0.035, 16, 110);
+  CAM.targetDist = THREE.MathUtils.clamp(CAM.targetDist + e.deltaY * 0.045, 14, 185);
 }, { passive: false });
 
 function orderNearestAttack() {
@@ -1451,9 +1462,34 @@ document.getElementById('btn-main-menu').onclick = () => openMainMenu();
 document.getElementById('lord-badge').onclick = () => openProfileModal();
 document.getElementById('btn-village-toggle').onclick = () => setViewMode(STATE.viewMode === 'village' ? 'world' : 'village');
 document.getElementById('btn-select-all').onclick = () => selectArmies(playerArmies, false);
-document.getElementById('btn-zoom-in').onclick = () => { CAM.targetDist = Math.max(16, CAM.targetDist - 10); };
-document.getElementById('btn-zoom-out').onclick = () => { CAM.targetDist = Math.min(110, CAM.targetDist + 10); };
+document.getElementById('btn-zoom-in').onclick = () => { CAM.targetDist = Math.max(14, CAM.targetDist - 10); };
+document.getElementById('btn-zoom-out').onclick = () => { CAM.targetDist = Math.min(185, CAM.targetDist + 10); };
 document.getElementById('btn-rot').onclick = () => { CAM.targetYaw += Math.PI * 0.25; };
+
+document.getElementById('btn-attack-big').onclick = () => {
+  if (STATE.viewMode === 'village') setViewMode('world');
+  orderNearestAttack();
+};
+document.getElementById('btn-shop-hud').onclick = () => openShopModal();
+document.getElementById('btn-toggle-armies').onclick = () => {
+  const lp = document.getElementById('legion-panel');
+  const wb = document.getElementById('world-action-bar');
+  const open = lp.classList.toggle('hud-drawer-hidden');
+  if (wb) wb.classList.toggle('hud-drawer-hidden', open);
+};
+document.getElementById('btn-toggle-chat').onclick = () => {
+  const cw = document.getElementById('chat-widget');
+  cw.classList.toggle('collapsed');
+  STATE.chat.collapsed = cw.classList.contains('collapsed');
+  if (!STATE.chat.collapsed) {
+    STATE.chat.unread = 0;
+    const u = document.getElementById('chat-unread');
+    if (u) u.textContent = '0';
+  }
+};
+document.getElementById('btn-toggle-minimap').onclick = () => {
+  document.getElementById('minimap-wrap').classList.toggle('hud-drawer-hidden');
+};
 
 // Tutorial & Quest buttons
 document.getElementById('btn-tut-action').onclick = handleTutorialAction;
@@ -1664,26 +1700,33 @@ function renderMinimap() {
   miniCtx.fillStyle = '#bfd4e3'; miniCtx.fillRect(0, 0, w / 2, h / 2); // Toundra Enneigée (NW)
   miniCtx.fillStyle = '#4c2620'; miniCtx.fillRect(w / 2, 0, w / 2, h / 2); // Terres Volcaniques (NE)
   // Swamp central basin
-  const [swx, swz] = toM(-8, 16);
+  const [swx, swz] = toM(-16, 28);
   miniCtx.fillStyle = 'rgba(45, 63, 44, 0.85)';
-  miniCtx.beginPath(); miniCtx.arc(swx, swz, 22, 0, Math.PI * 2); miniCtx.fill();
+  miniCtx.beginPath(); miniCtx.arc(swx, swz, 20, 0, Math.PI * 2); miniCtx.fill();
 
-  // 2. Main River & Tributary
-  miniCtx.strokeStyle = '#2c8fb5'; miniCtx.lineWidth = 5;
+  // 2. Main River & Tributary & Lakes
+  miniCtx.strokeStyle = '#2c8fb5'; miniCtx.lineWidth = 4.5;
   miniCtx.beginPath();
-  for (let z = -WORLD_HALF; z <= WORLD_HALF; z += 10) {
+  for (let z = -WORLD_HALF; z <= WORLD_HALF; z += 16) {
     const [rx, rz] = toM(getRiverCenterX(z), z);
     if (z === -WORLD_HALF) miniCtx.moveTo(rx, rz); else miniCtx.lineTo(rx, rz);
   }
   miniCtx.stroke();
 
-  miniCtx.lineWidth = 3.5;
+  miniCtx.lineWidth = 3.2;
   miniCtx.beginPath();
-  for (let x = -145; x <= 72; x += 10) {
+  for (let x = -290; x <= 144; x += 16) {
     const [rx, rz] = toM(x, getTributaryZ(x));
-    if (x === -145) miniCtx.moveTo(rx, rz); else miniCtx.lineTo(rx, rz);
+    if (x === -290) miniCtx.moveTo(rx, rz); else miniCtx.lineTo(rx, rz);
   }
   miniCtx.stroke();
+
+  // Abyssal & Scenic Lakes
+  miniCtx.fillStyle = '#2c8fb5';
+  [ABYSSAL_LAKE, ...SCENIC_LAKES].forEach((lk) => {
+    const [lx, lz] = toM(lk.x, lk.z);
+    miniCtx.beginPath(); miniCtx.arc(lx, lz, Math.max(3, (lk.r / WORLD_SIZE) * w), 0, Math.PI * 2); miniCtx.fill();
+  });
 
   // Bridges
   miniCtx.fillStyle = '#c4baa2';
@@ -1695,23 +1738,30 @@ function renderMinimap() {
   // Volcanic Caldera
   const [vx, vz] = toM(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z);
   miniCtx.fillStyle = 'rgba(235, 75, 25, 0.78)';
-  miniCtx.beginPath(); miniCtx.arc(vx, vz, 10, 0, Math.PI * 2); miniCtx.fill();
+  miniCtx.beginPath(); miniCtx.arc(vx, vz, 8, 0, Math.PI * 2); miniCtx.fill();
 
   // Ruins
   if (world && world.ruins) {
     miniCtx.fillStyle = '#d1d5db';
     world.ruins.forEach((rn) => {
       const [rx, rz] = toM(rn.x, rn.z);
-      miniCtx.fillRect(rx - 2, rz - 2, 4, 4);
+      miniCtx.fillRect(rx - 1.5, rz - 1.5, 3, 3);
     });
   }
 
-  // Dispersed Kingdoms + Sanctuary
+  // All 55+ Player Villages on Minimap
+  PLAYER_VILLAGES.forEach((v, idx) => {
+    const [mx, mz] = toM(v.x, v.z);
+    const r = idx < 2 ? 4.2 : 2.3;
+    miniCtx.fillStyle = v.miniColor || '#f59e0b';
+    miniCtx.beginPath(); miniCtx.arc(mx, mz, r, 0, Math.PI * 2); miniCtx.fill();
+    miniCtx.strokeStyle = '#111827'; miniCtx.lineWidth = 0.8; miniCtx.stroke();
+  });
+
+  // Player Citadel + Sanctuary
   [
-    [KINGDOM_LOCATIONS.player.x, KINGDOM_LOCATIONS.player.z, '#3ea6ff', 5.5],
-    [KINGDOM_LOCATIONS.rival1.x, KINGDOM_LOCATIONS.rival1.z, '#ef5350', 5.0],
-    [KINGDOM_LOCATIONS.rival2.x, KINGDOM_LOCATIONS.rival2.z, '#f0a43c', 5.0],
-    [KINGDOM_LOCATIONS.sanctuary.x, KINGDOM_LOCATIONS.sanctuary.z, '#f7da88', 3.5]
+    [KINGDOM_LOCATIONS.player.x, KINGDOM_LOCATIONS.player.z, '#3ea6ff', 5.2],
+    [KINGDOM_LOCATIONS.sanctuary.x, KINGDOM_LOCATIONS.sanctuary.z, '#f7da88', 3.4]
   ].forEach(([x, z, c, r]) => {
     const [mx, mz] = toM(x, z);
     miniCtx.fillStyle = c; miniCtx.beginPath(); miniCtx.arc(mx, mz, r, 0, Math.PI * 2); miniCtx.fill();

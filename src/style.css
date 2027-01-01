@@ -568,41 +568,115 @@ html, body {
 .ttn-rank { color: var(--gold-bright); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .ttn-desc { font-size: 9.8px; color: var(--text-muted); line-height: 1.28; margin-top: 2px; }
 
+/* CLASH OF CLANS HUD COMPONENTS */
+.hud-drawer-hidden { display: none !important; }
+
+.res-bar { display: flex; align-items: center; gap: 8px; padding: 5px 10px; }
+.res-bar-item { display: flex; align-items: center; gap: 4px; }
+.res-svg { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.res-track {
+  position: relative; width: 66px; height: 18px; border-radius: 9px; overflow: hidden;
+  background: rgba(12, 16, 24, 0.92); border: 1.5px solid #1b2230;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: flex-end; padding: 0 6px;
+}
+.res-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; opacity: 0.92;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.35);
+}
+.res-fill.food { background: linear-gradient(180deg, #62e34d, #2c961e); }
+.res-fill.wood { background: linear-gradient(180deg, #c97f42, #7d4518); }
+.res-fill.gold { background: linear-gradient(180deg, #ffe252, #d48900); }
+.res-fill.mana { background: linear-gradient(180deg, #e052f5, #8f1aa3); }
+.res-fill.gems { background: linear-gradient(180deg, #2ef296, #0d9c5a); }
+.res-track span {
+  position: relative; z-index: 2; font-size: 10.5px; font-weight: 900; color: #fff;
+  text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums;
+}
+
+.clash-side-rail {
+  position: fixed; top: 58px; right: 12px; z-index: 16;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.clash-icon-btn {
+  position: relative; width: 38px; height: 38px; border-radius: 12px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: linear-gradient(180deg, #3c4f6b 0%, #233044 100%);
+  border: 2px solid #0e141f;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 #0e141f, 0 6px 12px rgba(0,0,0,0.45);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.clash-icon-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 0 #0e141f; }
+.clash-icon-btn.cmd-glow { border-color: #f59e0b; }
+.clash-icon-btn .cmd-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px;
+  border-radius: 99px; font-size: 9.5px; font-weight: 900; padding: 0 4px;
+  background: #ef4444; color: #fff; border: 1.5px solid #0e141f;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+.clash-big-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 78px; height: 66px; border-radius: 16px; cursor: pointer; color: #fff;
+  border: 2.5px solid #1b1206; font-weight: 900; text-transform: uppercase;
+  box-shadow: inset 0 2.5px 0 rgba(255,255,255,0.45), 0 5px 0 #1b1206, 0 8px 16px rgba(0,0,0,0.5);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.clash-big-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 0 #1b1206; }
+.clash-big-btn.attack { background: linear-gradient(180deg, #ff9d2e 0%, #e0530b 100%); }
+.clash-big-btn.shop { background: linear-gradient(180deg, #4cd94c 0%, #1c8c22 100%); }
+.cbb-icon { display: inline-flex; align-items: center; justify-content: center; }
+.cbb-lbl { font-size: 10px; letter-spacing: 0.4px; text-shadow: 0 1.5px 2px rgba(0,0,0,0.8); }
+
+.bottom-right-dock {
+  position: fixed; bottom: 10px; right: 12px; z-index: 16;
+  display: flex; align-items: flex-end; gap: 8px;
+}
+.bottom-right-dock .bottom-right-wrap { position: static; }
+
 /* MOBILE LANDSCAPE & COMPACT SCREEN ADAPTATIONS */
 @media (max-width: 960px), (max-height: 520px) {
-  .hud-top { top: 5px; left: 8px; right: 8px; gap: 5px; }
+  .hud-top { top: 5px; left: 8px; right: 8px; gap: 6px; justify-content: space-between; }
   .lord-badge { padding: 3px 8px 3px 4px; gap: 6px; }
-  .avatar-emblem { width: 28px; height: 28px; font-size: 14px; }
+  .avatar-emblem { width: 28px; height: 28px; }
   .lord-name { font-size: 11px; }
   .lord-power { font-size: 9.5px; }
-  .res-bar { padding: 4px 8px; gap: 5px; }
-  .res-pill { font-size: 10.5px; }
-  .res-bar small { display: none; }
-  .hud-btn { padding: 5px 8px; font-size: 10.5px; border-radius: 10px; }
+
+  .res-bar { padding: 3px 6px; gap: 5px; }
+  .res-track { width: 52px; height: 15px; padding: 0 4px; }
+  .res-track span { font-size: 9.5px; }
+  .res-svg svg { width: 12px; height: 12px; }
+
+  .clash-side-rail { top: 48px; right: 8px; display: grid; grid-template-columns: repeat(2, 34px); gap: 5px; }
+  .clash-icon-btn { width: 34px; height: 34px; border-radius: 10px; }
 
   .left-stack { top: 48px; left: 8px; width: 205px; gap: 5px; }
   .tutorial-card { padding: 6px 8px; }
   .tut-text { font-size: 10px; line-height: 1.28; margin-bottom: 5px; }
-  .right-stack { top: 48px; right: 8px; gap: 4px; }
+
+  .right-stack { top: 48px; right: 86px; gap: 4px; }
   .legion-panel { width: 146px; padding: 4px; gap: 3px; }
   .legion-card { padding: 3px 6px; gap: 2px; }
+  .zoom-controls { flex-direction: row; padding: 3px; gap: 3px; }
   .zoom-btn { width: 26px; height: 26px; font-size: 13px; }
 
-  .bottom-left-dock { bottom: 6px; left: 8px; gap: 6px; }
-  .village-orb-btn { width: 54px; height: 54px; }
-  .vob-icon { font-size: 20px; }
+  .bottom-left-dock { bottom: 6px; left: 8px; gap: 6px; align-items: flex-end; }
+  .clash-big-btn { width: 68px; height: 56px; border-radius: 14px; }
+  .cbb-icon svg { width: 20px; height: 20px; }
+  .cbb-lbl { font-size: 9px; }
+  .village-orb-btn { width: 50px; height: 50px; }
   .vob-lbl { font-size: 8.5px; }
   .chat-widget.collapsed { display: none; }
   .chat-widget { width: 185px; }
 
   .combat-hud, .village-hud { bottom: 6px; padding: 6px 9px; }
-  .village-hud { max-width: min(460px, calc(100vw - 180px)); }
+  .village-hud { max-width: min(420px, calc(100vw - 230px)); }
   .vitals-col { display: none; }
   .skill-btn { width: 52px; height: 42px; border-radius: 10px; }
-  .sk-key { font-size: 13px; }
+  .sk-key { font-size: 10px; }
   .sk-name { font-size: 8.5px; }
 
-  .bottom-right-wrap { bottom: 6px; right: 8px; }
+  .bottom-right-dock { bottom: 6px; right: 8px; gap: 6px; }
   #minimap { width: 88px; height: 88px; }
   .minimap-foot { font-size: 8.5px; }
   .tt-grid { grid-template-columns: 1fr; }

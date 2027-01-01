@@ -1,25 +1,25 @@
 import * as THREE from 'three';
 import { cloneNormalizedModel } from './models.js';
 
-// 4.52x Surface Area Expansion (340m x 340m = 115,600 m² vs 160m x 160m = 25,600 m²)
-export const WORLD_SIZE = 340;
+// 4x Surface Area Expansion (680m x 680m = 462,400 m² vs 340m x 340m = 115,600 m²)
+export const WORLD_SIZE = 680;
 export const WORLD_HALF = WORLD_SIZE / 2;
 
-// Dispersed Kingdom Locations (minimum separation >= 176m, zero overlap!)
+// Dispersed Primary Kingdom Locations (scaled 2x linearly = 4x area, zero overlap!)
 export const KINGDOM_LOCATIONS = {
-  player:   { x: -92, z: 88,  name: 'Citadelle de Valdris' },
-  rival1:   { x: 96,  z: 84,  name: 'Bastion de Baron Malakor [DRK]' },
-  rival2:   { x: -94, z: -88, name: 'Cité de Dame Morwenna [ARC]' },
-  sanctuary:{ x: 8,   z: -12, name: 'Sanctuaire de l\'Aube' },
-  volcano:  { x: 90,  z: -86, name: 'Caldeira d\'Ignis' }
+  player:   { x: -184, z: 176, name: 'Citadelle de Valdris' },
+  rival1:   { x: 192,  z: 168, name: 'Bastion de Baron Malakor [DRK]' },
+  rival2:   { x: -188, z: -176, name: 'Cité de Dame Morwenna [ARC]' },
+  sanctuary:{ x: 12,   z: -18, name: 'Sanctuaire de l\'Aube' },
+  volcano:  { x: 180,  z: -172, name: 'Caldeira d\'Ignis' }
 };
 
 export const BIOMES = [
-  { id: 'forest',  name: 'Forêt Émeraude',     cx: -88, cz: 78,  color: '#4d803c', hex: 0x4d803c, miniColor: '#3a6b31' },
-  { id: 'desert',  name: 'Désert d\'Or',       cx: 92,  cz: 74,  color: '#d4ab5c', hex: 0xd4ab5c, miniColor: '#b99244' },
-  { id: 'snow',    name: 'Toundra Enneigée',   cx: -88, cz: -82, color: '#d7e7f2', hex: 0xd7e7f2, miniColor: '#bfd4e3' },
-  { id: 'swamp',   name: 'Marais Putrides',    cx: -8,  cz: 16,  color: '#3a4f38', hex: 0x3a4f38, miniColor: '#2d3f2c' },
-  { id: 'volcano', name: 'Terres Volcaniques', cx: 90,  cz: -86, color: '#382929', hex: 0x382929, miniColor: '#4c2620' }
+  { id: 'forest',  name: 'Forêt Émeraude',     cx: -176, cz: 156,  color: '#4d803c', hex: 0x4d803c, miniColor: '#3a6b31' },
+  { id: 'desert',  name: 'Désert d\'Or',       cx: 184,  cz: 148,  color: '#d4ab5c', hex: 0xd4ab5c, miniColor: '#b99244' },
+  { id: 'snow',    name: 'Toundra Enneigée',   cx: -176, cz: -164, color: '#d7e7f2', hex: 0xd7e7f2, miniColor: '#bfd4e3' },
+  { id: 'swamp',   name: 'Marais Putrides',    cx: -16,  cz: 28,   color: '#3a4f38', hex: 0x3a4f38, miniColor: '#2d3f2c' },
+  { id: 'volcano', name: 'Terres Volcaniques', cx: 180,  cz: -172, color: '#382929', hex: 0x382929, miniColor: '#4c2620' }
 ];
 
 export function getBiomeWeights(x, z) {
@@ -28,7 +28,7 @@ export function getBiomeWeights(x, z) {
   for (const b of BIOMES) {
     const d = Math.hypot(x - b.cx, z - b.cz);
     // Swamp is more compact in the center; outer 4 biomes span large quadrants
-    const scale = b.id === 'swamp' ? 42 : 76;
+    const scale = b.id === 'swamp' ? 82 : 152;
     const w = Math.exp(-Math.pow(d / scale, 2.1)) + 0.001;
     weights[b.id] = w;
     sum += w;
@@ -49,100 +49,222 @@ export function getDominantBiome(x, z) {
 
 // Primary North-South River + Eastern-Western Tributary
 export function getRiverCenterX(z) {
-  return Math.sin(z * 0.024) * 14.0 + 18.0;
+  return Math.sin(z * 0.012) * 28.0 + 36.0;
 }
 
 export function getTributaryZ(x) {
-  return Math.sin(x * 0.028) * 10.0 - 24.0;
+  return Math.sin(x * 0.014) * 20.0 - 48.0;
 }
 
 // Bridge locations across both rivers
 export const BRIDGES = [
-  { kind: 'ns', z: 54,  x: getRiverCenterX(54) },
-  { kind: 'ns', z: -48, x: getRiverCenterX(-48) },
-  { kind: 'ew', x: -46, z: getTributaryZ(-46) },
-  { kind: 'ew', x: 58,  z: getTributaryZ(58) }
+  { kind: 'ns', z: 108,  x: getRiverCenterX(108) },
+  { kind: 'ns', z: -96,  x: getRiverCenterX(-96) },
+  { kind: 'ew', x: -92,  z: getTributaryZ(-92) },
+  { kind: 'ew', x: 116,  z: getTributaryZ(116) }
 ];
 
-export const ABYSSAL_LAKE = { x: 24, z: 14, r: 17.5 };
+export const ABYSSAL_LAKE = { x: 46, z: 28, r: 28.0 };
+export const SCENIC_LAKES = [
+  { x: -116, z: -102, r: 19.0, name: 'Lac Boréal' },
+  { x: 116,  z: 104,  r: 17.5, name: 'Oasis Solaire' }
+];
 
 export function isBridgeAt(x, z) {
   for (const b of BRIDGES) {
-    if (b.kind === 'ns' && Math.abs(x - b.x) < 8.5 && Math.abs(z - b.z) < 4.5) return true;
-    if (b.kind === 'ew' && Math.abs(z - b.z) < 7.5 && Math.abs(x - b.x) < 4.5) return true;
+    if (b.kind === 'ns' && Math.abs(x - b.x) < 11.5 && Math.abs(z - b.z) < 5.0) return true;
+    if (b.kind === 'ew' && Math.abs(z - b.z) < 10.5 && Math.abs(x - b.x) < 5.0) return true;
   }
   return false;
 }
 
+export function isNearWaterBody(x, z, margin = 0) {
+  if (Math.abs(x - getRiverCenterX(z)) < 10.5 + margin) return true;
+  if (x > -290 - margin && x < 144 + margin && Math.abs(z - getTributaryZ(x)) < 8.5 + margin) return true;
+  if (Math.hypot(x - ABYSSAL_LAKE.x, z - ABYSSAL_LAKE.z) < ABYSSAL_LAKE.r + margin) return true;
+  for (const lk of SCENIC_LAKES) {
+    if (Math.hypot(x - lk.x, z - lk.z) < lk.r + margin) return true;
+  }
+  return false;
+}
+
+// 55+ Dispersed Player Villages across the 680x680 World Map (never in water, never overlapping!)
+export const RUIN_DEFS = [
+  { name: 'Ruines Sylvestres', x: -128, z: 72,  tint: 0x6ba353 },
+  { name: 'Temple Ensablé',    x: 136,  z: 72,  tint: 0xd4a64a },
+  { name: 'Ruines des Marais', x: -48,  z: 8,   tint: 0x4f7854 },
+  { name: 'Vestiges Gelés',    x: -128, z: -96, tint: 0x9bd2f2 },
+  { name: 'Bastion Cendré',    x: 124,  z: -112,tint: 0x8f4038 }
+];
+
+export const RESOURCE_DEFS = [
+  // Forêt Émeraude (SW)
+  { id: 'res_f1', type: 'food', name: 'Ferme des Clairs',     model: 'bld_farm', h: 3.0, x: -144, z: 156, amount: 1100, maxAmount: 1100, color: '#8de07a' },
+  { id: 'res_f2', type: 'wood', name: 'Scierie Émeraude',     model: 'res_mine', h: 4.2, x: -232, z: 108, amount: 1200, maxAmount: 1200, color: '#63cc7b' },
+  { id: 'res_f3', type: 'gold', name: 'Filon de Valdris',     model: 'res_gold', h: 3.4, x: -116, z: 196, amount: 1000, maxAmount: 1000, color: '#f7da88' },
+  // Désert d'Or (SE)
+  { id: 'res_d1', type: 'gold', name: 'Mine d\'Or des Dunes', model: 'res_mine', h: 4.5, x: 112,  z: 168, amount: 1400, maxAmount: 1400, color: '#f7da88' },
+  { id: 'res_d2', type: 'gold', name: 'Veine Solaire',        model: 'res_gold', h: 3.6, x: 236,  z: 104, amount: 1300, maxAmount: 1300, color: '#f7da88' },
+  { id: 'res_d3', type: 'food', name: 'Oasis Dorée',          model: 'bld_farm', h: 3.0, x: 148,  z: 216, amount: 1100, maxAmount: 1100, color: '#8de07a' },
+  // Toundra Enneigée (NW)
+  { id: 'res_n1', type: 'wood', name: 'Sapinière Boréale',    model: 'res_mine', h: 4.2, x: -236, z: -112,amount: 1200, maxAmount: 1200, color: '#63cc7b' },
+  { id: 'res_n2', type: 'mana', name: 'Cristaux de Givre',    model: 'res_gold', h: 3.6, x: -128, z: -216,amount: 1200, maxAmount: 1200, color: '#4dd4f0' },
+  { id: 'res_n3', type: 'gold', name: 'Carrière d\'Aurelia',  model: 'res_mine', h: 4.4, x: -224, z: -224,amount: 1300, maxAmount: 1300, color: '#f7da88' },
+  // Marais Putrides (Center)
+  { id: 'res_s1', type: 'mana', name: 'Éclats des Marais',    model: 'res_gold', h: 3.6, x: -48,  z: 56,  amount: 1100, maxAmount: 1100, color: '#a855f7' },
+  { id: 'res_s2', type: 'wood', name: 'Bois Pétrifié',        model: 'res_mine', h: 4.0, x: 16,   z: 72,  amount: 1100, maxAmount: 1100, color: '#63cc7b' },
+  // Terres Volcaniques (NE)
+  { id: 'res_v1', type: 'mana', name: 'Cristaux Volcaniques', model: 'res_gold', h: 3.8, x: 112,  z: -148,amount: 1400, maxAmount: 1400, color: '#ff7043' },
+  { id: 'res_v2', type: 'gold', name: 'Forge d\'Obsidienne',  model: 'res_mine', h: 4.5, x: 232,  z: -104,amount: 1500, maxAmount: 1500, color: '#f7da88' }
+];
+
+function generatePlayerVillages() {
+  const list = [
+    { id: 'rival1', name: KINGDOM_LOCATIONS.rival1.name, x: KINGDOM_LOCATIONS.rival1.x, z: KINGDOM_LOCATIONS.rival1.z, tintHex: 0xc62828, miniColor: '#ef5350', rotY: -Math.PI * 0.65 },
+    { id: 'rival2', name: KINGDOM_LOCATIONS.rival2.name, x: KINGDOM_LOCATIONS.rival2.x, z: KINGDOM_LOCATIONS.rival2.z, tintHex: 0xd99b26, miniColor: '#f0a43c', rotY: Math.PI * 0.15 }
+  ];
+  const tags = ['[VAL]', '[SOL]', '[NXS]', '[LUNA]', '[AEG]', '[VIK]', '[DRA]', '[AUR]'];
+  const prefixes = ['Bastion', 'Citadelle', 'Fort', 'Domaine', 'Donjon', 'Avant-poste', 'Tour', 'Castel'];
+  const lords = [
+    'Kaelen', 'Lyra', 'Theron', 'Freya', 'Ragnar', 'Soren', 'Elowen', 'Cassian',
+    'Astrid', 'Darius', 'Isolde', 'fenrir', 'Vesper', 'Garrick', 'Nyx', 'Rowan',
+    'Talia', 'Bram', 'Sybil', 'Orin', 'Kira', 'Leif', 'Zara', 'Alden',
+    'Mireille', 'Torin', 'Elara', 'Cedric', 'Yara', 'Magnus', 'Selene', 'Ulric',
+    'Clara', 'Gideon', 'Runa', 'Alaric', 'Fiora', 'Beric', 'Maeve', 'Stellan',
+    'Valen', 'Sigrid', 'Lucian', 'Cora', 'Evander', 'Nadia', 'Cyrus', 'Hilda',
+    'Oswin', 'Anya', 'Kieran', 'Brenna', 'Vance', 'Livia', 'Dorian'
+  ];
+  const factionTints = [0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xef4444, 0x84cc16];
+  const miniColors = ['#60a5fa', '#34d399', '#fbbf24', '#a78bfa', '#f472b6', '#22d3ee', '#f87171', '#a3e635'];
+
+  let seed = 88421;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  let idx = 0;
+  for (let attempt = 0; attempt < 4500 && list.length < 56; attempt++) {
+    const vx = (rand() - 0.5) * 560;
+    const vz = (rand() - 0.5) * 560;
+
+    if (isNearWaterBody(vx, vz, 19)) continue;
+    if (BRIDGES.some((b) => Math.hypot(vx - b.x, vz - b.z) < 22)) continue;
+    if (Math.hypot(vx - KINGDOM_LOCATIONS.player.x, vz - KINGDOM_LOCATIONS.player.z) < 46) continue;
+    if (Math.hypot(vx - KINGDOM_LOCATIONS.sanctuary.x, vz - KINGDOM_LOCATIONS.sanctuary.z) < 28) continue;
+    if (Math.hypot(vx - KINGDOM_LOCATIONS.volcano.x, vz - KINGDOM_LOCATIONS.volcano.z) < 52) continue;
+    if (RUIN_DEFS.some((r) => Math.hypot(vx - r.x, vz - r.z) < 22)) continue;
+    if (RESOURCE_DEFS.some((r) => Math.hypot(vx - r.x, vz - r.z) < 20)) continue;
+    if (list.some((v) => Math.hypot(vx - v.x, vz - v.z) < 44)) continue;
+
+    const tag = tags[idx % tags.length];
+    const pref = prefixes[idx % prefixes.length];
+    const lord = lords[idx % lords.length];
+    const cIdx = idx % factionTints.length;
+    list.push({
+      id: `player_npc_${idx + 1}`,
+      name: `${pref} de ${lord} ${tag}`,
+      x: Math.round(vx),
+      z: Math.round(vz),
+      tintHex: factionTints[cIdx],
+      miniColor: miniColors[cIdx],
+      rotY: (rand() - 0.5) * Math.PI * 2
+    });
+    idx++;
+  }
+  return list;
+}
+
+export const PLAYER_VILLAGES = generatePlayerVillages();
+
+// Flattened plateaus for EVERY building/village/ruin/resource so ZERO models are half-buried!
+const FLATTENED_SITES = [
+  { x: KINGDOM_LOCATIONS.sanctuary.x, z: KINGDOM_LOCATIONS.sanctuary.z, flatR: 9.5, blendR: 6.5, y: 1.45 },
+  ...PLAYER_VILLAGES.map((v) => ({ x: v.x, z: v.z, flatR: 11.5, blendR: 7.5, y: 1.65 })),
+  ...RUIN_DEFS.map((r) => ({ x: r.x, z: r.z, flatR: 7.0, blendR: 5.0, y: 1.65 })),
+  ...RESOURCE_DEFS.map((r) => ({ x: r.x, z: r.z, flatR: 6.0, blendR: 4.5, y: 1.65 }))
+];
+
 export function getTerrainHeight(x, z) {
   const p = KINGDOM_LOCATIONS.player;
-  const m = KINGDOM_LOCATIONS.rival1;
-  const w = KINGDOM_LOCATIONS.rival2;
-  const s = KINGDOM_LOCATIONS.sanctuary;
   const v = KINGDOM_LOCATIONS.volcano;
-
-  const dMalakor = Math.hypot(x - m.x, z - m.z);
-  const dMorwenna = Math.hypot(x - w.x, z - w.z);
-  const dSanctuary = Math.hypot(x - s.x, z - s.z);
   const dVolcano = Math.hypot(x - v.x, z - v.z);
-
   const bw = getBiomeWeights(x, z);
 
-  // Base undulating relief modulated by biome
+  // Base undulating relief modulated by biome, guaranteed >= 1.15 on land so water never leaks randomly
   let h =
-    Math.sin(x * 0.032) * Math.cos(z * 0.032) * 1.45 +
-    Math.sin((x + z) * 0.018) * 0.85;
+    1.85 +
+    Math.sin(x * 0.018) * Math.cos(z * 0.018) * 0.65 +
+    Math.sin((x + z) * 0.011) * 0.45;
 
   // Desert rolling dunes
-  h += bw.desert * (Math.sin(x * 0.065 + z * 0.03) * 1.35 + 0.4);
-  // Swamp low flat basin
-  h -= bw.swamp * 1.05;
+  h += bw.desert * (Math.sin(x * 0.036 + z * 0.018) * 0.85 + 0.35);
+  // Swamp low flat basin (stays cleanly above water at >= 1.10!)
+  h -= bw.swamp * 0.45;
   // Snow highland hills
-  h += bw.snow * 1.1;
+  h += bw.snow * 0.75;
+  h = Math.max(1.15, h);
 
-  // Main North-South River canyon
-  const rDist = Math.abs(x - getRiverCenterX(z));
-  if (rDist < 8.5) {
-    const t = 1 - rDist / 8.5;
-    h -= Math.pow(t, 1.7) * 3.2;
-  }
-
-  // East-West Tributary river (west of main river to x=68)
-  if (x > -145 && x < 72) {
-    const tDist = Math.abs(z - getTributaryZ(x));
-    if (tDist < 6.8) {
-      const t = 1 - tDist / 6.8;
-      h -= Math.pow(t, 1.7) * 2.8;
-    }
-  }
-
-  // Deep Abyssal Lake (arena for the Aquatic Behemoth!)
-  const dLake = Math.hypot(x - ABYSSAL_LAKE.x, z - ABYSSAL_LAKE.z);
-  if (dLake < ABYSSAL_LAKE.r) {
-    const t = 1 - dLake / ABYSSAL_LAKE.r;
-    h -= Math.pow(t, 1.4) * 3.4;
-  }
-
-  // Volcanic Caldera rim & basin at (90, -86)
-  if (dVolcano < 28) {
-    const rim = Math.exp(-Math.pow((dVolcano - 18.5) / 4.2, 2)) * 6.0;
-    const basin = dVolcano < 14.5 ? -0.6 : 0;
+  // Volcanic Caldera rim & basin at (180, -172)
+  if (dVolcano < 44) {
+    const rim = Math.exp(-Math.pow((dVolcano - 30.0) / 6.5, 2)) * 8.2;
+    const basin = dVolcano < 22.0 ? -0.35 : 0;
     h += rim + basin;
   }
 
-  // Perimeter mountains outside playable border (148m)
-  const edge = Math.max(Math.abs(x), Math.abs(z));
-  if (edge > 148) h += Math.pow((edge - 148) / 16, 1.7) * 11.5;
-
-  // Flatten perfectly SQUARE plateau for Player's Village (-92, 88) so 8x8 grid is 100% level!
+  // Flatten perfectly SQUARE plateau for Player's Village (-184, 176) so 8x8 grid is 100% level!
   const sqPlayer = Math.max(Math.abs(x - p.x), Math.abs(z - p.z));
-  if (sqPlayer < 22) {
-    const t = Math.max(0, (sqPlayer - 17.0) / 5.0);
-    h = THREE.MathUtils.lerp(1.6, h, t);
+  if (sqPlayer < 26) {
+    const t = Math.max(0, (sqPlayer - 19.0) / 7.0);
+    const st = t * t * (3 - 2 * t);
+    h = THREE.MathUtils.lerp(1.6, h, st);
   }
-  if (dMalakor < 18) h = THREE.MathUtils.lerp(1.6, h, Math.max(0, (dMalakor - 12) / 6));
-  if (dMorwenna < 18) h = THREE.MathUtils.lerp(1.7, h, Math.max(0, (dMorwenna - 12) / 6));
-  if (dSanctuary < 12) h = THREE.MathUtils.lerp(1.3, h, Math.max(0, (dSanctuary - 7) / 5));
+
+  // Flatten circular plateaus for all 55+ Player Villages, Ruins, Resource Nodes & Sanctuary
+  for (let i = 0; i < FLATTENED_SITES.length; i++) {
+    const site = FLATTENED_SITES[i];
+    const d = Math.hypot(x - site.x, z - site.z);
+    if (d < site.flatR + site.blendR) {
+      const t = Math.max(0, (d - site.flatR) / site.blendR);
+      const st = t * t * (3 - 2 * t);
+      h = THREE.MathUtils.lerp(site.y, h, st);
+    }
+  }
+
+  // Carve homogeneous, intentional Water Bodies AFTER flattening so rivers & lakes are crisp & clean!
+  // 1. Main North-South River canyon
+  const rDist = Math.abs(x - getRiverCenterX(z));
+  if (rDist < 12.5) {
+    const t = 1 - rDist / 12.5;
+    h -= Math.pow(t, 1.45) * 4.2;
+  }
+
+  // 2. East-West Tributary river
+  if (x > -290 && x < 144) {
+    const tDist = Math.abs(z - getTributaryZ(x));
+    if (tDist < 10.0) {
+      const t = 1 - tDist / 10.0;
+      h -= Math.pow(t, 1.45) * 3.8;
+    }
+  }
+
+  // 3. Deep Abyssal Lake (arena for the Aquatic Behemoth!)
+  const dLake = Math.hypot(x - ABYSSAL_LAKE.x, z - ABYSSAL_LAKE.z);
+  if (dLake < ABYSSAL_LAKE.r) {
+    const t = 1 - dLake / ABYSSAL_LAKE.r;
+    h -= Math.pow(t, 1.35) * 4.4;
+  }
+
+  // 4. Scenic Biome Lakes (Snow & Desert Oasis)
+  for (let i = 0; i < SCENIC_LAKES.length; i++) {
+    const lk = SCENIC_LAKES[i];
+    const dl = Math.hypot(x - lk.x, z - lk.z);
+    if (dl < lk.r) {
+      const t = 1 - dl / lk.r;
+      h -= Math.pow(t, 1.35) * 4.0;
+    }
+  }
+
+  // Perimeter mountains outside playable border (304m)
+  const edge = Math.max(Math.abs(x), Math.abs(z));
+  if (edge > 304) h += Math.pow((edge - 304) / 24, 1.65) * 14.0;
 
   return h;
 }
@@ -154,7 +276,7 @@ export function isWaterAt(x, z) {
 
 export function getWalkableHeight(x, z) {
   if (isBridgeAt(x, z)) {
-    return Math.max(getTerrainHeight(x, z), 0.78);
+    return Math.max(getTerrainHeight(x, z), 0.82);
   }
   return Math.max(getTerrainHeight(x, z), -0.45);
 }
@@ -195,12 +317,12 @@ function createTerrainTextures() {
 
   const colorMap = new THREE.CanvasTexture(colC);
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(46, 46);
+  colorMap.repeat.set(92, 92);
   colorMap.colorSpace = THREE.SRGBColorSpace;
 
   const bumpMap = new THREE.CanvasTexture(bumpC);
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(46, 46);
+  bumpMap.repeat.set(92, 92);
 
   return { colorMap, bumpMap };
 }
@@ -220,7 +342,7 @@ function createWaterTexture() {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(10, 32);
+  tex.repeat.set(24, 64);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -352,14 +474,14 @@ export function buildFantasyWorld(scene) {
   const decorObjects = [];
   const villageLods = [];
 
-  // 1. Vibrant Clash of Clans Sunny 3-Point Daylight & Sky
-  scene.background = new THREE.Color(0x6ec6ff);
-  scene.fog = new THREE.FogExp2(0x7cccf8, 0.0015);
+  // 1. Vibrant Clash of Clans Sunny Warm 3-Point Daylight & Sky
+  scene.background = new THREE.Color(0x5ec2ff);
+  scene.fog = new THREE.FogExp2(0x74cbff, 0.00075);
 
-  const hemi = new THREE.HemisphereLight(0xe4f7ff, 0x5d8c32, 1.55);
+  const hemi = new THREE.HemisphereLight(0xfff4d4, 0x56962a, 1.65);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff2c6, 2.85);
+  const sun = new THREE.DirectionalLight(0xffe9a8, 3.15);
   sun.position.set(-40, 78, 130);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -373,33 +495,33 @@ export function buildFantasyWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const rimLight = new THREE.DirectionalLight(0xffe19c, 0.88);
-  rimLight.position.set(-90, 52, -80);
+  const rimLight = new THREE.DirectionalLight(0xffd77a, 0.98);
+  rimLight.position.set(-140, 68, -120);
   scene.add(rimLight);
 
-  const volcanoLight = new THREE.PointLight(0xff5a1a, 24, 58, 1.3);
-  volcanoLight.position.set(KINGDOM_LOCATIONS.volcano.x, 7.5, KINGDOM_LOCATIONS.volcano.z);
+  const volcanoLight = new THREE.PointLight(0xff5a1a, 28, 86, 1.3);
+  volcanoLight.position.set(KINGDOM_LOCATIONS.volcano.x, 9.0, KINGDOM_LOCATIONS.volcano.z);
   scene.add(volcanoLight);
 
-  const sancLight = new THREE.PointLight(0xf7da88, 12, 30, 1.4);
-  sancLight.position.set(KINGDOM_LOCATIONS.sanctuary.x, 5.2, KINGDOM_LOCATIONS.sanctuary.z);
+  const sancLight = new THREE.PointLight(0xf7da88, 14, 38, 1.4);
+  sancLight.position.set(KINGDOM_LOCATIONS.sanctuary.x, 5.5, KINGDOM_LOCATIONS.sanctuary.z);
   scene.add(sancLight);
 
-  // 2. 340x340 PBR Procedural 5-Biome Terrain with Vibrant Clash Transitions
-  const segs = 112;
+  // 2. 680x680 PBR Procedural 5-Biome Terrain with Warm Saturated Clash Transitions
+  const segs = 176;
   const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, segs, segs);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
   const cTmp = new THREE.Color();
 
-  const cForest  = new THREE.Color(0x62b842);
-  const cDesert  = new THREE.Color(0xefc667);
-  const cSnow    = new THREE.Color(0xeef7ff);
-  const cSwamp   = new THREE.Color(0x4b7044);
-  const cVolcano = new THREE.Color(0x49312f);
-  const cRoad    = new THREE.Color(0xd8c89e);
-  const cBank    = new THREE.Color(0xdcc58c);
+  const cForest  = new THREE.Color(0x59c238);
+  const cDesert  = new THREE.Color(0xf7c954);
+  const cSnow    = new THREE.Color(0xf0f8ff);
+  const cSwamp   = new THREE.Color(0x4b7840);
+  const cVolcano = new THREE.Color(0x54332f);
+  const cRoad    = new THREE.Color(0xe3cf9e);
+  const cBank    = new THREE.Color(0xe6cd8e);
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
@@ -414,19 +536,21 @@ export function buildFantasyWorld(scene) {
     );
 
     const rDist = Math.abs(x - getRiverCenterX(z));
-    const tDist = (x > -145 && x < 72) ? Math.abs(z - getTributaryZ(x)) : 99;
-    if (rDist < 7.5 || tDist < 6.0) {
+    const tDist = (x > -290 && x < 144) ? Math.abs(z - getTributaryZ(x)) : 99;
+    const dLake = Math.hypot(x - ABYSSAL_LAKE.x, z - ABYSSAL_LAKE.z);
+    const nearScenicLake = SCENIC_LAKES.some((lk) => Math.hypot(x - lk.x, z - lk.z) < lk.r + 3.5);
+    if (rDist < 13.5 || tDist < 11.0 || dLake < ABYSSAL_LAKE.r + 4.0 || nearScenicLake) {
       cTmp.lerp(cBank, 0.55);
     }
 
-    // Trade roads connecting Valdris (-92,88) -> South Bridge -> Malakor (96,84) & Sanctuary (8,-12)
-    const onSouthRoad = x > -92 && x < 96 && Math.abs(z - 54) < 2.6;
-    const onWestRoad = z > -88 && z < 88 && Math.abs(x + 46) < 2.4;
+    // Trade roads connecting Valdris (-184,176) -> South Bridge -> Malakor (192,168) & Aurelia (-188,-176)
+    const onSouthRoad = x > -184 && x < 192 && Math.abs(z - 108) < 3.6;
+    const onWestRoad = z > -176 && z < 176 && Math.abs(x + 92) < 3.4;
     if (onSouthRoad || onWestRoad) {
       cTmp.lerp(cRoad, 0.65);
     }
 
-    if (h > 4.2) cTmp.lerp(new THREE.Color(0x6d6a67), Math.min(0.65, (h - 4.2) / 5));
+    if (h > 4.6) cTmp.lerp(new THREE.Color(0x6d6a67), Math.min(0.65, (h - 4.6) / 6));
 
     colors[i * 3] = cTmp.r;
     colors[i * 3 + 1] = cTmp.g;
@@ -448,7 +572,7 @@ export function buildFantasyWorld(scene) {
   terrainMesh.receiveShadow = true;
   scene.add(terrainMesh);
 
-  // 3. Flowing River Plane & Swamp Mist Pool
+  // 3. Homogeneous River & Lake Water Plane (only visible inside carved water basins!)
   const waterTex = createWaterTexture();
   const waterMat = new THREE.MeshStandardMaterial({
     map: waterTex,
@@ -463,73 +587,118 @@ export function buildFantasyWorld(scene) {
   waterMesh.position.y = -0.35;
   scene.add(waterMesh);
 
-  // 4. Volcanic Lava Pool (90, -86)
+  // 4. Volcanic Lava Pool (180, -172)
   const lavaMat = new THREE.MeshStandardMaterial({
     color: 0xff4b14,
     emissive: 0xff5a18,
     emissiveIntensity: 1.8,
     roughness: 0.35
   });
-  const lavaPool = new THREE.Mesh(new THREE.CircleGeometry(13.5, 32), lavaMat);
+  const lavaPool = new THREE.Mesh(new THREE.CircleGeometry(21.0, 36), lavaMat);
   lavaPool.rotation.x = -Math.PI / 2;
   lavaPool.position.set(KINGDOM_LOCATIONS.volcano.x, getTerrainHeight(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z) + 0.18, KINGDOM_LOCATIONS.volcano.z);
   scene.add(lavaPool);
 
-  // Swamp Glowing Bog Pool (-8, 16)
+  // Swamp Glowing Bog Pool (-16, 28)
   const swampPool = new THREE.Mesh(
-    new THREE.CircleGeometry(9.5, 24),
+    new THREE.CircleGeometry(14.0, 28),
     new THREE.MeshStandardMaterial({ color: 0x3d6e47, emissive: 0x204a2b, emissiveIntensity: 0.45, roughness: 0.25, transparent: true, opacity: 0.82 })
   );
   swampPool.rotation.x = -Math.PI / 2;
-  swampPool.position.set(-8, getTerrainHeight(-8, 16) + 0.14, 16);
+  swampPool.position.set(-16, getTerrainHeight(-16, 28) + 0.14, 28);
   scene.add(swampPool);
 
   // 5. Stone Bridges across both Rivers (4 crossings!)
   const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x8e8b82, roughness: 0.88 });
   for (const b of BRIDGES) {
     const isNS = b.kind === 'ns';
-    const w = isNS ? 16.5 : 5.4;
-    const d = isNS ? 5.4 : 15.0;
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.72, d), bridgeMat);
-    deck.position.set(b.x, 0.45, b.z);
+    const w = isNS ? 23.0 : 6.2;
+    const d = isNS ? 6.2 : 21.0;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.78, d), bridgeMat);
+    deck.position.set(b.x, 0.65, b.z);
     deck.receiveShadow = true;
     scene.add(deck);
     if (isNS) {
-      for (const sz of [-2.45, 2.45]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, 0.45), bridgeMat);
-        rail.position.set(b.x, 1.05, b.z + sz);
+      for (const sz of [-2.85, 2.85]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.92, 0.5), bridgeMat);
+        rail.position.set(b.x, 1.25, b.z + sz);
         scene.add(rail);
       }
     } else {
-      for (const sx of [-2.45, 2.45]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.85, d), bridgeMat);
-        rail.position.set(b.x + sx, 1.05, b.z);
+      for (const sx of [-2.85, 2.85]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.92, d), bridgeMat);
+        rail.position.set(b.x + sx, 1.25, b.z);
         scene.add(rail);
       }
     }
   }
 
+  const shadowDiscGeo = new THREE.CircleGeometry(1, 16);
+  shadowDiscGeo.rotateX(-Math.PI / 2);
+  const shadowDiscMat = new THREE.MeshBasicMaterial({
+    color: 0x0f1d08, transparent: true, opacity: 0.30, depthWrite: false
+  });
+
   function place(model, x, z, targetHeight, opts = {}) {
     const obj = cloneNormalizedModel(model, targetHeight, opts);
-    obj.position.set(x, getTerrainHeight(x, z) + (opts.yOffset || 0), z);
+    const y = getTerrainHeight(x, z) + (opts.yOffset || 0);
+    obj.position.set(x, y, z);
+
+    const sh = new THREE.Mesh(shadowDiscGeo, shadowDiscMat);
+    const r = Math.max(1.2, targetHeight * 0.42);
+    sh.scale.set(r, 1, r);
+    sh.position.y = 0.06;
+    obj.add(sh);
+
     scene.add(obj);
     if (opts.interact) interactables.push({ obj, ...opts.interact });
     if (opts.isDecor) decorObjects.push(obj);
     return obj;
   }
 
-  // 6. DISPERSED KINGDOMS: ONLY TOWN HALL ON WORLD MAP; FULL FORTRESS WALLS + BUILDINGS INSIDE VILLAGE!
+  // 6. DISPERSED KINGDOMS: PLAYER + 55+ PLAYER VILLAGES ON WORLD MAP!
   const p = KINGDOM_LOCATIONS.player;
   const BLUE = 0x2574d8;
   const playerWalls = buildFortressWalls(scene, p.x, p.z, 13.5, BLUE, 'east');
   playerWalls.group.visible = false; // Shown only when entering the player's Village!
   let inPlayerVillage = false;
 
-  function buildWorldMapTownHall(loc, tintHex, rotY, lordId) {
+  const courtyardMat = new THREE.MeshStandardMaterial({ color: 0xc2b699, roughness: 0.88, metalness: 0.02 });
+  const trimCourtyardMat = new THREE.MeshStandardMaterial({ color: 0x8f8268, roughness: 0.85, metalness: 0.03 });
+
+  function buildWorldMapTownHall(loc, tintHex, rotY, lordId, isMajor = false) {
+    const baseY = getTerrainHeight(loc.x, loc.z);
     const detailed = new THREE.Group();
-    const townHall = cloneNormalizedModel('bld_wonder', 11.2, { tintMainHex: tintHex, rotY, castShadow: true });
-    townHall.position.set(loc.x, getTerrainHeight(loc.x, loc.z), loc.z);
+
+    // Clean stone courtyard base flush on the flattened plateau (zero half-buried walls!)
+    const padSize = isMajor ? 15.6 : 13.2;
+    const padShadow = new THREE.Mesh(shadowDiscGeo, shadowDiscMat);
+    padShadow.scale.set(padSize * 0.64, 1, padSize * 0.64);
+    padShadow.position.set(loc.x, baseY + 0.05, loc.z);
+    detailed.add(padShadow);
+
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(padSize, 0.24, padSize), courtyardMat);
+    pad.position.set(loc.x, baseY + 0.12, loc.z);
+    pad.receiveShadow = true;
+    detailed.add(pad);
+
+    const modelKey = isMajor ? 'bld_wonder' : 'bld_citadel';
+    const townHall = cloneNormalizedModel(modelKey, isMajor ? 13.8 : 11.5, {
+      tintMainHex: tintHex,
+      rotY,
+      castShadow: isMajor
+    });
+    townHall.position.set(loc.x, baseY + 0.22, loc.z);
     detailed.add(townHall);
+
+    // 4 small corner stone markers for a true Clash-style player village footprint
+    const cOff = padSize * 0.45;
+    for (const [ox, oz] of [[-cOff, -cOff], [cOff, -cOff], [-cOff, cOff], [cOff, cOff]]) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 1.1), trimCourtyardMat);
+      pillar.position.set(loc.x + ox, baseY + 0.85, loc.z + oz);
+      detailed.add(pillar);
+    }
+
     interactables.push({ obj: townHall, kind: 'ai_city', lordId, name: loc.name });
     scene.add(detailed);
 
@@ -537,8 +706,10 @@ export function buildFantasyWorld(scene) {
     villageLods.push({ cx: loc.x, cz: loc.z, detailed, lod: lod.group });
   }
 
-  buildWorldMapTownHall(KINGDOM_LOCATIONS.rival1, 0xc62828, -Math.PI * 0.65, 'rival1');
-  buildWorldMapTownHall(KINGDOM_LOCATIONS.rival2, 0xd99b26, Math.PI * 0.15, 'rival2');
+  PLAYER_VILLAGES.forEach((v, idx) => {
+    const isMajor = idx < 2; // rival1 (Malakor) & rival2 (Morwenna)
+    buildWorldMapTownHall(v, v.tintHex, v.rotY, v.id, isMajor);
+  });
 
   // 7. CENTRAL SANCTUARY OF DAWN
   const s = KINGDOM_LOCATIONS.sanctuary;
@@ -549,43 +720,16 @@ export function buildFantasyWorld(scene) {
   sancRing.position.set(s.x, getTerrainHeight(s.x, s.z) + 0.14, s.z);
   scene.add(sancRing);
 
-  // 8. ANCIENT BIOME RUINS (5 Distinct Ruin Landmarks)
-  const ruinDefs = [
-    { name: 'Ruines Sylvestres', x: -64, z: 36, tint: 0x6ba353 },
-    { name: 'Temple Ensablé',    x: 68,  z: 36, tint: 0xd4a64a },
-    { name: 'Ruines des Marais', x: -24, z: 4,  tint: 0x4f7854 },
-    { name: 'Vestiges Gelés',    x: -64, z: -48,tint: 0x9bd2f2 },
-    { name: 'Bastion Cendré',    x: 62,  z: -56,tint: 0x8f4038 }
-  ];
-  ruinDefs.forEach((rd) => {
+  // 8. ANCIENT BIOME RUINS (5 Distinct Ruin Landmarks on Flattened Plateaus)
+  RUIN_DEFS.forEach((rd) => {
     place('bld_wall_tower', rd.x, rd.z, 5.4, { tintMainHex: rd.tint, rotY: 0.4, castShadow: false, isDecor: true });
     place('bld_wall', rd.x + 3.6, rd.z + 1.2, 3.0, { tintMainHex: rd.tint, rotY: 0.9, castShadow: false, isDecor: true });
     place('prop_bonfire', rd.x - 2.4, rd.z + 2.2, 1.5, { castShadow: false, isDecor: true });
     ruins.push(rd);
   });
 
-  // 9. DISTRIBUTED 3D RESOURCE NODES ACROSS ALL 5 BIOMES (14 Nodes!)
-  const resDefs = [
-    // Forêt Émeraude (SW)
-    { id: 'res_f1', type: 'food', name: 'Ferme des Clairs',       model: 'bld_farm', h: 3.0, x: -72, z: 78,  amount: 1100, maxAmount: 1100, color: '#8de07a' },
-    { id: 'res_f2', type: 'wood', name: 'Scierie Émeraude',       model: 'res_mine', h: 4.2, x: -116, z: 54, amount: 1200, maxAmount: 1200, color: '#63cc7b' },
-    { id: 'res_f3', type: 'gold', name: 'Filon de Valdris',       model: 'res_gold', h: 3.4, x: -58, z: 98,  amount: 1000, maxAmount: 1000, color: '#f7da88' },
-    // Désert d'Or (SE)
-    { id: 'res_d1', type: 'gold', name: 'Mine d\'Or des Dunes',   model: 'res_mine', h: 4.5, x: 56,  z: 84,  amount: 1400, maxAmount: 1400, color: '#f7da88' },
-    { id: 'res_d2', type: 'gold', name: 'Veine Solaire',          model: 'res_gold', h: 3.6, x: 118, z: 52,  amount: 1300, maxAmount: 1300, color: '#f7da88' },
-    { id: 'res_d3', type: 'food', name: 'Oasis Dorée',            model: 'bld_farm', h: 3.0, x: 74,  z: 108, amount: 1100, maxAmount: 1100, color: '#8de07a' },
-    // Toundra Enneigée (NW)
-    { id: 'res_n1', type: 'wood', name: 'Sapinière Boréale',      model: 'res_mine', h: 4.2, x: -118, z: -56, amount: 1200, maxAmount: 1200, color: '#63cc7b' },
-    { id: 'res_n2', type: 'mana', name: 'Cristaux de Givre',      model: 'res_gold', h: 3.6, x: -64,  z: -108,amount: 1200, maxAmount: 1200, color: '#4dd4f0' },
-    { id: 'res_n3', type: 'gold', name: 'Carrière d\'Aurelia',    model: 'res_mine', h: 4.4, x: -112, z: -112,amount: 1300, maxAmount: 1300, color: '#f7da88' },
-    // Marais Putrides (Center)
-    { id: 'res_s1', type: 'mana', name: 'Éclats des Marais',      model: 'res_gold', h: 3.6, x: -24, z: 28,  amount: 1100, maxAmount: 1100, color: '#a855f7' },
-    { id: 'res_s2', type: 'wood', name: 'Bois Pétrifié',          model: 'res_mine', h: 4.0, x: 8,   z: 36,  amount: 1100, maxAmount: 1100, color: '#63cc7b' },
-    // Terres Volcaniques (NE)
-    { id: 'res_v1', type: 'mana', name: 'Cristaux Volcaniques',   model: 'res_gold', h: 3.8, x: 56,  z: -74, amount: 1400, maxAmount: 1400, color: '#ff7043' },
-    { id: 'res_v2', type: 'gold', name: 'Forge d\'Obsidienne',    model: 'res_mine', h: 4.5, x: 116, z: -52, amount: 1500, maxAmount: 1500, color: '#f7da88' }
-  ];
-  resDefs.forEach((rn) => {
+  // 9. DISTRIBUTED 3D RESOURCE NODES ACROSS ALL 5 BIOMES (13 Nodes on Flattened Plateaus!)
+  RESOURCE_DEFS.forEach((rn) => {
     const mesh = place(rn.model, rn.x, rn.z, rn.h, {
       castShadow: false,
       interact: { kind: 'resource', resId: rn.id, name: rn.name }
@@ -601,30 +745,27 @@ export function buildFantasyWorld(scene) {
   });
 
   // 10. BARBARIAN CAMPFIRES
-  const campCoords = [[-50, 56], [48, 42], [-44, -46], [44, -40], [-14, 48]];
+  const campCoords = [[-100, 112], [96, 84], [-88, -92], [88, -80], [-28, 96]];
   campCoords.forEach(([cx, cz]) => {
     place('prop_bonfire', cx, cz, 1.8, { castShadow: false, isDecor: true });
   });
 
-  // 11. BIOME-SPECIFIC FLORA, ROCKS & MOUNTAIN RIDGES (Reusing existing GLBs with biome tints!)
+  // 11. BIOME-SPECIFIC FLORA, ROCKS & MOUNTAIN RIDGES
   let seed = 2027;
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   let placedDecor = 0;
-  for (let i = 0; i < 240 && placedDecor < 88; i++) {
-    const tx = (rand() - 0.5) * 284;
-    const tz = (rand() - 0.5) * 284;
+  for (let i = 0; i < 600 && placedDecor < 210; i++) {
+    const tx = (rand() - 0.5) * 570;
+    const tz = (rand() - 0.5) * 570;
 
-    if (Math.hypot(tx - p.x, tz - p.z) < 23) continue;
-    if (Math.hypot(tx - KINGDOM_LOCATIONS.rival1.x, tz - KINGDOM_LOCATIONS.rival1.z) < 21) continue;
-    if (Math.hypot(tx - KINGDOM_LOCATIONS.rival2.x, tz - KINGDOM_LOCATIONS.rival2.z) < 21) continue;
-    if (Math.hypot(tx - s.x, tz - s.z) < 13) continue;
-    if (Math.hypot(tx - KINGDOM_LOCATIONS.volcano.x, tz - KINGDOM_LOCATIONS.volcano.z) < 25) continue;
-    if (isWaterAt(tx, tz)) continue;
-    if (Math.hypot(tx - ABYSSAL_LAKE.x, tz - ABYSSAL_LAKE.z) < ABYSSAL_LAKE.r + 3) continue;
-    if (tx > -145 && tx < 72 && Math.abs(tz - getTributaryZ(tx)) < 8.0) continue;
-    if (resDefs.some((r) => Math.hypot(tx - r.x, tz - r.z) < 7.0)) continue;
-    if (ruinDefs.some((r) => Math.hypot(tx - r.x, tz - r.z) < 8.0)) continue;
+    if (Math.hypot(tx - p.x, tz - p.z) < 26) continue;
+    if (PLAYER_VILLAGES.some((v) => Math.hypot(tx - v.x, tz - v.z) < 16)) continue;
+    if (Math.hypot(tx - s.x, tz - s.z) < 14) continue;
+    if (Math.hypot(tx - KINGDOM_LOCATIONS.volcano.x, tz - KINGDOM_LOCATIONS.volcano.z) < 42) continue;
+    if (isWaterAt(tx, tz) || isNearWaterBody(tx, tz, 4.0)) continue;
+    if (RESOURCE_DEFS.some((r) => Math.hypot(tx - r.x, tz - r.z) < 8.5)) continue;
+    if (RUIN_DEFS.some((r) => Math.hypot(tx - r.x, tz - r.z) < 9.5)) continue;
 
     const biome = getDominantBiome(tx, tz);
     if (biome.id === 'forest') {
@@ -650,18 +791,21 @@ export function buildFantasyWorld(scene) {
 
   // Interior Biome Mountain Ridges + Perimeter Mountains
   const interiorMtns = [
-    [-12, -54], [24, -44], [38, 4], [-58, 6], [62, 4], [4, 78], [-24, -108], [32, -106]
+    [-24, -108], [62, -92], [78, 8], [-116, 12], [134, 8], [8, 156], [-48, -216], [64, -212],
+    [-220, 40], [224, 34], [-132, 224], [128, -220]
   ];
   interiorMtns.forEach(([mx, mz], i) => {
-    place('env_mountain', mx, mz, 9.5 + (i % 3) * 2.5, { rotY: i * 1.1, castShadow: false, isDecor: true });
+    if (!isNearWaterBody(mx, mz, 8) && !PLAYER_VILLAGES.some((v) => Math.hypot(mx - v.x, mz - v.z) < 18)) {
+      place('env_mountain', mx, mz, 10.5 + (i % 3) * 2.5, { rotY: i * 1.1, castShadow: false, isDecor: true });
+    }
   });
 
-  for (let a = 0; a < 28; a++) {
-    const ang = (a / 28) * Math.PI * 2;
-    const dist = 156 + (a % 3) * 5;
+  for (let a = 0; a < 44; a++) {
+    const ang = (a / 44) * Math.PI * 2;
+    const dist = 316 + (a % 3) * 8;
     const mx = Math.cos(ang) * dist;
     const mz = Math.sin(ang) * dist;
-    place('env_mountain', mx, mz, 14 + (a % 3) * 4.0, { rotY: ang, castShadow: false, isDecor: true });
+    place('env_mountain', mx, mz, 18 + (a % 3) * 5.0, { rotY: ang, castShadow: false, isDecor: true });
   }
 
   // 12. 3D STYLIZED GRASS/FLOWER SPRITES (InstancedMesh, 1 draw call for mobile speed!)
@@ -681,7 +825,6 @@ export function buildFantasyWorld(scene) {
     gCtx.quadraticCurveTo(bx + (b % 2 === 0 ? -12 : 12), 124 - bh * 0.55, bx + (b % 2 === 0 ? -18 : 18), 124 - bh);
     gCtx.stroke();
   }
-  // Tiny Clash wildflowers on grass tufts
   for (const [fx, fy, fc] of [[38, 66, '#fff394'], [66, 52, '#ffffff'], [92, 70, '#ffd4e5']]) {
     gCtx.fillStyle = fc;
     gCtx.beginPath(); gCtx.arc(fx, fy, 6, 0, Math.PI * 2); gCtx.fill();
@@ -691,17 +834,18 @@ export function buildFantasyWorld(scene) {
   const grassMat = new THREE.MeshBasicMaterial({
     map: grassTex, alphaTest: 0.45, side: THREE.DoubleSide
   });
-  const grassGeo = new THREE.PlaneGeometry(1.7, 1.35);
-  grassGeo.translate(0, 0.65, 0);
-  const tuftCount = 260;
+  const grassGeo = new THREE.PlaneGeometry(1.8, 1.45);
+  grassGeo.translate(0, 0.70, 0);
+  const tuftCount = 420;
   const tuftInst = new THREE.InstancedMesh(grassGeo, grassMat, tuftCount);
   const dummy = new THREE.Object3D();
   let tIdx = 0;
-  for (let i = 0; i < 650 && tIdx < tuftCount; i++) {
-    const gx = (rand() - 0.5) * 270;
-    const gz = (rand() - 0.5) * 270;
+  for (let i = 0; i < 1100 && tIdx < tuftCount; i++) {
+    const gx = (rand() - 0.5) * 560;
+    const gz = (rand() - 0.5) * 560;
     if (isWaterAt(gx, gz)) continue;
-    if (Math.hypot(gx - p.x, gz - p.z) < 19) continue;
+    if (Math.hypot(gx - p.x, gz - p.z) < 22) continue;
+    if (PLAYER_VILLAGES.some((v) => Math.hypot(gx - v.x, gz - v.z) < 12)) continue;
     const bm = getDominantBiome(gx, gz);
     if (bm.id === 'volcano' || bm.id === 'snow') continue;
     dummy.position.set(gx, getTerrainHeight(gx, gz), gz);
@@ -738,7 +882,7 @@ export function buildFantasyWorld(scene) {
   }
   campCoords.forEach(([cx, cz]) => addGlowSprite(cx, cz, 1.8, 5.2, 0xff8a30));
   addGlowSprite(s.x, s.z, 5.5, 12.0, 0xffe28a);
-  addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 4.5, 22.0, 0xff5722);
+  addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 5.2, 28.0, 0xff5722);
 
   return {
     terrainMesh,
@@ -775,13 +919,13 @@ export function buildFantasyWorld(scene) {
         for (let i = 0; i < decorObjects.length; i++) {
           const obj = decorObjects[i];
           const dSq = (obj.position.x - cx) ** 2 + (obj.position.z - cz) ** 2;
-          obj.visible = dSq < 195 * 195;
+          obj.visible = dSq < 250 * 250;
         }
 
         for (let i = 0; i < villageLods.length; i++) {
           const v = villageLods[i];
           const dSq = (v.cx - cx) ** 2 + (v.cz - cz) ** 2;
-          const showDetailed = dSq < 120 * 120;
+          const showDetailed = dSq < 115 * 115;
           v.detailed.visible = showDetailed;
           v.lod.visible = !showDetailed;
         }
