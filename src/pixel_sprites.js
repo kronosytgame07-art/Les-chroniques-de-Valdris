@@ -136,10 +136,10 @@ const WOOD = makeRamp([146, 94, 48]);
 function drawHumanoid64(ctx, tintHex, opts = {}) {
   const armor = makeRamp(hexToRgb(tintHex ?? 0x2574d8));
   const cape = makeRamp(hexToRgb(tintHex ?? 0x1d4ed8));
-  const frame = opts.frame || 0;
-  const legL = frame === 1 ? -3 : frame === 2 ? 2 : 0;
-  const legR = frame === 2 ? -3 : frame === 1 ? 2 : 0;
-  const bob = (frame === 1 || frame === 2) ? -1 : 0;
+  const frame = opts.frame || 0; // 0-1: idle, 2-5: movement, 6-7: combat
+  const legL = frame === 2 ? -4 : frame === 3 ? -2 : frame === 4 ? 3 : frame === 5 ? 1 : 0;
+  const legR = frame === 4 ? -4 : frame === 5 ? -2 : frame === 2 ? 3 : frame === 3 ? 1 : 0;
+  const bob = frame === 1 ? 1 : (frame === 2 || frame === 4) ? -2 : (frame === 3 || frame === 5) ? -1 : (frame === 7 ? -1 : 0);
   const cx = 32;
 
   // Billowing multi-fold cape behind character
@@ -219,21 +219,23 @@ function drawHumanoid64(ctx, tintHex, opts = {}) {
   }
 
   // Weapons & Heraldic Kite Shield
-  const swing = frame === 3 ? -8 : 0;
+  const swing = frame === 6 ? -10 : frame === 7 ? 7 : (frame === 2 || frame === 4 ? -2 : 0);
   if (opts.role === 'archer' || opts.role === 'sylvara') {
     for (let y = 16; y <= 38; y++) {
       const curve = Math.round(Math.sin(((y - 16) / 22) * Math.PI) * 4);
       px(ctx, cx + 11 + curve, y + bob + swing, 2, 1, WOOD.hi1);
     }
     px(ctx, cx + 11, 17 + bob + swing, 1, 20, '#f8fafc');
-    if (frame === 3) px(ctx, cx + 13, 26 + bob, 10, 2, GOLD.hi2);
+    if (frame === 7) px(ctx, cx + 14, 26 + bob, 12, 2, GOLD.hi2);
   } else if (opts.role === 'morwenna') {
     px(ctx, cx + 12, 12 + bob + swing, 3, 36, WOOD.mid);
     shadedDisc(ctx, cx + 13, 10 + bob + swing, 5, makeRamp([56, 189, 248]));
     dot(ctx, cx + 12, 9 + bob + swing, '#ffffff');
+    if (frame === 7) shadedDisc(ctx, cx + 18, 12 + bob, 6, makeRamp([125, 211, 252]));
   } else if (opts.role === 'barbarian') {
     px(ctx, cx + 12, 18 + bob + swing, 3, 26, WOOD.mid);
     shadedDisc(ctx, cx + 14, 17 + bob + swing, 6, STEEL);
+    if (frame === 7) px(ctx, cx + 16, 18 + bob, 10, 4, GOLD.hi2);
   } else {
     // Heraldic Kite Shield Left
     for (let sy = 26; sy <= 42; sy++) {
@@ -244,11 +246,15 @@ function drawHumanoid64(ctx, tintHex, opts = {}) {
       dot(ctx, cx - 15 + sw - 1, sy + bob, GOLD.sh1);
     }
     px(ctx, cx - 16, 31 + bob, 3, 5, GOLD.hi2);
-    // Broadsword with fuller & gold crossguard
-    px(ctx, cx + 12, 12 + bob + swing, 4, 23, frame === 3 ? GOLD.hi2 : STEEL.hi1);
+    // Broadsword with fuller & gold crossguard + combat slash arc
+    px(ctx, cx + 12, 12 + bob + swing, 4, 23, (frame === 6 || frame === 7) ? GOLD.hi2 : STEEL.hi1);
     px(ctx, cx + 13, 12 + bob + swing, 1, 21, '#ffffff');
     px(ctx, cx + 9, 34 + bob + swing, 10, 3, GOLD.mid);
     px(ctx, cx + 12, 37 + bob + swing, 4, 5, LEATHER.sh1);
+    if (frame === 7) {
+      px(ctx, cx + 17, 20 + bob, 8, 3, '#fef08a');
+      px(ctx, cx + 19, 25 + bob, 7, 3, '#ffffff');
+    }
   }
 }
 
@@ -523,4 +529,45 @@ export function getPixelSpriteTexture(name, tintHex = null, frame = 0) {
   const tex = finalizeTexture(c);
   spriteTexCache.set(key, tex);
   return tex;
+}
+
+/**
+ * Generates an 8-frame (4x2) movement & combat Spritesheet texture:
+ * Row 0 (top): frames 0-1 Idle, frames 2-3 Walk/Run A-B
+ * Row 1 (bot): frames 4-5 Walk/Run C-D, frames 6-7 Combat Windup & Strike
+ */
+export function getPixelSpritesheet(name, tintHex = null) {
+  const key = `sheet_${name}_${tintHex ?? 'def'}`;
+  if (spriteTexCache.has(key)) return spriteTexCache.get(key);
+
+  const isMonsterOrCav = name.startsWith('mob_') || name === 'cavalry';
+  const size = isMonsterOrCav ? 96 : 64;
+  const cols = 4, rows = 2;
+  const { c: sheetC, ctx: sheetCtx } = createPixelCanvas(size * cols, size * rows);
+
+  for (let f = 0; f < 8; f++) {
+    const { c: fc, ctx: fctx } = createPixelCanvas(size, size);
+    if (name === 'cavalry') {
+      drawCavalry96(fctx, tintHex, f);
+    } else if (name.startsWith('mob_')) {
+      drawMonster96(fctx, name, f);
+    } else {
+      const role = name.includes('sylvara') || name.includes('archer') ? 'archer'
+        : name.includes('morwenna') ? 'morwenna'
+        : name.includes('barbarian') ? 'barbarian'
+        : 'melee';
+      drawHumanoid64(fctx, tintHex, { role, isHero: name.startsWith('hero_'), frame: f });
+    }
+    addPixelOutline(fc, fctx);
+    const col = f % cols;
+    const row = Math.floor(f / cols);
+    sheetCtx.drawImage(fc, col * size, row * size);
+  }
+
+  const tex = finalizeTexture(sheetC);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1 / cols, 1 / rows);
+  const entry = { texture: tex, cols, rows };
+  spriteTexCache.set(key, entry);
+  return entry;
 }

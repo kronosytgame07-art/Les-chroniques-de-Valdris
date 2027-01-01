@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { getPixelSpriteTexture } from './pixel_sprites.js';
+import { getPixelSpriteTexture, getPixelSpritesheet } from './pixel_sprites.js';
 
 export const MODEL_LIST = [
   // Heroic Animated Characters & Monsters
@@ -185,9 +185,12 @@ export function createAnimatedUnit(name, targetHeight = 2.8, opts = {}) {
   const key = resolvePixelSpriteKey(name);
   const tintHex = opts.tintMainHex ?? null;
 
-  const frames = [0, 1, 2, 3].map((f) => getPixelSpriteTexture(key, tintHex, f));
+  const sheet = getPixelSpritesheet(key, tintHex);
+  const tex = sheet.texture.clone();
+  tex.needsUpdate = true;
+
   const mat = new THREE.SpriteMaterial({
-    map: frames[0],
+    map: tex,
     transparent: true,
     alphaTest: 0.35
   });
@@ -206,6 +209,13 @@ export function createAnimatedUnit(name, targetHeight = 2.8, opts = {}) {
   let animState = 'idle';
   let elapsed = Math.random() * 2.0;
 
+  function setSheetFrame(f) {
+    const col = f % sheet.cols;
+    const row = Math.floor(f / sheet.cols);
+    tex.offset.set(col / sheet.cols, 1 - (row + 1) / sheet.rows);
+  }
+  setSheetFrame(0);
+
   const rig = {
     group,
     root: sprite,
@@ -215,27 +225,28 @@ export function createAnimatedUnit(name, targetHeight = 2.8, opts = {}) {
       update(dt) {
         elapsed += dt;
         if (animState === 'death') {
+          setSheetFrame(0);
           mat.opacity = Math.max(0.15, mat.opacity - dt * 1.4);
           sprite.scale.y = Math.max(targetHeight * 0.25, sprite.scale.y - dt * targetHeight * 1.2);
           return;
         }
         mat.opacity = 1;
         if (animState === 'attack') {
-          const phase = (elapsed * 6.5) % 2;
-          mat.map = phase < 1 ? frames[3] : frames[0];
-          sprite.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.28;
+          const idx = Math.floor(elapsed * 7.5) % 2;
+          setSheetFrame(6 + idx);
+          sprite.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.24;
           sprite.scale.set(targetHeight * 1.06, targetHeight * 1.02, 1);
         } else if (animState === 'walk' || animState === 'run') {
-          const speed = animState === 'run' ? 8.5 : 6.0;
-          const step = Math.floor(elapsed * speed) % 2;
-          mat.map = frames[step === 0 ? 1 : 2];
-          sprite.position.y = Math.abs(Math.sin(elapsed * speed * Math.PI * 0.5)) * 0.22;
+          const speed = animState === 'run' ? 10.0 : 7.0;
+          const idx = Math.floor(elapsed * speed) % 4;
+          setSheetFrame(2 + idx);
+          sprite.position.y = Math.abs(Math.sin(elapsed * speed * Math.PI * 0.5)) * 0.18;
           sprite.scale.set(targetHeight, targetHeight, 1);
         } else {
-          mat.map = frames[0];
+          const idx = Math.floor(elapsed * 2.2) % 2;
+          setSheetFrame(idx);
           sprite.position.y = 0;
-          const pulse = 1 + Math.sin(elapsed * 3.0) * 0.03;
-          sprite.scale.set(targetHeight, targetHeight * pulse, 1);
+          sprite.scale.set(targetHeight, targetHeight, 1);
         }
       }
     },
