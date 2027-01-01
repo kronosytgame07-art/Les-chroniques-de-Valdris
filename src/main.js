@@ -94,10 +94,10 @@ const CAM = {
   targetYaw: 0.48,
   pitch: 0.88,
   targetPitch: 0.88,
-  dist: 24,
-  targetDist: 24,
-  target: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 11, 1.5, KINGDOM_LOCATIONS.player.z),
-  freePan: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 11, 1.5, KINGDOM_LOCATIONS.player.z),
+  dist: 31,
+  targetDist: 31,
+  target: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 4, 1.5, KINGDOM_LOCATIONS.player.z + 2),
+  freePan: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 4, 1.5, KINGDOM_LOCATIONS.player.z + 2),
   dragging: false, dragMoved: false, lastX: 0, lastY: 0,
   pinchDist: 0
 };

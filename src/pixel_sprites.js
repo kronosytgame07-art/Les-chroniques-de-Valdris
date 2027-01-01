@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 /**
- * DRAGON QUEST III HD-2D INSPIRED PIXEL-ART SPRITE ENGINE
- * Generates rich 16-bit/32-bit multi-tone shaded pixel art (48x48 & 64x64)
- * with curved silhouettes, brick/shingle textures, capes, expressive eyes,
- * and crisp 1px dark outlines (#140f1c) using NearestFilter.
+ * HIGH-DETAIL 16-BIT / 32-BIT HD-2D PIXEL-ART SPRITE ENGINE
+ * Renders 64x64 (characters, commanders, trees) and 96x96 (buildings, monsters, cavalry)
+ * sprites with 5-tone shading ramps, organic dithering, billowing capes,
+ * shingled roofs, stone masonry, and crisp 1px dark outlines (#140e1c).
  */
 const spriteTexCache = new Map();
 
@@ -13,8 +13,9 @@ function hexToRgb(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function shade(rgb, mul) {
-  return `rgb(${Math.max(0, Math.min(255, Math.round(rgb[0] * mul)))},${Math.max(0, Math.min(255, Math.round(rgb[1] * mul)))},${Math.max(0, Math.min(255, Math.round(rgb[2] * mul)))})`;
+function makeRamp(rgb) {
+  const c = (m) => `rgb(${Math.max(0, Math.min(255, Math.round(rgb[0] * m)))},${Math.max(0, Math.min(255, Math.round(rgb[1] * m)))},${Math.max(0, Math.min(255, Math.round(rgb[2] * m)))})`;
+  return { hi2: c(1.48), hi1: c(1.24), mid: c(1.0), sh1: c(0.74), sh2: c(0.48) };
 }
 
 function createPixelCanvas(w, h) {
@@ -31,39 +32,63 @@ function px(ctx, x, y, w, h, col) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function ellipsePx(ctx, cx, cy, rx, ry, col) {
+function dot(ctx, x, y, col) {
   ctx.fillStyle = col;
-  for (let y = -ry; y <= ry; y++) {
-    for (let x = -rx; x <= rx; x++) {
-      if ((x * x) / (rx * rx + 0.1) + (y * y) / (ry * ry + 0.1) <= 1.0) {
-        ctx.fillRect(Math.round(cx + x), Math.round(cy + y), 1, 1);
+  ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+}
+
+function disc(ctx, cx, cy, r, col) {
+  ctx.fillStyle = col;
+  const r2 = r * r + 0.25;
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      if (x * x + y * y <= r2) ctx.fillRect(Math.round(cx + x), Math.round(cy + y), 1, 1);
+    }
+  }
+}
+
+function shadedDisc(ctx, cx, cy, r, ramp) {
+  const r2 = r * r + 0.25;
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      if (x * x + y * y <= r2) {
+        const light = (-x - y) / Math.max(1, r * 1.4);
+        const col = light > 0.55 ? ramp.hi2 : light > 0.15 ? ramp.hi1 : light > -0.25 ? ramp.mid : light > -0.6 ? ramp.sh1 : ramp.sh2;
+        dot(ctx, cx + x, cy + y, col);
       }
     }
   }
 }
 
-function drawBrickBlock(ctx, x, y, w, h, base, hi, dk) {
-  px(ctx, x, y, w, h, base);
-  px(ctx, x, y, 2, h, hi);
-  px(ctx, x + w - 2, y, 2, h, dk);
-  for (let ry = y + 3; ry < y + h - 1; ry += 4) {
-    px(ctx, x, ry, w, 1, dk);
-    const offset = ((ry - y) % 8 === 3) ? 2 : 5;
-    for (let rx = x + offset; rx < x + w - 1; rx += 6) {
-      px(ctx, rx, ry - 3, 1, 3, dk);
+function drawStoneMasonry(ctx, x, y, w, h, ramp) {
+  px(ctx, x, y, w, h, ramp.mid);
+  px(ctx, x, y, 3, h, ramp.hi1);
+  px(ctx, x + w - 4, y, 4, h, ramp.sh1);
+  px(ctx, x + w - 2, y, 2, h, ramp.sh2);
+  for (let ry = y; ry < y + h; ry += 5) {
+    px(ctx, x, ry, w, 1, ramp.sh2);
+    const off = ((ry - y) % 10 === 0) ? 2 : 6;
+    for (let rx = x + off; rx < x + w - 1; rx += 8) {
+      px(ctx, rx, ry + 1, 1, 4, ramp.sh1);
+      if ((rx + ry) % 3 === 0) px(ctx, rx + 2, ry + 2, 3, 2, ramp.hi1);
     }
   }
 }
 
-function drawShingleRoof(ctx, cx, topY, halfW, height, base, hi, dk) {
+function drawTiledRoof(ctx, cx, topY, halfW, height, ramp) {
   for (let r = 0; r < height; r++) {
     const t = r / Math.max(1, height - 1);
     const hw = Math.max(2, Math.round(2 + t * (halfW - 2)));
-    const rowCol = (r % 3 === 0) ? dk : (r < height * 0.45 ? hi : base);
-    px(ctx, cx - hw, topY + r, hw * 2, 1, rowCol);
-    // Highlight left slope, shadow right slope
-    px(ctx, cx - hw, topY + r, Math.max(1, Math.round(hw * 0.35)), 1, hi);
-    px(ctx, cx + Math.round(hw * 0.4), topY + r, Math.max(1, Math.round(hw * 0.6)), 1, dk);
+    const isRidge = r % 4 === 0;
+    for (let x = -hw; x <= hw; x++) {
+      const side = x / Math.max(1, hw);
+      let col = ramp.mid;
+      if (isRidge) col = ramp.sh2;
+      else if (side < -0.25) col = (r % 2 === 0 ? ramp.hi2 : ramp.hi1);
+      else if (side > 0.28) col = (r % 2 === 0 ? ramp.sh2 : ramp.sh1);
+      else if ((x + r) % 4 === 0) col = ramp.hi1;
+      dot(ctx, cx + x, topY + r, col);
+    }
   }
 }
 
@@ -81,7 +106,7 @@ function addPixelOutline(c, ctx) {
       const i = (y * w + x) * 4;
       if (d[i + 3] > 128) continue;
       if (isOpaque(x - 1, y) || isOpaque(x + 1, y) || isOpaque(x, y - 1) || isOpaque(x, y + 1)) {
-        out[i] = 20; out[i + 1] = 15; out[i + 2] = 28; out[i + 3] = 255;
+        out[i] = 20; out[i + 1] = 14; out[i + 2] = 28; out[i + 3] = 255;
       }
     }
   }
@@ -98,357 +123,373 @@ function finalizeTexture(c) {
   return tex;
 }
 
-/**
- * 48x48 DQ3 HD-2D Hero / Soldier Sprite
- */
-function drawHumanoid48(ctx, tintHex, opts = {}) {
-  const rgb = hexToRgb(tintHex ?? 0x2574d8);
-  const armor = shade(rgb, 1.0);
-  const armorHi = shade(rgb, 1.38);
-  const armorDk = shade(rgb, 0.58);
-  const cape = shade(rgb, 0.72);
-  const capeDk = shade(rgb, 0.45);
-  const skin = '#f5c69c';
-  const skinDk = '#d49a6a';
-  const metal = '#e2e8f0';
-  const metalMid = '#94a3b8';
-  const metalDk = '#475569';
-  const gold = '#fbbf24';
-  const goldHi = '#fef08a';
-  const frame = opts.frame || 0;
+const STEEL = makeRamp([186, 198, 214]);
+const GOLD = makeRamp([245, 190, 48]);
+const LEATHER = makeRamp([132, 78, 42]);
+const SKIN = makeRamp([240, 190, 148]);
+const STONE = makeRamp([214, 204, 182]);
+const WOOD = makeRamp([146, 94, 48]);
 
+/**
+ * 64x64 16-bit DQ3 HD-2D Hero / Soldier Sprite (3/4 RPG Stance)
+ */
+function drawHumanoid64(ctx, tintHex, opts = {}) {
+  const armor = makeRamp(hexToRgb(tintHex ?? 0x2574d8));
+  const cape = makeRamp(hexToRgb(tintHex ?? 0x1d4ed8));
+  const frame = opts.frame || 0;
   const legL = frame === 1 ? -3 : frame === 2 ? 2 : 0;
   const legR = frame === 2 ? -3 : frame === 1 ? 2 : 0;
   const bob = (frame === 1 || frame === 2) ? -1 : 0;
-  const cx = 24;
+  const cx = 32;
 
-  // Flowing Cape behind character
+  // Billowing multi-fold cape behind character
   if (opts.isHero || opts.role === 'morwenna') {
-    const capeSway = frame === 1 ? -1 : frame === 2 ? 1 : 0;
-    px(ctx, cx - 10 + capeSway, 20 + bob, 20, 18, cape);
-    px(ctx, cx - 11 + capeSway, 26 + bob, 4, 13, capeDk);
-    px(ctx, cx + 7 + capeSway, 26 + bob, 4, 13, capeDk);
-  }
-
-  // Boots & Greaves
-  px(ctx, cx - 6, 35 + legL, 5, 9, '#4a2b16');
-  px(ctx, cx - 6, 35 + legL, 2, 8, '#734525');
-  px(ctx, cx + 1, 35 + legR, 5, 9, '#4a2b16');
-  px(ctx, cx + 1, 35 + legR, 2, 8, '#734525');
-  px(ctx, cx - 7, 42 + legL, 6, 3, '#2b180b');
-  px(ctx, cx + 1, 42 + legR, 6, 3, '#2b180b');
-
-  // Tunic / Cuirass
-  ellipsePx(ctx, cx, 28 + bob, 8, 8, armor);
-  px(ctx, cx - 7, 22 + bob, 4, 11, armorHi);
-  px(ctx, cx + 3, 23 + bob, 4, 10, armorDk);
-  // Belt & Gold Buckle
-  px(ctx, cx - 7, 31 + bob, 14, 3, '#5c3415');
-  px(ctx, cx - 2, 31 + bob, 4, 3, gold);
-  px(ctx, cx - 1, 32 + bob, 2, 1, goldHi);
-
-  // Pauldrons
-  if (opts.isHero) {
-    ellipsePx(ctx, cx - 8, 22 + bob, 4, 3, gold);
-    ellipsePx(ctx, cx + 8, 22 + bob, 4, 3, gold);
-  } else {
-    ellipsePx(ctx, cx - 7, 22 + bob, 3, 2, metalMid);
-    ellipsePx(ctx, cx + 7, 22 + bob, 3, 2, metalMid);
-  }
-
-  // Head & Expressive 16-bit RPG Face
-  ellipsePx(ctx, cx, 14 + bob, 6, 6, skin);
-  px(ctx, cx - 5, 16 + bob, 10, 3, skinDk);
-  // Expressive Eyes
-  px(ctx, cx - 3, 13 + bob, 2, 3, '#1e1b2e');
-  px(ctx, cx + 1, 13 + bob, 2, 3, '#1e1b2e');
-  px(ctx, cx - 3, 13 + bob, 1, 1, '#ffffff');
-  px(ctx, cx + 1, 13 + bob, 1, 1, '#ffffff');
-
-  // Hair / Helmet / Hood
-  if (opts.role === 'archer' || opts.role === 'sylvara') {
-    ellipsePx(ctx, cx, 10 + bob, 7, 4, armor);
-    px(ctx, cx - 6, 7 + bob, 12, 3, armorHi);
-    px(ctx, cx + 4, 5 + bob, 4, 4, '#fef08a'); // feather
-  } else if (opts.role === 'morwenna') {
-    ellipsePx(ctx, cx, 9 + bob, 7, 4, '#f8fafc');
-    px(ctx, cx - 4, 4 + bob, 8, 5, armor);
-    px(ctx, cx - 2, 2 + bob, 4, 3, gold);
-  } else if (opts.role === 'barbarian') {
-    px(ctx, cx - 6, 8 + bob, 12, 4, '#78350f');
-    px(ctx, cx - 9, 5 + bob, 3, 5, '#f1f5f9'); // horns
-    px(ctx, cx + 6, 5 + bob, 3, 5, '#f1f5f9');
-  } else {
-    // Knight Helm + Crest
-    ellipsePx(ctx, cx, 10 + bob, 7, 4, metal);
-    px(ctx, cx - 5, 7 + bob, 10, 3, '#f8fafc');
-    px(ctx, cx - 1, 10 + bob, 2, 4, metalDk);
-    if (opts.isHero) {
-      px(ctx, cx - 2, 3 + bob, 4, 5, gold);
-      px(ctx, cx - 1, 2 + bob, 2, 2, goldHi);
+    const sway = frame === 1 ? -2 : frame === 2 ? 2 : 0;
+    for (let y = 24; y <= 50; y++) {
+      const t = (y - 24) / 26;
+      const hw = Math.round(8 + t * 7);
+      for (let x = -hw; x <= hw; x++) {
+        const fold = Math.sin(x * 0.65 + y * 0.12);
+        const col = fold > 0.35 ? cape.hi1 : fold < -0.35 ? cape.sh2 : cape.sh1;
+        dot(ctx, cx + x + sway, y + bob, col);
+      }
     }
   }
 
-  // Weapons & Detailed Shield
-  const swing = frame === 3 ? -6 : 0;
+  // Boots & Armored Greaves
+  px(ctx, cx - 8, 45 + legL, 6, 11, LEATHER.sh1);
+  px(ctx, cx - 7, 45 + legL, 3, 10, LEATHER.hi1);
+  px(ctx, cx - 9, 53 + legL, 7, 4, LEATHER.sh2);
+  px(ctx, cx + 2, 45 + legR, 6, 11, LEATHER.mid);
+  px(ctx, cx + 3, 45 + legR, 3, 10, LEATHER.hi1);
+  px(ctx, cx + 2, 53 + legR, 7, 4, LEATHER.sh2);
+  if (opts.role !== 'archer' && opts.role !== 'morwenna') {
+    px(ctx, cx - 8, 45 + legL, 6, 3, STEEL.mid);
+    px(ctx, cx + 2, 45 + legR, 6, 3, STEEL.mid);
+  }
+
+  // Layered Cuirass / Tunic with specular highlight
+  for (let y = 26; y <= 45; y++) {
+    const hw = y < 32 ? 9 : y < 40 ? 8 : 10;
+    for (let x = -hw; x <= hw; x++) {
+      const col = x < -3 ? armor.hi1 : x > 4 ? armor.sh2 : armor.mid;
+      dot(ctx, cx + x, y + bob, col);
+    }
+  }
+  // Tabard trim & Belt with Gold Buckle
+  px(ctx, cx - 2, 28 + bob, 4, 17, opts.isHero ? GOLD.mid : armor.hi2);
+  px(ctx, cx - 9, 39 + bob, 18, 3, LEATHER.sh2);
+  px(ctx, cx - 3, 39 + bob, 6, 3, GOLD.hi1);
+  dot(ctx, cx - 1, 40 + bob, GOLD.hi2);
+
+  // Pauldrons
+  shadedDisc(ctx, cx - 10, 27 + bob, opts.isHero ? 5 : 4, opts.isHero ? GOLD : STEEL);
+  shadedDisc(ctx, cx + 10, 27 + bob, opts.isHero ? 5 : 4, opts.isHero ? GOLD : STEEL);
+
+  // Head & Detailed 16-bit Face
+  shadedDisc(ctx, cx, 17 + bob, 7, SKIN);
+  // Eyes & Brow
+  px(ctx, cx - 4, 16 + bob, 2, 3, '#1a1428');
+  px(ctx, cx + 1, 16 + bob, 2, 3, '#1a1428');
+  dot(ctx, cx - 4, 16 + bob, '#ffffff');
+  dot(ctx, cx + 1, 16 + bob, '#ffffff');
+
+  // Detailed Helmet / Hood / Hair
   if (opts.role === 'archer' || opts.role === 'sylvara') {
-    px(ctx, cx + 8, 13 + bob + swing, 2, 18, '#854d0e');
-    px(ctx, cx + 10, 15 + bob + swing, 2, 14, '#fef3c7');
-    if (frame === 3) px(ctx, cx + 10, 21 + bob, 8, 2, goldHi);
+    shadedDisc(ctx, cx, 12 + bob, 8, armor);
+    px(ctx, cx - 6, 13 + bob, 12, 2, armor.sh2);
+    px(ctx, cx + 5, 5 + bob, 5, 6, GOLD.hi1); // feather plume
   } else if (opts.role === 'morwenna') {
-    px(ctx, cx + 9, 10 + bob + swing, 2, 28, '#78350f');
-    ellipsePx(ctx, cx + 10, 8 + bob + swing, 4, 4, '#38bdf8');
-    px(ctx, cx + 9, 7 + bob + swing, 2, 2, '#ffffff');
+    shadedDisc(ctx, cx, 12 + bob, 8, makeRamp([226, 232, 240])); // silver hair
+    drawTiledRoof(ctx, cx, 3 + bob, 8, 8, armor); // mage crown/hat
+    px(ctx, cx - 2, 9 + bob, 4, 2, GOLD.hi2);
   } else if (opts.role === 'barbarian') {
-    px(ctx, cx + 9, 14 + bob + swing, 2, 20, '#78350f');
-    px(ctx, cx + 7, 11 + bob + swing, 7, 7, metalMid);
-    px(ctx, cx + 12, 12 + bob + swing, 3, 5, metal);
+    px(ctx, cx - 7, 9 + bob, 14, 5, LEATHER.mid);
+    px(ctx, cx - 12, 5 + bob, 4, 6, STONE.hi2); // curved horns
+    px(ctx, cx + 8, 5 + bob, 4, 6, STONE.hi2);
   } else {
-    // Detailed Kite Shield Left
-    px(ctx, cx - 14, 20 + bob, 7, 12, armor);
-    px(ctx, cx - 13, 21 + bob, 5, 10, gold);
-    px(ctx, cx - 12, 23 + bob, 3, 6, armorHi);
-    // Gleaming Sword Right
-    px(ctx, cx + 9, 11 + bob + swing, 3, 17, frame === 3 ? goldHi : metal);
-    px(ctx, cx + 10, 11 + bob + swing, 1, 15, '#ffffff');
-    px(ctx, cx + 7, 26 + bob + swing, 7, 2, gold);
-    px(ctx, cx + 9, 28 + bob + swing, 3, 4, '#5c3415');
+    shadedDisc(ctx, cx, 12 + bob, 8, STEEL);
+    px(ctx, cx - 6, 13 + bob, 12, 2, STEEL.sh2);
+    px(ctx, cx - 1, 11 + bob, 2, 5, STEEL.sh2); // visor slit
+    if (opts.isHero) {
+      for (let py = 3; py <= 9; py++) {
+        px(ctx, cx - 3, py + bob, 6, 1, py < 6 ? GOLD.hi2 : GOLD.mid);
+      }
+    }
+  }
+
+  // Weapons & Heraldic Kite Shield
+  const swing = frame === 3 ? -8 : 0;
+  if (opts.role === 'archer' || opts.role === 'sylvara') {
+    for (let y = 16; y <= 38; y++) {
+      const curve = Math.round(Math.sin(((y - 16) / 22) * Math.PI) * 4);
+      px(ctx, cx + 11 + curve, y + bob + swing, 2, 1, WOOD.hi1);
+    }
+    px(ctx, cx + 11, 17 + bob + swing, 1, 20, '#f8fafc');
+    if (frame === 3) px(ctx, cx + 13, 26 + bob, 10, 2, GOLD.hi2);
+  } else if (opts.role === 'morwenna') {
+    px(ctx, cx + 12, 12 + bob + swing, 3, 36, WOOD.mid);
+    shadedDisc(ctx, cx + 13, 10 + bob + swing, 5, makeRamp([56, 189, 248]));
+    dot(ctx, cx + 12, 9 + bob + swing, '#ffffff');
+  } else if (opts.role === 'barbarian') {
+    px(ctx, cx + 12, 18 + bob + swing, 3, 26, WOOD.mid);
+    shadedDisc(ctx, cx + 14, 17 + bob + swing, 6, STEEL);
+  } else {
+    // Heraldic Kite Shield Left
+    for (let sy = 26; sy <= 42; sy++) {
+      const t = (sy - 26) / 16;
+      const sw = Math.max(1, Math.round(5 * (1 - t * 0.7)));
+      px(ctx, cx - 15 - sw, sy + bob, sw * 2, 1, armor.mid);
+      dot(ctx, cx - 15 - sw, sy + bob, GOLD.hi1);
+      dot(ctx, cx - 15 + sw - 1, sy + bob, GOLD.sh1);
+    }
+    px(ctx, cx - 16, 31 + bob, 3, 5, GOLD.hi2);
+    // Broadsword with fuller & gold crossguard
+    px(ctx, cx + 12, 12 + bob + swing, 4, 23, frame === 3 ? GOLD.hi2 : STEEL.hi1);
+    px(ctx, cx + 13, 12 + bob + swing, 1, 21, '#ffffff');
+    px(ctx, cx + 9, 34 + bob + swing, 10, 3, GOLD.mid);
+    px(ctx, cx + 12, 37 + bob + swing, 4, 5, LEATHER.sh1);
   }
 }
 
 /**
- * 64x64 DQ3 HD-2D Mounted Cavalry
+ * 96x96 16-bit Mounted Cavalry
  */
-function drawCavalry64(ctx, tintHex, frame = 0) {
-  const rgb = hexToRgb(tintHex ?? 0x1e88c7);
-  const armor = shade(rgb, 1.0);
-  const armorHi = shade(rgb, 1.35);
+function drawCavalry96(ctx, tintHex, frame = 0) {
+  const armor = makeRamp(hexToRgb(tintHex ?? 0x1e88c7));
+  const horse = makeRamp([142, 86, 44]);
   const bob = frame === 1 ? -2 : frame === 2 ? -1 : 0;
 
-  // Warhorse
-  ellipsePx(ctx, 30, 38 + bob, 16, 8, '#854d27');
-  ellipsePx(ctx, 28, 35 + bob, 12, 4, '#a6683c');
-  px(ctx, 41, 22 + bob, 8, 13, '#854d27'); // neck
-  ellipsePx(ctx, 48, 20 + bob, 6, 4, '#6b3b1b'); // head
-  px(ctx, 11, 35 + bob, 4, 12, '#3d2210'); // tail
+  // Warhorse body
+  for (let y = 46; y <= 66; y++) {
+    const hw = Math.round(22 * Math.sin(((y - 44) / 24) * Math.PI * 0.9));
+    for (let x = -hw; x <= hw; x++) {
+      dot(ctx, 45 + x, y + bob, y < 53 ? horse.hi1 : y > 61 ? horse.sh2 : horse.mid);
+    }
+  }
+  // Neck & Head
+  px(ctx, 60, 32 + bob, 11, 20, horse.mid);
+  shadedDisc(ctx, 71, 30 + bob, 7, horse);
+  px(ctx, 18, 48 + bob, 6, 18, horse.sh2); // tail
   // Legs
-  const s1 = frame === 1 ? -4 : 0;
-  const s2 = frame === 2 ? -4 : 0;
-  px(ctx, 17, 44 + bob + s1, 4, 14, '#522c13');
-  px(ctx, 23, 44 + bob + s2, 4, 14, '#522c13');
-  px(ctx, 35, 44 + bob + s2, 4, 14, '#522c13');
-  px(ctx, 41, 44 + bob + s1, 4, 14, '#522c13');
+  const s1 = frame === 1 ? -5 : 0;
+  const s2 = frame === 2 ? -5 : 0;
+  px(ctx, 27, 64 + bob + s1, 5, 20, horse.sh1);
+  px(ctx, 35, 64 + bob + s2, 5, 20, horse.sh2);
+  px(ctx, 54, 64 + bob + s2, 5, 20, horse.sh1);
+  px(ctx, 62, 64 + bob + s1, 5, 20, horse.sh2);
   // Caparison
-  px(ctx, 18, 34 + bob, 22, 10, armor);
-  px(ctx, 20, 36 + bob, 18, 2, '#fbbf24');
+  px(ctx, 28, 47 + bob, 32, 15, armor.mid);
+  px(ctx, 30, 49 + bob, 28, 3, GOLD.hi1);
 
   // Knight Rider
-  ellipsePx(ctx, 29, 24 + bob, 6, 7, armor);
-  px(ctx, 25, 19 + bob, 4, 9, armorHi);
-  ellipsePx(ctx, 29, 13 + bob, 5, 5, '#e2e8f0');
-  px(ctx, 27, 6 + bob, 4, 4, '#fbbf24');
-  // Lance
-  const thrust = frame === 3 ? 6 : 0;
-  px(ctx, 32 + thrust, 22 + bob, 22, 2, '#78350f');
-  px(ctx, 52 + thrust, 20 + bob, 7, 6, '#f8fafc');
+  shadedDisc(ctx, 44, 34 + bob, 9, armor);
+  shadedDisc(ctx, 44, 20 + bob, 7, STEEL);
+  px(ctx, 42, 10 + bob, 5, 6, GOLD.hi2);
+  const thrust = frame === 3 ? 8 : 0;
+  px(ctx, 46 + thrust, 32 + bob, 34, 3, WOOD.mid);
+  px(ctx, 78 + thrust, 29 + bob, 10, 9, STEEL.hi2);
 }
 
 /**
- * 64x64 DQ3 HD-2D Monsters & Biome Behemoths
+ * 96x96 16-bit Monsters & Biome Behemoths
  */
-function drawMonster64(ctx, kind, frame = 0) {
+function drawMonster96(ctx, kind, frame = 0) {
   const bob = frame === 1 ? -2 : 0;
   if (kind === 'mob_dragon') {
-    // Detailed Crimson Dragon Ignis
-    px(ctx, 4, 14 + bob, 18, 22, '#991b1b');
-    px(ctx, 42, 14 + bob, 18, 22, '#991b1b');
-    px(ctx, 8, 17 + bob, 12, 15, '#f97316');
-    px(ctx, 44, 17 + bob, 12, 15, '#f97316');
-    ellipsePx(ctx, 32, 36 + bob, 12, 14, '#dc2626');
-    ellipsePx(ctx, 32, 38 + bob, 7, 10, '#fbbf24');
-    ellipsePx(ctx, 32, 17 + bob, 8, 7, '#b91c1c');
-    px(ctx, 22, 7 + bob, 4, 8, '#fef08a');
-    px(ctx, 38, 7 + bob, 4, 8, '#fef08a');
-    px(ctx, 27, 15 + bob, 3, 3, '#fef08a');
-    px(ctx, 34, 15 + bob, 3, 3, '#fef08a');
-    px(ctx, 22, 48 + bob, 6, 11, '#7f1d1d');
-    px(ctx, 36, 48 + bob, 6, 11, '#7f1d1d');
+    const red = makeRamp([210, 42, 36]);
+    const fire = makeRamp([248, 130, 32]);
+    // Spread Wings with bone struts
+    for (let y = 18; y <= 54; y++) {
+      const span = Math.round(14 + (1 - Math.abs(y - 34) / 22) * 18);
+      px(ctx, 48 - 12 - span, y + bob, span, 2, y % 5 === 0 ? red.sh2 : fire.mid);
+      px(ctx, 48 + 12, y + bob, span, 2, y % 5 === 0 ? red.sh2 : fire.mid);
+    }
+    shadedDisc(ctx, 48, 52 + bob, 17, red);
+    shadedDisc(ctx, 48, 56 + bob, 10, GOLD);
+    shadedDisc(ctx, 48, 25 + bob, 11, red);
+    px(ctx, 34, 10 + bob, 5, 11, GOLD.hi2);
+    px(ctx, 57, 10 + bob, 5, 11, GOLD.hi2);
+    px(ctx, 41, 22 + bob, 4, 4, '#fef08a');
+    px(ctx, 51, 22 + bob, 4, 4, '#fef08a');
+    px(ctx, 34, 67 + bob, 9, 16, red.sh2);
+    px(ctx, 53, 67 + bob, 9, 16, red.sh2);
   } else if (kind === 'mob_mammoth') {
-    ellipsePx(ctx, 30, 34 + bob, 18, 13, '#78350f');
-    ellipsePx(ctx, 28, 30 + bob, 14, 8, '#9a4a16');
-    px(ctx, 43, 28 + bob, 6, 18, '#78350f');
-    px(ctx, 40, 38 + bob, 14, 4, '#fef3c7'); // ivory tusk
-    px(ctx, 16, 45 + bob, 6, 13, '#451a03');
-    px(ctx, 27, 45 + bob, 6, 13, '#451a03');
-    px(ctx, 38, 45 + bob, 6, 13, '#451a03');
+    const fur = makeRamp([128, 74, 34]);
+    shadedDisc(ctx, 44, 50 + bob, 23, fur);
+    shadedDisc(ctx, 40, 42 + bob, 16, fur);
+    px(ctx, 62, 42 + bob, 9, 26, fur.sh1);
+    px(ctx, 56, 56 + bob, 22, 5, '#fef3c7');
+    px(ctx, 26, 68 + bob, 8, 17, fur.sh2);
+    px(ctx, 41, 68 + bob, 8, 17, fur.sh2);
+    px(ctx, 55, 68 + bob, 8, 17, fur.sh2);
   } else if (kind === 'mob_behemoth_aquatic') {
-    ellipsePx(ctx, 32, 36 + bob, 15, 14, '#0284c7');
-    ellipsePx(ctx, 32, 38 + bob, 10, 10, '#38bdf8');
-    ellipsePx(ctx, 32, 18 + bob, 9, 8, '#0369a1');
-    px(ctx, 19, 10 + bob, 6, 12, '#67e8f9');
-    px(ctx, 39, 10 + bob, 6, 12, '#67e8f9');
-    px(ctx, 27, 16 + bob, 3, 3, '#fef08a');
-    px(ctx, 34, 16 + bob, 3, 3, '#fef08a');
+    const sea = makeRamp([14, 145, 215]);
+    shadedDisc(ctx, 48, 54 + bob, 20, sea);
+    shadedDisc(ctx, 48, 58 + bob, 13, makeRamp([103, 232, 249]));
+    shadedDisc(ctx, 48, 27 + bob, 12, sea);
+    px(ctx, 30, 14 + bob, 7, 16, '#67e8f9');
+    px(ctx, 59, 14 + bob, 7, 16, '#67e8f9');
+    px(ctx, 41, 24 + bob, 4, 4, '#fef08a');
+    px(ctx, 51, 24 + bob, 4, 4, '#fef08a');
   } else if (kind === 'mob_behemoth_swamp') {
-    px(ctx, 6, 16 + bob, 18, 18, '#581c87');
-    px(ctx, 40, 16 + bob, 18, 18, '#581c87');
-    ellipsePx(ctx, 32, 34 + bob, 11, 13, '#7e22ce');
-    ellipsePx(ctx, 32, 18 + bob, 8, 7, '#a855f7');
-    px(ctx, 27, 16 + bob, 3, 3, '#bef264');
-    px(ctx, 34, 16 + bob, 3, 3, '#bef264');
+    const pur = makeRamp([126, 34, 206]);
+    for (let y = 20; y <= 50; y++) {
+      const span = Math.round(12 + (1 - Math.abs(y - 34) / 18) * 16);
+      px(ctx, 48 - 10 - span, y + bob, span, 2, pur.sh2);
+      px(ctx, 48 + 10, y + bob, span, 2, pur.sh2);
+    }
+    shadedDisc(ctx, 48, 50 + bob, 16, pur);
+    shadedDisc(ctx, 48, 28 + bob, 11, pur);
+    px(ctx, 41, 25 + bob, 4, 4, '#bef264');
+    px(ctx, 51, 25 + bob, 4, 4, '#bef264');
   } else if (kind === 'mob_behemoth_desert') {
-    ellipsePx(ctx, 32, 34 + bob, 14, 15, '#d97706');
-    ellipsePx(ctx, 32, 32 + bob, 10, 10, '#f59e0b');
-    ellipsePx(ctx, 32, 15 + bob, 8, 7, '#b45309');
-    px(ctx, 27, 13 + bob, 3, 3, '#fef08a');
-    px(ctx, 34, 13 + bob, 3, 3, '#fef08a');
-    px(ctx, 20, 47 + bob, 7, 12, '#92400e');
-    px(ctx, 37, 47 + bob, 7, 12, '#92400e');
+    const sand = makeRamp([217, 119, 6]);
+    shadedDisc(ctx, 48, 50 + bob, 20, sand);
+    shadedDisc(ctx, 48, 24 + bob, 11, sand);
+    px(ctx, 41, 21 + bob, 4, 4, '#fef08a');
+    px(ctx, 51, 21 + bob, 4, 4, '#fef08a');
+    px(ctx, 31, 68 + bob, 10, 17, sand.sh2);
+    px(ctx, 55, 68 + bob, 10, 17, sand.sh2);
   } else {
-    ellipsePx(ctx, 32, 34 + bob, 13, 14, '#4d7c0f');
-    ellipsePx(ctx, 32, 18 + bob, 15, 10, '#65a30d');
-    px(ctx, 24, 28 + bob, 16, 18, '#78350f');
-    px(ctx, 27, 22 + bob, 3, 3, '#bef264');
-    px(ctx, 34, 22 + bob, 3, 3, '#bef264');
-    px(ctx, 20, 47 + bob, 7, 12, '#451a03');
-    px(ctx, 37, 47 + bob, 7, 12, '#451a03');
+    const leaf = makeRamp([101, 163, 13]);
+    shadedDisc(ctx, 48, 28 + bob, 21, leaf);
+    drawStoneMasonry(ctx, 35, 42 + bob, 26, 26, WOOD);
+    px(ctx, 41, 33 + bob, 4, 4, '#bef264');
+    px(ctx, 51, 33 + bob, 4, 4, '#bef264');
+    px(ctx, 31, 68 + bob, 10, 17, WOOD.sh2);
+    px(ctx, 55, 68 + bob, 10, 17, WOOD.sh2);
   }
 }
 
 /**
- * 64x64 DQ3 HD-2D Medieval Buildings (Shingled roofs, stone bricks, lanterns)
+ * 96x96 16-bit Medieval Buildings (Masonry, Shingled Roofs, Lanterns)
  */
-function drawBuilding64(ctx, name, tintHex) {
-  const rgb = hexToRgb(tintHex ?? 0x2574d8);
-  const roof = shade(rgb, 1.05);
-  const roofHi = shade(rgb, 1.38);
-  const roofDk = shade(rgb, 0.68);
-  const stone = '#dfd5bd';
-  const stoneHi = '#f3ebd8';
-  const stoneDk = '#9e9178';
-  const wood = '#8c5828';
-  const woodDk = '#543010';
-  const gold = '#fbbf24';
-
+function drawBuilding96(ctx, name, tintHex) {
+  const roof = makeRamp(hexToRgb(tintHex ?? 0x2574d8));
   if (name === 'bld_citadel' || name === 'bld_wonder') {
-    drawBrickBlock(ctx, 12, 30, 40, 30, stone, stoneHi, stoneDk);
-    drawBrickBlock(ctx, 5, 20, 12, 40, stone, stoneHi, stoneDk);
-    drawBrickBlock(ctx, 47, 20, 12, 40, stone, stoneHi, stoneDk);
-    drawShingleRoof(ctx, 11, 10, 9, 11, roof, roofHi, roofDk);
-    drawShingleRoof(ctx, 53, 10, 9, 11, roof, roofHi, roofDk);
-    drawBrickBlock(ctx, 20, 16, 24, 22, stone, stoneHi, stoneDk);
-    drawShingleRoof(ctx, 32, 3, 16, 14, roof, roofHi, roofDk);
-    px(ctx, 31, 0, 2, 4, gold);
-    px(ctx, 33, 1, 5, 3, roofHi); // fluttering pennant
-    // Arched Wooden Gate & Glowing Windows
-    px(ctx, 25, 42, 14, 18, woodDk);
-    px(ctx, 27, 44, 10, 16, wood);
-    px(ctx, 31, 44, 2, 16, woodDk);
-    px(ctx, 28, 24, 8, 8, '#38bdf8');
-    px(ctx, 30, 26, 4, 4, '#e0f2fe');
+    drawStoneMasonry(ctx, 18, 44, 60, 46, STONE);
+    drawStoneMasonry(ctx, 8, 30, 18, 60, STONE);
+    drawStoneMasonry(ctx, 70, 30, 18, 60, STONE);
+    drawTiledRoof(ctx, 17, 14, 14, 17, roof);
+    drawTiledRoof(ctx, 79, 14, 14, 17, roof);
+    drawStoneMasonry(ctx, 30, 22, 36, 32, STONE);
+    drawTiledRoof(ctx, 48, 4, 24, 20, roof);
+    px(ctx, 47, 0, 2, 6, GOLD.hi2);
+    px(ctx, 49, 1, 9, 4, roof.hi2);
+    // Arched Oak Portcullis & Glowing Windows
+    px(ctx, 38, 62, 20, 28, WOOD.sh2);
+    px(ctx, 40, 64, 16, 26, WOOD.mid);
+    px(ctx, 47, 64, 2, 26, WOOD.sh2);
+    px(ctx, 42, 34, 12, 12, '#38bdf8');
+    px(ctx, 45, 37, 6, 6, '#e0f2fe');
   } else if (name === 'bld_sanctuary') {
-    drawBrickBlock(ctx, 8, 48, 48, 12, stone, stoneHi, stoneDk);
-    px(ctx, 13, 26, 6, 23, '#fef3c7');
-    px(ctx, 45, 26, 6, 23, '#fde68a');
-    px(ctx, 26, 28, 12, 21, '#fef9c3');
-    drawShingleRoof(ctx, 32, 10, 24, 16, gold, '#fef08a', '#b45309');
-    ellipsePx(ctx, 32, 23, 5, 5, '#38bdf8');
+    drawStoneMasonry(ctx, 12, 72, 72, 18, STONE);
+    px(ctx, 20, 38, 9, 35, '#fef3c7');
+    px(ctx, 67, 38, 9, 35, '#fde68a');
+    px(ctx, 40, 40, 16, 33, '#fef9c3');
+    drawTiledRoof(ctx, 48, 14, 36, 24, GOLD);
+    shadedDisc(ctx, 48, 34, 7, makeRamp([56, 189, 248]));
   } else if (name === 'bld_barracks') {
-    drawBrickBlock(ctx, 10, 32, 44, 28, stone, stoneHi, stoneDk);
-    drawShingleRoof(ctx, 32, 14, 26, 18, '#dc2626', '#f87171', '#991b1b');
-    px(ctx, 25, 42, 14, 18, woodDk);
-    px(ctx, 27, 44, 10, 16, wood);
-    px(ctx, 29, 22, 6, 6, gold);
+    drawStoneMasonry(ctx, 14, 48, 68, 42, STONE);
+    drawTiledRoof(ctx, 48, 20, 40, 28, makeRamp([220, 38, 38]));
+    px(ctx, 38, 64, 20, 26, WOOD.sh2);
+    px(ctx, 40, 66, 16, 24, WOOD.mid);
+    shadedDisc(ctx, 48, 34, 5, GOLD);
   } else if (name === 'bld_archery') {
-    drawBrickBlock(ctx, 10, 32, 44, 28, wood, '#b3743b', woodDk);
-    drawShingleRoof(ctx, 32, 14, 26, 18, '#16a34a', '#4ade80', '#166534');
-    ellipsePx(ctx, 47, 47, 6, 6, '#ffffff');
-    ellipsePx(ctx, 47, 47, 3, 3, '#ef4444');
-    px(ctx, 19, 42, 12, 18, woodDk);
+    drawStoneMasonry(ctx, 14, 48, 68, 42, WOOD);
+    drawTiledRoof(ctx, 48, 20, 40, 28, makeRamp([22, 163, 74]));
+    disc(ctx, 70, 70, 9, '#ffffff');
+    disc(ctx, 70, 70, 5, '#ef4444');
+    px(ctx, 28, 64, 18, 26, WOOD.sh2);
   } else if (name === 'bld_stables') {
-    drawBrickBlock(ctx, 8, 34, 48, 26, wood, '#b3743b', woodDk);
-    drawShingleRoof(ctx, 32, 16, 27, 18, '#d97706', '#fbbf24', '#92400e');
-    px(ctx, 18, 40, 14, 20, '#3b200c');
-    px(ctx, 38, 40, 10, 10, '#fef08a');
+    drawStoneMasonry(ctx, 12, 50, 72, 40, WOOD);
+    drawTiledRoof(ctx, 48, 22, 41, 28, makeRamp([217, 119, 6]));
+    px(ctx, 26, 60, 22, 30, '#3b200c');
+    px(ctx, 58, 60, 14, 14, '#fef08a');
   } else if (name === 'bld_farm') {
-    px(ctx, 6, 44, 52, 16, '#a16207');
-    px(ctx, 10, 46, 44, 11, '#facc15');
-    drawBrickBlock(ctx, 14, 26, 28, 20, '#f59e0b', '#fcd34d', '#b45309');
-    drawShingleRoof(ctx, 28, 12, 20, 14, '#dc2626', '#f87171', '#991b1b');
-    px(ctx, 22, 34, 10, 12, woodDk);
+    px(ctx, 8, 66, 80, 24, '#a16207');
+    px(ctx, 14, 69, 68, 17, '#facc15');
+    drawStoneMasonry(ctx, 20, 38, 44, 30, GOLD);
+    drawTiledRoof(ctx, 42, 16, 30, 22, makeRamp([220, 38, 38]));
+    px(ctx, 34, 52, 14, 18, WOOD.sh2);
   } else if (name === 'bld_mill') {
-    drawBrickBlock(ctx, 14, 30, 36, 30, wood, '#b3743b', woodDk);
-    drawShingleRoof(ctx, 32, 14, 23, 16, '#0284c7', '#38bdf8', '#075985');
-    px(ctx, 22, 42, 14, 18, woodDk);
-    ellipsePx(ctx, 49, 44, 7, 7, '#cbd5e1');
+    drawStoneMasonry(ctx, 20, 44, 56, 46, WOOD);
+    drawTiledRoof(ctx, 48, 20, 36, 24, makeRamp([2, 132, 199]));
+    px(ctx, 34, 62, 20, 28, WOOD.sh2);
+    shadedDisc(ctx, 74, 66, 10, STEEL);
   } else if (name === 'bld_goldmine' || name === 'res_mine' || name === 'res_gold') {
-    drawBrickBlock(ctx, 10, 26, 44, 34, stoneDk, stone, '#57534e');
-    drawBrickBlock(ctx, 16, 16, 32, 14, stone, stoneHi, stoneDk);
-    px(ctx, 22, 38, 20, 22, '#181424');
-    ellipsePx(ctx, 16, 50, 5, 4, gold);
-    ellipsePx(ctx, 47, 49, 5, 4, gold);
-    ellipsePx(ctx, 32, 26, 5, 5, name === 'res_gold' ? '#38bdf8' : gold);
+    drawStoneMasonry(ctx, 14, 38, 68, 52, STONE);
+    drawTiledRoof(ctx, 48, 22, 28, 18, WOOD);
+    px(ctx, 34, 58, 28, 32, '#140f1c');
+    shadedDisc(ctx, 24, 74, 7, GOLD);
+    shadedDisc(ctx, 71, 72, 7, GOLD);
+    shadedDisc(ctx, 48, 38, 7, name === 'res_gold' ? makeRamp([56, 189, 248]) : GOLD);
   } else if (name === 'bld_manawell') {
-    drawBrickBlock(ctx, 14, 36, 36, 24, stone, stoneHi, stoneDk);
-    px(ctx, 18, 32, 28, 7, '#38bdf8');
-    px(ctx, 26, 12, 12, 22, '#d946ef');
-    px(ctx, 29, 8, 6, 8, '#f5d0fe');
+    drawStoneMasonry(ctx, 20, 54, 56, 36, STONE);
+    px(ctx, 26, 48, 44, 10, '#38bdf8');
+    px(ctx, 40, 18, 16, 32, '#d946ef');
+    px(ctx, 44, 12, 8, 12, '#f5d0fe');
   } else if (name === 'bld_hospital') {
-    drawBrickBlock(ctx, 12, 30, 40, 30, '#f8fafc', '#ffffff', '#cbd5e1');
-    drawShingleRoof(ctx, 32, 14, 24, 16, '#10b981', '#34d399', '#065f46');
-    px(ctx, 29, 36, 6, 16, '#ef4444');
-    px(ctx, 24, 41, 16, 6, '#ef4444');
+    drawStoneMasonry(ctx, 18, 44, 60, 46, makeRamp([241, 245, 249]));
+    drawTiledRoof(ctx, 48, 20, 36, 24, makeRamp([16, 185, 129]));
+    px(ctx, 44, 54, 8, 24, '#ef4444');
+    px(ctx, 36, 62, 24, 8, '#ef4444');
   } else if (name === 'bld_wall_tower') {
-    drawBrickBlock(ctx, 18, 18, 28, 42, stone, stoneHi, stoneDk);
-    drawShingleRoof(ctx, 32, 6, 18, 13, roof, roofHi, roofDk);
-    px(ctx, 26, 42, 12, 18, woodDk);
+    drawStoneMasonry(ctx, 26, 26, 44, 64, STONE);
+    drawTiledRoof(ctx, 48, 8, 28, 20, roof);
+    px(ctx, 38, 64, 20, 26, WOOD.sh2);
   } else if (name === 'bld_wall_gate') {
-    drawBrickBlock(ctx, 6, 22, 52, 38, stone, stoneHi, stoneDk);
-    px(ctx, 20, 34, 24, 26, woodDk);
-    drawShingleRoof(ctx, 32, 10, 22, 12, roof, roofHi, roofDk);
-  } else if (name === 'bld_wall') {
-    drawBrickBlock(ctx, 6, 32, 52, 28, stone, stoneHi, stoneDk);
-    px(ctx, 8, 26, 10, 8, stone);
-    px(ctx, 27, 26, 10, 8, stone);
-    px(ctx, 46, 26, 10, 8, stone);
+    drawStoneMasonry(ctx, 10, 32, 76, 58, STONE);
+    px(ctx, 30, 52, 36, 38, WOOD.sh2);
+    drawTiledRoof(ctx, 48, 14, 34, 18, roof);
   } else {
-    drawBrickBlock(ctx, 12, 28, 40, 32, stone, stoneHi, stoneDk);
-    drawShingleRoof(ctx, 32, 14, 24, 14, roof, roofHi, roofDk);
+    drawStoneMasonry(ctx, 18, 42, 60, 48, STONE);
+    drawTiledRoof(ctx, 48, 20, 36, 22, roof);
   }
 }
 
-function drawEnv48(ctx, name, tintHex) {
-  const rgb = hexToRgb(tintHex ?? 0x4ea832);
-  const leaf = tintHex ? shade(rgb, 1.0) : '#42a82e';
-  const leafHi = tintHex ? shade(rgb, 1.32) : '#7ce058';
-  const leafDk = tintHex ? shade(rgb, 0.65) : '#24661a';
+/**
+ * 64x64 Lush Organic Multi-Cluster Trees, Rocks & Mountains
+ */
+function drawEnv64(ctx, name, tintHex) {
+  const leafRamp = makeRamp(hexToRgb(tintHex ?? 0x4eb835));
 
   if (name === 'env_tree_oak' || name === 'env_tree_autumn') {
-    px(ctx, 20, 28, 8, 18, '#6b3e1b');
-    px(ctx, 20, 28, 3, 18, '#8c5528');
-    ellipsePx(ctx, 24, 22, 14, 10, leafDk);
-    ellipsePx(ctx, 24, 18, 13, 10, leaf);
-    ellipsePx(ctx, 22, 13, 9, 6, leafHi);
+    // Gnarled Trunk with Roots
+    px(ctx, 27, 36, 10, 24, WOOD.mid);
+    px(ctx, 27, 36, 4, 24, WOOD.hi1);
+    px(ctx, 34, 36, 3, 24, WOOD.sh2);
+    px(ctx, 23, 55, 18, 5, WOOD.sh1);
+    // Multi-layered lush leaf clusters!
+    for (const [cx, cy, r] of [
+      [20, 28, 10], [44, 28, 10], [32, 31, 11],
+      [22, 20, 10], [42, 20, 10], [32, 16, 12],
+      [28, 11, 8], [38, 14, 7]
+    ]) {
+      shadedDisc(ctx, cx, cy, r, leafRamp);
+    }
   } else if (name === 'env_tree_pine1' || name === 'env_tree_pine2') {
-    const pine = name === 'env_tree_pine2' ? '#cfe8f7' : '#2d7a31';
-    const pineHi = name === 'env_tree_pine2' ? '#ffffff' : '#58c44d';
-    const pineDk = name === 'env_tree_pine2' ? '#8ab8d6' : '#1b4f1f';
-    px(ctx, 21, 34, 6, 12, '#5c3415');
-    drawShingleRoof(ctx, 24, 22, 15, 13, pine, pineHi, pineDk);
-    drawShingleRoof(ctx, 24, 13, 12, 11, pine, pineHi, pineDk);
-    drawShingleRoof(ctx, 24, 4, 8, 10, pineHi, pineHi, pine);
+    const pine = name === 'env_tree_pine2' ? makeRamp([210, 234, 248]) : makeRamp([45, 128, 52]);
+    px(ctx, 28, 46, 8, 15, WOOD.sh1);
+    drawTiledRoof(ctx, 32, 30, 22, 18, pine);
+    drawTiledRoof(ctx, 32, 18, 17, 16, pine);
+    drawTiledRoof(ctx, 32, 6, 11, 14, pine);
   } else if (name === 'env_rock') {
-    const rk = tintHex ? shade(rgb, 1.0) : '#8b8d94';
-    ellipsePx(ctx, 24, 34, 14, 10, rk);
-    ellipsePx(ctx, 21, 30, 10, 6, '#c2c7d1');
+    const rk = makeRamp(hexToRgb(tintHex ?? 0x8b8d94));
+    shadedDisc(ctx, 28, 44, 13, rk);
+    shadedDisc(ctx, 40, 46, 11, rk);
+    shadedDisc(ctx, 34, 38, 11, rk);
   } else if (name === 'env_mountain') {
-    drawShingleRoof(ctx, 32, 22, 28, 38, '#64748b', '#94a3b8', '#475569');
-    drawShingleRoof(ctx, 32, 4, 14, 20, '#f1f5f9', '#ffffff', '#cbd5e1');
+    const mtn = makeRamp([100, 116, 139]);
+    const snow = makeRamp([241, 245, 249]);
+    drawTiledRoof(ctx, 48, 30, 44, 60, mtn);
+    drawTiledRoof(ctx, 48, 6, 22, 30, snow);
   } else if (name === 'prop_bonfire') {
-    px(ctx, 14, 36, 20, 6, '#5c3415');
-    ellipsePx(ctx, 24, 28, 7, 9, '#f97316');
-    ellipsePx(ctx, 24, 26, 4, 7, '#facc15');
-    px(ctx, 23, 22, 2, 5, '#fef9c3');
+    px(ctx, 20, 48, 24, 8, WOOD.sh1);
+    shadedDisc(ctx, 32, 38, 10, makeRamp([249, 115, 22]));
+    shadedDisc(ctx, 32, 35, 6, GOLD);
+    px(ctx, 30, 29, 4, 7, '#fef9c3');
   }
 }
 
@@ -458,24 +499,24 @@ export function getPixelSpriteTexture(name, tintHex = null, frame = 0) {
 
   const isBuilding = name.startsWith('bld_') || name.startsWith('res_') || name === 'env_mountain' || name === 'event_cart';
   const isMonsterOrCav = name.startsWith('mob_') || name === 'cavalry';
-  const size = (isBuilding || isMonsterOrCav) ? 64 : 48;
+  const size = (isBuilding || isMonsterOrCav) ? 96 : 64;
 
   const { c, ctx } = createPixelCanvas(size, size);
 
   if (name === 'cavalry') {
-    drawCavalry64(ctx, tintHex, frame);
+    drawCavalry96(ctx, tintHex, frame);
   } else if (name.startsWith('mob_')) {
-    drawMonster64(ctx, name, frame);
+    drawMonster96(ctx, name, frame);
   } else if (name.startsWith('hero_') || name.startsWith('unit_')) {
     const role = name.includes('sylvara') || name.includes('archer') ? 'archer'
       : name.includes('morwenna') ? 'morwenna'
       : name.includes('barbarian') ? 'barbarian'
       : 'melee';
-    drawHumanoid48(ctx, tintHex, { role, isHero: name.startsWith('hero_'), frame });
+    drawHumanoid64(ctx, tintHex, { role, isHero: name.startsWith('hero_'), frame });
   } else if (isBuilding) {
-    drawBuilding64(ctx, name, tintHex);
+    drawBuilding96(ctx, name, tintHex);
   } else {
-    drawEnv48(ctx, name, tintHex);
+    drawEnv64(ctx, name, tintHex);
   }
 
   addPixelOutline(c, ctx);
