@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Chroniques de Valdris — Stratégie Mobile 3D</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23162b4d'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f7da88'>⚔</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="world-tags"></div>
+  <div id="damage-layer"></div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-card">
+      <div class="loading-emblem">⚔</div>
+      <h1>CHRONIQUES DE VALDRIS</h1>
+      <p class="loading-sub">Stratégie Mobile 3D · Vue du dessus · 40 Modèles GLB CC0</p>
+      <div class="loading-bar"><div id="loading-fill"></div></div>
+      <div id="loading-status">Chargement du monde de Valdris en 3D...</div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU OVERLAY (JOUER, SERVEUR, PROFIL, BOUTIQUE, OPTIONS) -->
+  <div id="main-menu-screen" class="hidden">
+    <div class="main-menu-card panel">
+      <div class="mm-head">
+        <div class="mm-avatar" id="mm-avatar">🛡</div>
+        <div class="mm-title-wrap">
+          <div class="prol-era">CHRONIQUES DE VALDRIS · ÉDITION 3D</div>
+          <h2>MENU PRINCIPAL</h2>
+          <div class="mm-meta-row">
+            <span id="mm-player-name">Seigneur de Valdris</span> ·
+            <span id="mm-server-label" style="color:var(--cyan)">Royaume #101</span> ·
+            <span style="color:#38e8ff">💎 <strong id="mm-gems">180</strong> Gemmes</span>
+          </div>
+        </div>
+      </div>
+      <div class="mm-buttons">
+        <button class="btn btn-primary mm-play-btn" id="mm-btn-play">▶ Jouer</button>
+        <button class="btn btn-ghost mm-btn" id="mm-btn-server">🌐 Choix du serveur</button>
+        <button class="btn btn-ghost mm-btn" id="mm-btn-profile">👤 Profil</button>
+        <button class="btn btn-success mm-btn" id="mm-btn-shop">🛒 Boutique de Cosmétiques</button>
+        <button class="btn btn-ghost mm-btn" id="mm-btn-options">⚙ Options</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMATIC LORE PROLOGUE OVERLAY (SHOWN ON FIRST PLAY) -->
+  <div id="prologue-screen" class="hidden">
+    <div class="prologue-card panel">
+      <div class="prol-era" id="prol-era">AN 412 DE L'ÈRE DES CENDRES</div>
+      <h2 id="prol-title">LA CHUTE DE LA COURONNE D'AURORE</h2>
+      <div class="prol-divider"></div>
+      <div id="prol-body" class="prol-body"></div>
+      <div class="prol-tags">
+        <span>🏰 Départ de Zéro</span>
+        <span>⚔️ 5 Biomes & Béhémoths</span>
+        <span>🐎 Escortes de Caravanes</span>
+        <span>💎 Boutique Cosmétique</span>
+      </div>
+      <button class="btn btn-primary prol-start-btn" id="btn-start-journey">⚔ Bâtir mon Royaume (Didacticiel)</button>
+    </div>
+  </div>
+
+  <!-- TOP MOBILE HUD BAR -->
+  <header class="hud-top">
+    <div class="lord-badge panel" id="lord-badge" title="Profil & Seigneurs IA">
+      <div class="avatar-emblem" id="hud-avatar-emblem">🛡</div>
+      <div class="lord-meta">
+        <div class="lord-name"><span id="hud-lord-name">Valdris</span> <span id="ui-mode-pill" class="mode-pill">CARTE</span></div>
+        <div class="lord-power">
+          <strong id="ui-power">0</strong> pts · <strong id="ui-total-troops">1 500</strong> trps
+        </div>
+      </div>
+    </div>
+
+    <div class="res-bar panel">
+      <div class="res-pill" title="Nourriture"><span class="dot food"></span><small>Nourr.</small><span id="res-food">550</span></div>
+      <div class="res-pill" title="Bois"><span class="dot wood"></span><small>Bois</small><span id="res-wood">550</span></div>
+      <div class="res-pill" title="Or"><span class="dot gold"></span><small>Or</small><span id="res-gold">400</span></div>
+      <div class="res-pill" title="Mana"><span class="dot mana"></span><small>Mana</small><span id="res-mana">200</span></div>
+      <div class="res-pill" title="Gemmes"><span class="dot gems"></span><small>Gemmes</small><span id="res-gems">180</span></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="hud-btn panel cmd-glow" id="btn-commanders">👑 Commandants <span class="cmd-badge" id="ui-cmd-pts">3</span></button>
+      <button class="hud-btn panel event-glow" id="btn-events"><span class="notif-dot"></span>Événements</button>
+      <button class="hud-btn panel" id="btn-lore">Lore</button>
+      <button class="hud-btn panel" id="btn-online"><span class="online-dot"></span>IA (3)</button>
+      <button class="hud-btn panel" id="btn-main-menu">☰ Menu</button>
+    </div>
+  </header>
+
+  <!-- LEFT STACK: INTERACTIVE START-FROM-ZERO TUTORIAL + QUESTS + LIVE EVENT PILL -->
+  <div class="left-stack">
+    <div class="tutorial-card panel" id="tutorial-card">
+      <div class="tut-head">
+        <span class="tut-badge" id="tut-step-badge">DIDACTICIEL 1/6</span>
+        <button class="tut-skip" id="btn-tut-skip" title="Passer le didacticiel">Passer</button>
+      </div>
+      <div class="tut-speaker" id="tut-speaker">Lyra, Scribe de l'Aube</div>
+      <div class="tut-title" id="tut-title">Inspecter votre Village</div>
+      <div class="tut-text" id="tut-text"></div>
+      <div class="tut-foot">
+        <button class="btn btn-primary tut-act-btn" id="btn-tut-action">Ouvrir Mon Village</button>
+      </div>
+    </div>
+
+    <div class="quest-banner panel" id="quest-banner" style="display:none">
+      <div class="quest-head">
+        <span class="quest-chap" id="quest-chapter">CHAPITRE I</span>
+        <span class="quest-rew" id="quest-reward">+50 GEMMES</span>
+      </div>
+      <div class="quest-title" id="quest-title">Vaincre 2 Armées Barbares</div>
+      <div class="quest-foot">
+        <div class="quest-prog"><div class="quest-prog-fill" id="quest-fill"></div></div>
+        <span id="quest-status">0/2</span>
+      </div>
+    </div>
+
+    <div class="live-event-pill panel" id="live-event-pill" style="display:none">
+      <div class="lep-info">
+        <span class="lep-tag" id="lep-tag">ÉVÉNEMENT ACTIF</span>
+        <span class="lep-txt" id="lep-txt">Caravane en route (0%)</span>
+      </div>
+      <button class="btn btn-primary lep-go" id="btn-lep-go">Y aller</button>
+    </div>
+  </div>
+
+  <!-- RIGHT MOBILE PANEL: LEGIONS & TOUCH ZOOM -->
+  <aside class="right-stack">
+    <div class="legion-panel panel" id="legion-panel">
+      <div class="lp-header">
+        <span class="lp-title">ARMÉES</span>
+        <button class="lp-all-btn" id="btn-select-all">TOUTES</button>
+      </div>
+      <div id="legion-list" class="legion-list"></div>
+    </div>
+
+    <div class="zoom-controls panel">
+      <button class="zoom-btn" id="btn-zoom-in" title="Zoomer">+</button>
+      <button class="zoom-btn" id="btn-zoom-out" title="Dézoomer">−</button>
+      <button class="zoom-btn" id="btn-rot" title="Pivoter caméra 45°">↻</button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM-LEFT: BIG MOBILE CIRCULAR VILLAGE / WORLD MAP TOGGLE + CHAT DRAWER -->
+  <div class="bottom-left-dock">
+    <button class="village-orb-btn" id="btn-village-toggle" title="Basculer entre votre Plan de Village 3D et la Carte du Monde">
+      <span class="vob-icon" id="vob-icon">🏰</span>
+      <span class="vob-lbl" id="vob-lbl">Village</span>
+    </button>
+
+    <section class="chat-widget panel collapsed" id="chat-widget">
+      <div class="chat-header" id="chat-header">
+        <div class="chat-tabs" id="chat-tabs">
+          <button class="chat-tab active" data-chan="world">Royaume</button>
+          <button class="chat-tab" data-chan="alliance">Alliance</button>
+          <button class="chat-tab" data-chan="log">Journal</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px">
+          <span class="chat-unread" id="chat-unread">0</span>
+          <span id="chat-toggle-icon" style="font-size:11px; color:var(--gold-bright)">▴</span>
+        </div>
+      </div>
+      <div class="chat-preview" id="chat-preview"></div>
+      <div class="chat-body" id="chat-body"></div>
+      <div class="chat-quick" id="chat-quick">
+        <button class="chat-chip" data-msg="Salut les seigneurs !">Salut</button>
+        <button class="chat-chip" data-msg="Morwenna, signons une alliance !">Alliance ?</button>
+        <button class="chat-chip" data-msg="Malakor, mes armées arrivent !">Défi</button>
+        <button class="chat-chip" data-msg="Ralliement sur le Mammouth ou Ignis !">Ralliement</button>
+      </div>
+      <div class="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Écrire aux Seigneurs IA..." autocomplete="off" />
+        <button class="chat-send-btn" id="chat-send-btn">➤</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM CENTER: WORLD MAP ARMY COMMAND BAR -->
+  <section class="combat-hud panel" id="world-action-bar">
+    <div class="vitals-col">
+      <div class="sel-title" id="sel-army-name">Légion I · Infanterie</div>
+      <div class="vital-row">
+        <span class="v-lbl">TRPS</span>
+        <div class="vital-bar"><div class="vital-fill hp" id="sel-hp-fill" style="width:100%"></div></div>
+        <span class="v-num" id="sel-hp-txt">1 500</span>
+      </div>
+      <div class="vital-row">
+        <span class="v-lbl">RAGE</span>
+        <div class="vital-bar"><div class="vital-fill rage" id="sel-rage-fill" style="width:0%"></div></div>
+        <span class="v-num" id="sel-rage-txt">0%</span>
+      </div>
+    </div>
+    <div class="skills-row">
+      <button class="skill-btn" id="act-attack"><span class="sk-key">⚔</span><span class="sk-name">Assaut</span></button>
+      <button class="skill-btn" id="act-gather"><span class="sk-key">⛏</span><span class="sk-name">Récolter</span></button>
+      <button class="skill-btn ult" id="act-ult"><span class="sk-key">✦</span><span class="sk-name" id="lbl-ult">Égide</span></button>
+      <button class="skill-btn" id="act-rally"><span class="sk-key">🚩</span><span class="sk-name">Ralliement</span></button>
+      <button class="skill-btn" id="act-return"><span class="sk-key">🏰</span><span class="sk-name">Retour</span></button>
+    </div>
+  </section>
+
+  <!-- BOTTOM CENTER: INTERACTIVE 3D VILLAGE PLAN ACTION BAR (SHOWN IN VILLAGE MODE) -->
+  <section class="village-hud panel" id="village-action-bar" style="display:none">
+    <div class="vh-info">
+      <div class="vh-title" id="vh-bld-title">Plan de Village 8×8 · Citadelle Niv.1 (2×2)</div>
+      <div class="vh-desc" id="vh-bld-desc">Touchez une case vide de la grille pour bâtir ou un bâtiment pour l'améliorer / déplacer.</div>
+    </div>
+    <div class="vh-actions" id="vh-actions">
+      <button class="btn btn-primary" id="vact-build">🔨 Construire</button>
+      <button class="btn btn-success" id="vact-upgrade">⬆ Améliorer</button>
+      <button class="btn btn-ghost" id="vact-move">✥ Déplacer</button>
+      <button class="btn btn-ghost" id="vact-train">⚔ Former</button>
+      <button class="btn btn-ghost" id="vact-heal">💚 Soigner</button>
+    </div>
+  </section>
+
+  <!-- BOTTOM CENTER: LIVE 3D GRID PLACEMENT BAR (SHOWN WHILE PLACING OR MOVING A BUILDING) -->
+  <section class="village-hud panel placement-hud" id="placement-bar" style="display:none">
+    <div class="vh-info">
+      <div class="vh-title" id="pl-title">📍 Placement 3D : Caserne (2×2 cases)</div>
+      <div class="vh-desc" id="pl-status">Touchez ou survolez une case de la grille 8×8 pour choisir l'emplacement exact, puis confirmez.</div>
+    </div>
+    <div class="vh-actions">
+      <button class="btn btn-success" id="pl-confirm">✓ Poser ici</button>
+      <button class="btn btn-ghost" id="pl-cancel">✕ Annuler</button>
+    </div>
+  </section>
+
+  <!-- BOTTOM RIGHT MINIMAP (HIDDEN ON VERY NARROW MOBILE IN VILLAGE MODE) -->
+  <div class="bottom-right-wrap" id="minimap-wrap">
+    <div class="minimap-wrap panel">
+      <canvas id="minimap" width="144" height="144"></canvas>
+      <div class="minimap-foot">
+        <span id="ui-pos">X:-24 Z:28</span>
+        <span id="ui-fps">60 FPS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- MODAL (BUILD CATALOG / EVENTS / LORE CODEX / SERVER IA) -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card panel">
+      <div class="modal-head">
+        <h2 id="modal-title">Valdris</h2>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
