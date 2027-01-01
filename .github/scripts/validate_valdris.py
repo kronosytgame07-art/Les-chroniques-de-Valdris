@@ -101,7 +101,7 @@ def main():
     assert not duplicates, "Modules VALDRIS dupliqués: " + ", ".join(duplicates)
 
     node_check(app_script, "HTML autonome")
-    index_scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", index, re.I)
+    index_scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", index, re.I)
     for number, script in enumerate(index_scripts, 1):
         if script.strip():
             node_check(script, f"index.html inline script {number}")
