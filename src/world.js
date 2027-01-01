@@ -439,9 +439,9 @@ export function buildFantasyWorld(scene) {
   const terrainMat = new THREE.MeshStandardMaterial({
     map: colorMap,
     bumpMap,
-    bumpScale: 0.35,
+    bumpScale: 0.58,
     vertexColors: true,
-    roughness: 0.9,
+    roughness: 0.88,
     metalness: 0.04
   });
   const terrainMesh = new THREE.Mesh(geo, terrainMat);
@@ -663,6 +663,82 @@ export function buildFantasyWorld(scene) {
     const mz = Math.sin(ang) * dist;
     place('env_mountain', mx, mz, 14 + (a % 3) * 4.0, { rotY: ang, castShadow: false, isDecor: true });
   }
+
+  // 12. 3D STYLIZED GRASS/FLOWER SPRITES (InstancedMesh, 1 draw call for mobile speed!)
+  const gCan = document.createElement('canvas');
+  gCan.width = gCan.height = 128;
+  const gCtx = gCan.getContext('2d');
+  gCtx.clearRect(0, 0, 128, 128);
+  const bladeColors = ['#4ea832', '#64c43f', '#7fe055', '#429128'];
+  for (let b = 0; b < 14; b++) {
+    const bx = 22 + (b / 13) * 84;
+    const bh = 50 + (b % 3) * 20;
+    gCtx.strokeStyle = bladeColors[b % bladeColors.length];
+    gCtx.lineWidth = 7;
+    gCtx.lineCap = 'round';
+    gCtx.beginPath();
+    gCtx.moveTo(bx, 124);
+    gCtx.quadraticCurveTo(bx + (b % 2 === 0 ? -12 : 12), 124 - bh * 0.55, bx + (b % 2 === 0 ? -18 : 18), 124 - bh);
+    gCtx.stroke();
+  }
+  // Tiny Clash wildflowers on grass tufts
+  for (const [fx, fy, fc] of [[38, 66, '#fff394'], [66, 52, '#ffffff'], [92, 70, '#ffd4e5']]) {
+    gCtx.fillStyle = fc;
+    gCtx.beginPath(); gCtx.arc(fx, fy, 6, 0, Math.PI * 2); gCtx.fill();
+  }
+  const grassTex = new THREE.CanvasTexture(gCan);
+  grassTex.colorSpace = THREE.SRGBColorSpace;
+  const grassMat = new THREE.MeshBasicMaterial({
+    map: grassTex, alphaTest: 0.45, side: THREE.DoubleSide
+  });
+  const grassGeo = new THREE.PlaneGeometry(1.7, 1.35);
+  grassGeo.translate(0, 0.65, 0);
+  const tuftCount = 260;
+  const tuftInst = new THREE.InstancedMesh(grassGeo, grassMat, tuftCount);
+  const dummy = new THREE.Object3D();
+  let tIdx = 0;
+  for (let i = 0; i < 650 && tIdx < tuftCount; i++) {
+    const gx = (rand() - 0.5) * 270;
+    const gz = (rand() - 0.5) * 270;
+    if (isWaterAt(gx, gz)) continue;
+    if (Math.hypot(gx - p.x, gz - p.z) < 19) continue;
+    const bm = getDominantBiome(gx, gz);
+    if (bm.id === 'volcano' || bm.id === 'snow') continue;
+    dummy.position.set(gx, getTerrainHeight(gx, gz), gz);
+    dummy.rotation.set(0, rand() * Math.PI, 0);
+    const sc = 0.85 + rand() * 0.75;
+    dummy.scale.set(sc, sc, sc);
+    dummy.updateMatrix();
+    tuftInst.setMatrixAt(tIdx++, dummy.matrix);
+  }
+  tuftInst.count = tIdx;
+  tuftInst.instanceMatrix.needsUpdate = true;
+  scene.add(tuftInst);
+
+  // 13. 3D GLOW SPRITES (Campfires, Sanctuary Aura & Volcanic Ember Glow)
+  const glowCan = document.createElement('canvas');
+  glowCan.width = glowCan.height = 128;
+  const glCtx = glowCan.getContext('2d');
+  const grad = glCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 250, 210, 0.95)');
+  grad.addColorStop(0.35, 'rgba(255, 175, 70, 0.55)');
+  grad.addColorStop(1, 'rgba(255, 120, 30, 0)');
+  glCtx.fillStyle = grad;
+  glCtx.fillRect(0, 0, 128, 128);
+  const glowTex = new THREE.CanvasTexture(glowCan);
+  glowTex.colorSpace = THREE.SRGBColorSpace;
+
+  function addGlowSprite(x, z, yOff, scale, colorHex) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color: colorHex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    sp.position.set(x, getTerrainHeight(x, z) + yOff, z);
+    sp.scale.set(scale, scale, 1);
+    scene.add(sp);
+  }
+  campCoords.forEach(([cx, cz]) => addGlowSprite(cx, cz, 1.8, 5.2, 0xff8a30));
+  addGlowSprite(s.x, s.z, 5.5, 12.0, 0xffe28a);
+  addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 4.5, 22.0, 0xff5722);
 
   return {
     terrainMesh,
