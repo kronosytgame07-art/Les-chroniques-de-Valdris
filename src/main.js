@@ -9,6 +9,7 @@ import { PROLOGUE_DATA, LORE_CHAPTERS, TUTORIAL_STEPS } from './lore.js';
 import { CommanderSystem } from './commanders.js';
 import { openCommanderHub } from './commander_ui.js';
 import { SERVERS, VILLAGE_SKINS, PROFILE_AVATARS, loadMetaSave, persistMetaSave } from './meta.js';
+import { playSfx, setSfxEnabled, isSfxEnabled } from './sfx.js';
 
 const META = loadMetaSave();
 
@@ -1332,13 +1333,14 @@ function handleMapTap(clientX, clientY) {
     return;
   }
 
-  // 5. Tap on Rival AI / Player Village -> open Server Diplomacy or show Village info
+  // 5. Tap on Rival AI / Player Village -> open Server Diplomacy or Tactical Raid/Diplomacy Modal
   const hitAiCity = world.interactables.find((it) => it.kind === 'ai_city' && raycaster.intersectObject(it.obj, true).length > 0);
   if (hitAiCity) {
+    playSfx('click');
     if (hitAiCity.lordId === 'rival1' || hitAiCity.lordId === 'rival2') {
       openServerModal();
     } else {
-      showToast(`Village de joueur : ${hitAiCity.name}`, 'good');
+      openNpcVillageModal(hitAiCity);
     }
     return;
   }
@@ -1460,17 +1462,24 @@ document.getElementById('btn-lore').onclick = openLoreModal;
 document.getElementById('btn-online').onclick = openServerModal;
 document.getElementById('btn-main-menu').onclick = () => openMainMenu();
 document.getElementById('lord-badge').onclick = () => openProfileModal();
-document.getElementById('btn-village-toggle').onclick = () => setViewMode(STATE.viewMode === 'village' ? 'world' : 'village');
+document.getElementById('btn-village-toggle').onclick = () => {
+  playSfx('click');
+  setViewMode(STATE.viewMode === 'village' ? 'world' : 'village');
+};
 document.getElementById('btn-select-all').onclick = () => selectArmies(playerArmies, false);
 document.getElementById('btn-zoom-in').onclick = () => { CAM.targetDist = Math.max(14, CAM.targetDist - 10); };
 document.getElementById('btn-zoom-out').onclick = () => { CAM.targetDist = Math.min(185, CAM.targetDist + 10); };
 document.getElementById('btn-rot').onclick = () => { CAM.targetYaw += Math.PI * 0.25; };
 
 document.getElementById('btn-attack-big').onclick = () => {
+  playSfx('sword');
   if (STATE.viewMode === 'village') setViewMode('world');
   orderNearestAttack();
 };
-document.getElementById('btn-shop-hud').onclick = () => openShopModal();
+document.getElementById('btn-shop-hud').onclick = () => {
+  playSfx('coin');
+  openShopModal();
+};
 document.getElementById('btn-toggle-armies').onclick = () => {
   const lp = document.getElementById('legion-panel');
   const wb = document.getElementById('world-action-bar');
@@ -2061,6 +2070,55 @@ function openShopModal() {
   });
 }
 
+function openNpcVillageModal(city) {
+  const v = PLAYER_VILLAGES.find((pv) => pv.id === city.lordId) || { name: city.name, x: 0, z: 0 };
+  const garrison = 1200 + (Math.abs(v.x * 7 + v.z * 11) % 2400);
+  const myTroops = playerArmies.reduce((s, a) => s + (a.alive ? Math.round(a.troops) : 0), 0);
+  openModal(`Cité : ${v.name}`, `
+    <div class="sub-card">
+      <strong>Coordonnées : [X:${v.x}, Z:${v.z}]</strong>
+      <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px">
+        Garnison estimée : <strong>${garrison.toLocaleString('fr-FR')} troupes</strong> · Vos forces : <strong style="color:#43cc7e">${myTroops.toLocaleString('fr-FR')}</strong>
+      </div>
+    </div>
+    <div class="sub-card" style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn btn-primary" id="npc-raid-btn">Piller le Village</button>
+      <button class="btn btn-success" id="npc-ally-btn">Pacte d'Alliance (-200 Or)</button>
+      <button class="btn btn-ghost" id="npc-march-btn">Y marcher</button>
+    </div>
+  `);
+  document.getElementById('npc-raid-btn').onclick = () => {
+    closeModal();
+    if (myTroops >= garrison * 0.75) {
+      playSfx('sword');
+      STATE.resources.gold += 350;
+      STATE.resources.wood += 300;
+      STATE.resources.food += 300;
+      STATE.resources.gems += 30;
+      STATE.stats.armiesDefeated++;
+      vfx.spawnRing(v.x, getTerrainHeight(v.x, v.z), v.z, 0xef5350, 7.0, 0.75);
+      showToast(`Raid victorieux sur ${v.name} ! +350 Or, +300 Bois/Nourr., +30 Gemmes`, 'good');
+      updateQuestsUI();
+    } else {
+      showToast(`Garnison trop forte (${garrison} troupes). Formez plus de troupes !`, 'warn');
+    }
+  };
+  document.getElementById('npc-ally-btn').onclick = () => {
+    if (STATE.resources.gold < 200) { showToast('Or insuffisant (200 Or requis).', 'warn'); return; }
+    STATE.resources.gold -= 200;
+    STATE.resources.mana += 120;
+    playSfx('coin');
+    closeModal();
+    showToast(`Pacte signé avec ${v.name} ! +120 Mana & Commerce ouvert.`, 'good');
+  };
+  document.getElementById('npc-march-btn').onclick = () => {
+    closeModal();
+    playSfx('horn');
+    CAM.freePan.set(v.x, 1.5, v.z);
+    if (selectedArmies[0]) selectedArmies[0].orderMove(v.x + 8, v.z);
+  };
+}
+
 function openOptionsModal() {
   openModal('⚙ Options du Jeu', `
     <div class="sub-card">
@@ -2069,6 +2127,10 @@ function openOptionsModal() {
         <button class="btn ${META.options.quality === 'mobile' ? 'btn-success' : 'btn-ghost'}" id="opt-q-mob">📱 Mobile Fluide</button>
         <button class="btn ${META.options.quality === 'high' ? 'btn-success' : 'btn-ghost'}" id="opt-q-high">🖥 Haute Qualité</button>
       </div>
+    </div>
+    <div class="sub-card" style="display:flex; justify-content:space-between; align-items:center">
+      <strong>Effets Sonores (SFX)</strong>
+      <button class="btn ${isSfxEnabled() ? 'btn-success' : 'btn-ghost'}" id="opt-sfx">${isSfxEnabled() ? 'Activés' : 'Coupés'}</button>
     </div>
     <div class="sub-card" style="display:flex; justify-content:space-between; align-items:center">
       <strong>Ombres Dynamiques 3D</strong>
@@ -2085,6 +2147,9 @@ function openOptionsModal() {
   };
   document.getElementById('opt-q-high').onclick = () => {
     META.options.quality = 'high'; persistMetaSave(META); applyMetaVisuals(); openOptionsModal();
+  };
+  document.getElementById('opt-sfx').onclick = () => {
+    setSfxEnabled(!isSfxEnabled()); playSfx('click'); openOptionsModal();
   };
   document.getElementById('opt-shadows').onclick = () => {
     META.options.shadows = !META.options.shadows; persistMetaSave(META); applyMetaVisuals(); openOptionsModal();

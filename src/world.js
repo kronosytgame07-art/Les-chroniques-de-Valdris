@@ -474,14 +474,14 @@ export function buildFantasyWorld(scene) {
   const decorObjects = [];
   const villageLods = [];
 
-  // 1. Vibrant Clash of Clans Sunny Warm 3-Point Daylight & Sky
-  scene.background = new THREE.Color(0x5ec2ff);
-  scene.fog = new THREE.FogExp2(0x74cbff, 0.00075);
+  // 1. Dead Cells-Inspired Moody Atmospheric Daylight & Warm Torch Contrast
+  scene.background = new THREE.Color(0x28476b);
+  scene.fog = new THREE.FogExp2(0x2f547a, 0.00085);
 
-  const hemi = new THREE.HemisphereLight(0xfff4d4, 0x56962a, 1.65);
+  const hemi = new THREE.HemisphereLight(0xc2e2ff, 0x1d382c, 1.45);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xffe9a8, 3.15);
+  const sun = new THREE.DirectionalLight(0xffdca0, 2.95);
   sun.position.set(-40, 78, 130);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -495,7 +495,7 @@ export function buildFantasyWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const rimLight = new THREE.DirectionalLight(0xffd77a, 0.98);
+  const rimLight = new THREE.DirectionalLight(0x74c7ff, 0.95);
   rimLight.position.set(-140, 68, -120);
   scene.add(rimLight);
 
@@ -507,7 +507,7 @@ export function buildFantasyWorld(scene) {
   sancLight.position.set(KINGDOM_LOCATIONS.sanctuary.x, 5.5, KINGDOM_LOCATIONS.sanctuary.z);
   scene.add(sancLight);
 
-  // 2. 680x680 PBR Procedural 5-Biome Terrain with Warm Saturated Clash Transitions
+  // 2. 680x680 PBR Procedural 5-Biome Terrain (Rich Dead Cells Dark-Fantasy Palette)
   const segs = 176;
   const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, segs, segs);
   geo.rotateX(-Math.PI / 2);
@@ -515,13 +515,13 @@ export function buildFantasyWorld(scene) {
   const colors = new Float32Array(pos.count * 3);
   const cTmp = new THREE.Color();
 
-  const cForest  = new THREE.Color(0x59c238);
-  const cDesert  = new THREE.Color(0xf7c954);
-  const cSnow    = new THREE.Color(0xf0f8ff);
-  const cSwamp   = new THREE.Color(0x4b7840);
-  const cVolcano = new THREE.Color(0x54332f);
-  const cRoad    = new THREE.Color(0xe3cf9e);
-  const cBank    = new THREE.Color(0xe6cd8e);
+  const cForest  = new THREE.Color(0x2e7544);
+  const cDesert  = new THREE.Color(0xc48e3b);
+  const cSnow    = new THREE.Color(0xc9dced);
+  const cSwamp   = new THREE.Color(0x2d4a3a);
+  const cVolcano = new THREE.Color(0x3a2426);
+  const cRoad    = new THREE.Color(0x9a8f84);
+  const cBank    = new THREE.Color(0xa69470);
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
