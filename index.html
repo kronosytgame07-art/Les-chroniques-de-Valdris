@@ -31,7 +31,8 @@
         ['x:18,z:-18','x:150,z:-150'],
         ['x:26,z:-18,troops:7600','x:160,z:-140,troops:7600'],
         ['x:-43,z:8,troops:9200','x:-160,z:130,troops:9200'],
-        ['x:-32,z:-42,troops:14000','x:-160,z:-130,troops:14000'],\n        ['const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name','const safePoint=valdrisFindSafeWorldPoint(e.x,e.z);const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name'],\n        ['x:e.x,z:e.z','x:safePoint.x,z:safePoint.z']
+        ['x:-32,z:-42,troops:14000','x:-160,z:-130,troops:14000'],
+        ['const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name','const safePoint=valdrisFindSafeWorldPoint(e.x,e.z);const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name'],\n        ['x:e.x,z:e.z','x:safePoint.x,z:safePoint.z']
       ];
       fetch(gameUrl).then(response => {
         if (!response.ok) throw new Error('Impossible de charger le jeu (' + response.status + ')');
