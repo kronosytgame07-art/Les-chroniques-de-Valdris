@@ -110,9 +110,19 @@ export class Army {
     this.waterBlockedNotified = false;
     this.patrolTarget = this.home.clone();
 
-    // 3D Root Group & Selection Ring
+    // 3D Root Group & Selection Ring (Clash-style larger, bolder troops!)
     this.group = new THREE.Group();
+    this.group.scale.setScalar(this.isBoss ? 1.18 : 1.26);
     this.scene.add(this.group);
+
+    // Grounded contact shadow disc under every army formation
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(this.isBoss ? 4.4 : 2.6, 20),
+      new THREE.MeshBasicMaterial({ color: 0x101c0a, transparent: true, opacity: 0.34, depthWrite: false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.08;
+    this.group.add(shadowDisc);
 
     // 3D Wooden Boat / Transport Raft (shown when crossing water with Alliance Boat Tech!)
     this.boatMesh = null;
