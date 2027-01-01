@@ -664,8 +664,9 @@ html, body {
   .clash-big-btn { width: 68px; height: 56px; border-radius: 14px; }
   .cbb-icon svg { width: 20px; height: 20px; }
   .cbb-lbl { font-size: 9px; }
-  .village-orb-btn { width: 50px; height: 50px; }
-  .vob-lbl { font-size: 8.5px; }
+  .village-orb-btn { width: 52px; height: 52px; gap: 1px; padding: 2px 0; }
+  .vob-icon svg { width: 18px; height: 18px; }
+  .vob-lbl { font-size: 8px; line-height: 1; }
   .chat-widget.collapsed { display: none; }
   .chat-widget { width: 185px; }
 

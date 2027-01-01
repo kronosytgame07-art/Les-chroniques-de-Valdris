@@ -90,14 +90,14 @@ const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerH
 
 // Closer Clash of Clans isometric camera angle!
 const CAM = {
-  yaw: 0.785,
-  targetYaw: 0.785,
+  yaw: 0.48,
+  targetYaw: 0.48,
   pitch: 0.88,
   targetPitch: 0.88,
-  dist: 27,
-  targetDist: 27,
-  target: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 6, 1.5, KINGDOM_LOCATIONS.player.z + 2),
-  freePan: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 6, 1.5, KINGDOM_LOCATIONS.player.z + 2),
+  dist: 24,
+  targetDist: 24,
+  target: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 11, 1.5, KINGDOM_LOCATIONS.player.z),
+  freePan: new THREE.Vector3(KINGDOM_LOCATIONS.player.x + 11, 1.5, KINGDOM_LOCATIONS.player.z),
   dragging: false, dragMoved: false, lastX: 0, lastY: 0,
   pinchDist: 0
 };

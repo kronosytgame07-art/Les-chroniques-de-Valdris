@@ -885,11 +885,15 @@ export function buildFantasyWorld(scene) {
   }
   campCoords.forEach(([cx, cz]) => addGlowSprite(cx, cz, 1.8, 5.2, 0xff8a30));
   addGlowSprite(s.x, s.z, 5.5, 14.0, 0xffe28a);
-  addGlowSprite(p.x + 16, p.z, 6.0, 18.0, 0xfff0b3);
+  addGlowSprite(p.x + 17, p.z, 5.5, 16.0, 0xfff0b3);
   BRIDGES.forEach((b) => addGlowSprite(b.x, b.z, 5.0, 15.0, 0xfff2c2));
   addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 5.2, 28.0, 0xff5722);
 
-  // 14. DQ3 HD-2D CIRCULAR STONE PLAZAS (Valdris Gate & Sanctuary)
+  // 14. DQ3 HD-2D CIRCULAR STONE PLAZAS + PILLARS, WOODEN FENCES & LUSH BUSHES
+  const stonePillarMat = new THREE.MeshStandardMaterial({ color: 0xb5ab98, roughness: 0.85 });
+  const fenceWoodMat = new THREE.MeshStandardMaterial({ color: 0x8a5226, roughness: 0.82 });
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x56bd36, roughness: 0.78 });
+
   function addStonePlaza(px, pz, radius) {
     const py = getTerrainHeight(px, pz);
     const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd6ccb4, roughness: 0.85, metalness: 0.04 });
@@ -902,9 +906,71 @@ export function buildFantasyWorld(scene) {
     inner.rotation.x = -Math.PI / 2;
     inner.position.set(px, py + 0.15, pz);
     scene.add(inner);
+
+    // 4 Carved Stone Pillars flanking the plaza
+    for (const [ox, oz] of [[-radius - 0.8, -2.8], [-radius - 0.8, 2.8], [radius + 0.8, -2.8], [radius + 0.8, 2.8]]) {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.9), stonePillarMat);
+      pil.position.set(px + ox, py + 1.2, pz + oz);
+      pil.castShadow = true;
+      pil.receiveShadow = true;
+      scene.add(pil);
+    }
   }
-  addStonePlaza(p.x + 17, p.z, 5.8);
+  addStonePlaza(p.x + 17, p.z, 5.6);
   addStonePlaza(s.x, s.z, 8.2);
+
+  // Wooden Fences & Lush Bushes framing Valdris Plaza (DQ3 HD-2D look!)
+  function addFenceRow(x1, z1, x2, z2) {
+    const py = getTerrainHeight(x1, z1);
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const ang = Math.atan2(x2 - x1, z2 - z1);
+    const fg = new THREE.Group();
+    fg.position.set((x1 + x2) / 2, py, (z1 + z2) / 2);
+    fg.rotation.y = ang;
+    for (const ry of [0.45, 0.95]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, len), fenceWoodMat);
+      rail.position.y = ry;
+      fg.add(rail);
+    }
+    const posts = Math.max(2, Math.round(len / 1.8));
+    for (let i = 0; i < posts; i++) {
+      const pz = -len / 2 + (i / (posts - 1)) * len;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.25, 0.24), fenceWoodMat);
+      post.position.set(0, 0.62, pz);
+      fg.add(post);
+    }
+    scene.add(fg);
+  }
+  addFenceRow(p.x + 9, p.z + 7.5, p.x + 16, p.z + 7.5);
+  addFenceRow(p.x + 9, p.z - 7.5, p.x + 16, p.z - 7.5);
+
+  function addBushCluster(bx, bz, scale = 1.0) {
+    const by = getTerrainHeight(bx, bz);
+    const bg = new THREE.Group();
+    bg.position.set(bx, by, bz);
+    for (const [ox, oy, oz, r] of [[0, 0.55, 0, 0.85], [-0.55, 0.42, 0.3, 0.62], [0.55, 0.45, -0.25, 0.66]]) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r * scale, 1), bushMat);
+      m.position.set(ox * scale, oy * scale, oz * scale);
+      m.castShadow = true;
+      bg.add(m);
+    }
+    scene.add(bg);
+  }
+  for (const [bx, bz] of [
+    [p.x + 11, p.z + 9], [p.x + 23, p.z + 8], [p.x + 11, p.z - 9], [p.x + 23, p.z - 8],
+    [p.x + 27, p.z + 4], [p.x + 27, p.z - 4]
+  ]) {
+    addBushCluster(bx, bz, 0.95);
+  }
+  // Framing HD-2D trees around Valdris clearing
+  for (const [tx, tz, kind, h] of [
+    [p.x + 7, p.z + 12, 'env_tree_oak', 7.2],
+    [p.x + 26, p.z + 11, 'env_tree_oak', 6.8],
+    [p.x + 8, p.z - 12, 'env_tree_pine1', 7.4],
+    [p.x + 27, p.z - 11, 'env_tree_oak', 7.0]
+  ]) {
+    place(kind, tx, tz, h, { castShadow: false, isDecor: true });
+  }
 
   // 15. TWINKLING HD-2D WATER SPARKLES
   const spPos = [];

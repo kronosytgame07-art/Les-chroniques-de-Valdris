@@ -128,6 +128,7 @@ export function getModelInfo(name) {
 function resolvePixelSpriteKey(name) {
   if (name === 'Dragon') return 'mob_dragon';
   if (name === 'Bat') return 'mob_behemoth_swamp';
+  if (name === 'event_mammoth') return 'mob_mammoth';
   if (name === 'hero_paladin') return 'hero_aldric';
   if (name === 'enemy_goblin') return 'unit_barbarian';
   if (name === 'horse_white' || name === 'horse_brown') return 'cavalry';
