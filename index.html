@@ -4,104 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d1620">
-  <title>Chroniques de Valdris</title>
-  <!-- Formation depuis les bâtiments militaires et progression HDV -->
+  <title>Chroniques de Valdris — Stratégie Mobile 3D</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#0d1620; }
-    body { position:fixed; inset:0; }
-    #game { display:block; width:100%; height:100%; height:100dvh; border:0; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #0d1620; }
+    body { position: fixed; inset: 0; }
+    #game { display: block; width: 100%; height: 100%; height: 100dvh; border: 0; }
   </style>
 </head>
 <body>
-  <iframe id="game" title="Chroniques de Valdris" allow="fullscreen; gamepad" allowfullscreen></iframe>
-
-  <script>
-    (() => {
-      const frame = document.getElementById('game');
-      const gameUrl = new URL('chroniques_de_valdris_3d.html', document.baseURI);
-      const edits = [
-        ['const yn=1280,ja=yn/2;', 'const yn=1280,ja=yn/2;\nconst VALDRIS_VILLAGE_SITES=[{id:"player",x:-34,z:32},{id:"rival1",x:40,z:30},{id:"rival2",x:-38,z:-34}];\nconst VALDRIS_VILLAGE_MIN_SPACING=58,VALDRIS_VILLAGE_OBJECT_CLEARANCE=34;\nfunction valdrisCanPlaceVillage(x,z,ignoreId=null){return Number.isFinite(x)&&Number.isFinite(z)&&VALDRIS_VILLAGE_SITES.every(site=>site.id===ignoreId||Math.hypot(x-site.x,z-site.z)>=VALDRIS_VILLAGE_MIN_SPACING)}\nfunction valdrisRegisterVillageSite(id,x,z){if(!id||!valdrisCanPlaceVillage(x,z))return false;VALDRIS_VILLAGE_SITES.push({id,x,z});return true}\nfunction valdrisIsClearOfVillages(x,z,clearance=VALDRIS_VILLAGE_OBJECT_CLEARANCE){return VALDRIS_VILLAGE_SITES.every(site=>Math.hypot(x-site.x,z-site.z)>=clearance)}\nif(VALDRIS_VILLAGE_SITES.some((site,index)=>VALDRIS_VILLAGE_SITES.slice(index+1).some(other=>Math.hypot(site.x-other.x,site.z-other.z)<VALDRIS_VILLAGE_MIN_SPACING)))throw new Error("Villages Valdris trop proches");\nfunction valdrisFindSafeWorldPoint(x,z,clearance=VALDRIS_VILLAGE_OBJECT_CLEARANCE){if(valdrisIsClearOfVillages(x,z,clearance))return{x,z};for(let ring=1;ring<=24;ring++)for(let step=0;step<16;step++){const angle=step*Math.PI/8,nx=x+Math.cos(angle)*ring*14,nz=z+Math.sin(angle)*ring*14;if(valdrisIsClearOfVillages(nx,nz,clearance)&&!valdrisIsWater(nx,nz))return{x:nx,z:nz}}return{x:240,z:240}}'],
-        ['Ka(s,-34,32,13.5,2454744,"east");const x=12986408;Ka(s,210,160,4,x,"west"),R("bld_wonder",210,160,8.6,{tintMainHex:x,rotY:-Math.PI*.65,interact:{kind:"ai_city",lordId:"rival1",name:"Bastion de Baron Malakor [DRK]"}});const T=14261030;Ka(s,-210,-170,4,T,"east"),R("bld_wonder",-210,-170,8.6,{tintMainHex:T,rotY:Math.PI*.15,interact:{kind:"ai_city",lordId:"rival2",name:"Cité de Dame Morwenna [ARC]"}}),R("bld_sanctuary",-6,-4,8,{tintMainHex:15777354,rotY:.25,castShadow:!1});',
-         'R("bld_wonder",-34,32,8.6,{tintMainHex:2454744,rotY:-Math.PI*.65});const x=12986408;R("bld_wonder",210,160,8.6,{tintMainHex:x,rotY:-Math.PI*.65,interact:{kind:"ai_city",lordId:"rival1",name:"Bastion de Baron Malakor [DRK]"}});const T=14261030;R("bld_wonder",-210,-170,8.6,{tintMainHex:T,rotY:Math.PI*.15,interact:{kind:"ai_city",lordId:"rival2",name:"Cité de Dame Morwenna [ARC]"}}),R("bld_sanctuary",-6,-4,8,{tintMainHex:15777354,rotY:.25,castShadow:!1});'],
-        ['x:-20,z:14','x:-130,z:100'],
-        ['x:18,z:20','x:145,z:100'],
-        ['x:-25,z:6','x:-140,z:160'],
-        ['x:-18,z:-20','x:-150,z:-110'],
-        ['x:18,z:-18','x:150,z:-150'],
-        ['x:26,z:-18,troops:7600','x:160,z:-140,troops:7600'],
-        ['x:-43,z:8,troops:9200','x:-160,z:130,troops:9200'],
-        ['x:-32,z:-42,troops:14000','x:-160,z:-130,troops:14000'],
-        ['const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name','const safePoint=valdrisFindSafeWorldPoint(e.x,e.z);const army=new Ui(wn,Ht,Di,{id:"valdris_event_"+eventIndex,name:e.name'],
-        ['x:e.x,z:e.z','x:safePoint.x,z:safePoint.z'],
-        ["const army=new Ui(wn,Ht,Di,{id,name:\"Armée de \"+cmd.name,commanderName:cmd.name+\" \"+cmd.stars+\"★\",commanderId:cmdId,faction:\"player\",unitType:main===\"spearmen\"||main===\"crossbowmen\"?\"infantry\":main,badge:\"⚔\",color:tint,hex,tintHex:tint,maxTroops:v.total,atkPerSec:Math.round(active.reduce((sum,[k,n])=>sum+n*troops[k].atk,0)/v.total),range:Math.max(...active.map(([k])=>troops[k].range)),speed:Math.min(...active.map(([k])=>troops[k].speed)),ultName:cmd.skills[0].name,x,z,composition:v.comp});army.troops=v.total;army.home.set(x,Ut(x,z),z);Pe.push(army);cn.push(army);ft.assignments[id]={primary:cmdId,secondary:null};O.stats.troopsTrained+=v.total;un([army],true);Z.freePan.set(x,1.5,z);Ge(army.name+\" est prête : \"+v.total.toLocaleString(\"fr-FR\")+\" soldats sous le commandement de \"+cmd.name+\".\",\"good\");yi();lr();$t()","const key=\"valdris-military-reserve-v1\";let reserve={};try{reserve=JSON.parse(localStorage.getItem(key)||\"{}\")}catch(e){}Object.entries(v.comp).forEach(([k,n])=>reserve[k]=(reserve[k]||0)+n);localStorage.setItem(key,JSON.stringify(reserve));O.stats.troopsTrained+=v.total;btn.disabled=false;btn.textContent=\"🏰 Réserve prête · \"+Object.values(reserve).reduce((a,b)=>a+b,0).toLocaleString(\"fr-FR\")+\" soldats\";btn.onclick=()=>{const comp={...reserve},total=Object.values(comp).reduce((a,b)=>a+b,0);if(!total)return;const kinds=Object.entries(comp).filter(([,n])=>n>0),mainKind=kinds.sort((a,b)=>b[1]-a[1])[0][0],hex=cmd.color||\"#d6b36a\",tint=parseInt(hex.slice(1),16),armyId=\"valdris_army_\"+Math.floor(O.time)+\"_\"+Pe.length,army=new Ui(wn,Ht,Di,{id:armyId,name:\"Armée de \"+cmd.name,commanderName:cmd.name+\" \"+cmd.stars+\"★\",commanderId:cmdId,faction:\"player\",unitType:mainKind===\"spearmen\"||mainKind===\"crossbowmen\"?\"infantry\":mainKind,badge:\"⚔\",color:tint,hex,tintHex:tint,maxTroops:total,atkPerSec:Math.round(kinds.reduce((sum,[k,n])=>sum+n*troops[k].atk,0)/total),range:Math.max(...kinds.map(([k])=>troops[k].range)),speed:Math.min(...kinds.map(([k])=>troops[k].speed)),ultName:cmd.skills[0].name,x,z,composition:comp});army.troops=total;army.home.set(x,Ut(x,z),z);Pe.push(army);cn.push(army);ft.assignments[armyId]={primary:cmdId,secondary:null};localStorage.removeItem(key);btn.disabled=true;btn.textContent=\"Réserve déployée\";un([army],true);Z.freePan.set(x,1.5,z);Ge(army.name+\" déployée depuis la réserve : \"+total.toLocaleString(\"fr-FR\")+\" soldats.\",\"good\");yi();lr();$t()};Ge(\"🏰 \"+v.total.toLocaleString(\"fr-FR\")+\" soldats ajoutés à la réserve militaire. Ils restent invisibles jusqu’au déploiement.\",\"good\");yi();lr()"]
-        ["  const oldUd=ud;","  window.valdrisOpenFormation=openFormation;\n  const oldUd=ud;"],
-      ];
-      fetch(gameUrl).then(response => {
-        if (!response.ok) throw new Error('Impossible de charger le jeu (' + response.status + ')');
-        return response.text();
-      }).then(html => {
-        for (const [before, after] of edits) {
-          if (!html.includes(before)) throw new Error('Version du jeu inattendue : règle de village introuvable.');
-          html = html.replace(before, after);
-        }
-        html = html.replace(/<head(\s[^>]*)?>/i, head => head + '<base href="' + new URL('.', gameUrl).href + '">');
-        return fetch(new URL('valdris_progression_rules.js', gameUrl)).then(response => {
-          if (!response.ok) throw new Error('Impossible de charger les règles de progression (' + response.status + ')');
-          return response.text();
-        }).then(rules => {
-          const moduleMarker = html.indexOf('type="module"');
-          const moduleOpen = html.lastIndexOf(String.fromCharCode(60) + 'script', moduleMarker);
-          const moduleClose = html.indexOf(String.fromCharCode(60) + '/script>', moduleMarker);
-          if (moduleMarker < 0 || moduleOpen < 0 || moduleClose < 0) throw new Error('Script principal du jeu introuvable.');
-          html = html.slice(0, moduleClose) + '\n' + rules + '\n' + html.slice(moduleClose);
-          frame.src = URL.createObjectURL(new Blob([html], {type:'text/html'}));
-        });
-      }).catch(error => {
-        console.error('Valdris village rules:', error);
-        frame.src = gameUrl.href;
-      });
-    })();
-  </script>
-  <style>
-    #valdris-music-toggle{position:fixed;z-index:10;right:12px;top:12px;width:42px;height:42px;border:1px solid #c69b52;border-radius:11px;background:#0d1723ed;color:#f5d58b;font-size:20px;box-shadow:0 4px 14px #0008;cursor:pointer}
-    #valdris-music-box{position:fixed;z-index:11;right:12px;top:62px;width:min(270px,calc(100vw - 24px));padding:12px;background:#0d1723f5;color:#f5e8c8;border:1px solid #c69b52;border-radius:12px;box-shadow:0 8px 26px #0009;font:12px/1.4 system-ui,sans-serif}
-    #valdris-music-box[hidden]{display:none}
-    #valdris-music-box header{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:9px}
-    #valdris-music-box select,#valdris-music-box button{background:#1b2c40;color:#f8edcf;border:1px solid #8e7548;border-radius:7px;padding:8px;font:inherit}
-    #valdris-music-box select{width:100%;margin-bottom:9px}
-    #valdris-music-box .music-controls{display:flex;align-items:center;gap:8px}
-    #valdris-music-box input{flex:1;min-width:0;accent-color:#d8ad60}
-    @media(max-width:620px){#valdris-music-toggle{top:8px;right:8px;width:36px;height:36px}#valdris-music-box{top:50px;right:8px}}
-  </style>
-  <button id="valdris-music-toggle" type="button" aria-label="Musique" aria-expanded="false" title="Musique">♫</button>
-  <section id="valdris-music-box" hidden aria-label="Réglages musicaux">
-    <header><span>♫ MUSIQUE DE VALDRIS</span><button id="valdris-music-close" type="button" aria-label="Fermer">✕</button></header>
-    <select id="valdris-music-track" aria-label="Choisir une musique">
-      <option value="Ashes%20of%20the%20Forest.mp3">Ashes of the Forest · Exploration</option>
-      <option value="Ashes%20of%20the%20Fallen%20Kingdom.mp3">Ashes of the Fallen Kingdom · Épique</option>
-      <option value="Ruinas%20Olvidadas.mp3">Ruinas Olvidadas · Ruines</option>
-    </select>
-    <div class="music-controls"><button id="valdris-music-play" type="button">▶ Écouter</button><label for="valdris-music-volume">Volume</label><input id="valdris-music-volume" type="range" min="0" max="100" value="35"></div>
-    <audio id="valdris-music-audio" preload="none" loop></audio>
-  </section>
-  <script>
-    (() => {
-      const $ = id => document.getElementById(id);
-      const toggle=$('valdris-music-toggle'), box=$('valdris-music-box');
-      const track=$('valdris-music-track'), audio=$('valdris-music-audio');
-      const play=$('valdris-music-play'), volume=$('valdris-music-volume');
-      const setTrack=()=>{const url=new URL(track.value,document.baseURI).href;if(audio.src!==url)audio.src=url;};
-      toggle.addEventListener('click',()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));});
-      $('valdris-music-close').addEventListener('click',()=>{box.hidden=true;toggle.setAttribute('aria-expanded','false');});
-      play.addEventListener('click',async()=>{if(audio.paused){setTrack();try{await audio.play();}catch(e){play.textContent='▶ Réessayer';}}else audio.pause();});
-      track.addEventListener('change',()=>{const playing=!audio.paused;setTrack();if(playing)audio.play().catch(()=>{});});
-      volume.addEventListener('input',()=>audio.volume=Number(volume.value)/100);
-      audio.volume=.35;
-      audio.addEventListener('play',()=>play.textContent='Ⅱ Pause');
-      audio.addEventListener('pause',()=>play.textContent='▶ Écouter');
-    })();
-  </script>
+  <iframe id="game" src="chroniques_de_valdris_3d.html" title="Chroniques de Valdris" allow="fullscreen; gamepad" allowfullscreen></iframe>
 </body>
 </html>
