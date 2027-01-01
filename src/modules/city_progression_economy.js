@@ -48,8 +48,8 @@
     this.wallLevel=(this.wallLevel||1)+1;this._buildFlatSquareFloorAndGrid();this.gridLines.visible=!!this.villageMode;this.rebuildWalls();return true;
   };
   const oldMode=pv.prototype.setVillageMode;
-  pv.prototype.setVillageMode=function(v,cb){oldMode.call(this,v,cb);if(this.wallGroup)this.wallGroup.visible=!!v};
-  const oldInit=Sv;Sv=function(){oldInit();Ee.wallLevel=1;Ee.rebuildWalls()};
+  pv.prototype.setVillageMode=function(v,cb){oldMode.call(this,v,cb);this.buildings.forEach(b=>{if(b.obj)b.obj.visible=!!v});[this.floorMesh,this.gridPlane,this.gridLines,this.wallGroup].forEach(o=>{if(o)o.visible=!!v})};
+  const oldInit=Sv;Sv=function(){oldInit();Ee.wallLevel=1;Ee.rebuildWalls();Ee.setVillageMode(false)};
   ki=function(b){
     if(!b)return;O.selectedBuilding=b;const c=Ee.getUpgradeCost(b),n=b.type==="citadel"?b.lvl+1:null,u=n?Object.values(El).filter(x=>x.unlockLevel===n).map(x=>x.name):[];
     document.getElementById("vh-bld-title").textContent=b.icon+" "+b.name+" · Niv."+b.lvl+"/"+b.maxLvl+" ("+b.wCells+"×"+b.dCells+")";
