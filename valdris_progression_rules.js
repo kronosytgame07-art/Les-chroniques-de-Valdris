@@ -67,5 +67,17 @@
    const scale=1+Math.sin(pulse*.8)*.055;building.modelGroup.scale.set(scale,scale,scale);
   },160);
  },true);
+ const oldBuildingSelect=ki;
+ ki=function(building){
+  oldBuildingSelect(building);
+  const military=["barracks","archery","stables","blacksmith","crossbow_range","mage_tower"];
+  const anchor=document.getElementById("vact-upgrade");
+  if(!anchor)return;
+  let train=document.getElementById("vact-train-army");
+  if(!train){train=document.createElement("button");train.id="vact-train-army";train.className=anchor.className;train.style.marginTop="6px";train.style.width="100%";anchor.insertAdjacentElement("afterend",train)}
+  train.textContent="⚔ Former des troupes";
+  train.hidden=!military.includes(building.type);
+  train.onclick=()=>{if(typeof window.valdrisOpenFormation==="function")window.valdrisOpenFormation(building.x,building.z);else Ge("Le centre de formation n’est pas encore prêt.","warn")};
+ };
  window.ValdrisProgressionRules={buildingCaps:caps,technologyRequirements:techReq,reserveKey:"valdris-military-reserve-v1"};
 }catch(error){console.error("Valdris progression rules",error)}})();
