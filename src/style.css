@@ -681,3 +681,13 @@ html, body {
   .minimap-foot { font-size: 8.5px; }
   .tt-grid { grid-template-columns: 1fr; }
 }
+
+/* HD-2D CINEMATIC ATMOSPHERIC VIGNETTE */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(8, 12, 22, 0.34) 100%);
+}

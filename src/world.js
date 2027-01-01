@@ -282,7 +282,7 @@ export function getWalkableHeight(x, z) {
 }
 
 function createTerrainTextures() {
-  const size = 64;
+  const size = 256;
   const colC = document.createElement('canvas');
   colC.width = colC.height = size;
   const ctx = colC.getContext('2d');
@@ -297,63 +297,52 @@ function createTerrainTextures() {
 
   let seed = 1337;
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  // Pixel-art dithering & grass/stone speckles
-  for (let y = 0; y < size; y += 2) {
-    for (let x = 0; x < size; x += 2) {
-      const r = rand();
-      const v = r > 0.72 ? 248 : (r < 0.25 ? 196 : 224);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
-      ctx.fillRect(x, y, 2, 2);
+  for (let i = 0; i < 4200; i++) {
+    const x = rand() * size, y = rand() * size;
+    const r = 1 + rand() * 3.0;
+    const v = Math.floor(204 + rand() * 50);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, r, r);
 
-      const bv = r > 0.72 ? 175 : (r < 0.25 ? 95 : 132);
-      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-      bCtx.fillRect(x, y, 2, 2);
-    }
+    const bv = Math.floor(85 + rand() * 98);
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.fillRect(x, y, r, r);
   }
-  for (let i = 0; i < 90; i++) {
-    const x = Math.floor(rand() * 32) * 2, y = Math.floor(rand() * 32) * 2;
-    ctx.fillStyle = rand() > 0.5 ? '#ffffff' : '#b8b8b8';
-    ctx.fillRect(x, y, 2, 4);
+  for (let i = 0; i < 1100; i++) {
+    const x = rand() * size, y = rand() * size;
+    ctx.strokeStyle = rand() > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(115,125,115,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand() - 0.5) * 5, y - 4 - rand() * 5); ctx.stroke();
   }
 
   const colorMap = new THREE.CanvasTexture(colC);
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(110, 110);
-  colorMap.magFilter = THREE.NearestFilter;
-  colorMap.minFilter = THREE.NearestFilter;
-  colorMap.generateMipmaps = false;
+  colorMap.repeat.set(92, 92);
   colorMap.colorSpace = THREE.SRGBColorSpace;
 
   const bumpMap = new THREE.CanvasTexture(bumpC);
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(110, 110);
-  bumpMap.magFilter = THREE.NearestFilter;
-  bumpMap.minFilter = THREE.NearestFilter;
-  bumpMap.generateMipmaps = false;
+  bumpMap.repeat.set(92, 92);
 
   return { colorMap, bumpMap };
 }
 
 function createWaterTexture() {
-  const size = 64;
+  const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#24b5e8';
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 72; i++) {
-    const x = Math.floor(Math.random() * 32) * 2;
-    const y = Math.floor(Math.random() * 32) * 2;
-    const w = (2 + Math.floor(Math.random() * 5)) * 2;
-    ctx.fillStyle = i % 3 === 0 ? '#a8f0ff' : '#1888bd';
-    ctx.fillRect(x, y, w, 2);
+  for (let i = 0; i < 320; i++) {
+    const x = Math.random() * size, y = Math.random() * size;
+    const w = 12 + Math.random() * 28;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(230,252,255,0.48)' : 'rgba(18,128,176,0.30)';
+    ctx.fillRect(x, y, w, 2.8);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(36, 96);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
+  tex.repeat.set(24, 64);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -895,8 +884,45 @@ export function buildFantasyWorld(scene) {
     scene.add(sp);
   }
   campCoords.forEach(([cx, cz]) => addGlowSprite(cx, cz, 1.8, 5.2, 0xff8a30));
-  addGlowSprite(s.x, s.z, 5.5, 12.0, 0xffe28a);
+  addGlowSprite(s.x, s.z, 5.5, 14.0, 0xffe28a);
+  addGlowSprite(p.x + 16, p.z, 6.0, 18.0, 0xfff0b3);
+  BRIDGES.forEach((b) => addGlowSprite(b.x, b.z, 5.0, 15.0, 0xfff2c2));
   addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 5.2, 28.0, 0xff5722);
+
+  // 14. DQ3 HD-2D CIRCULAR STONE PLAZAS (Valdris Gate & Sanctuary)
+  function addStonePlaza(px, pz, radius) {
+    const py = getTerrainHeight(px, pz);
+    const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd6ccb4, roughness: 0.85, metalness: 0.04 });
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xa6987e, roughness: 0.88 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius + 0.3, 0.14, 24), plazaMat);
+    base.position.set(px, py + 0.06, pz);
+    base.receiveShadow = true;
+    scene.add(base);
+    const inner = new THREE.Mesh(new THREE.RingGeometry(radius * 0.45, radius * 0.56, 24), ringMat);
+    inner.rotation.x = -Math.PI / 2;
+    inner.position.set(px, py + 0.15, pz);
+    scene.add(inner);
+  }
+  addStonePlaza(p.x + 17, p.z, 5.8);
+  addStonePlaza(s.x, s.z, 8.2);
+
+  // 15. TWINKLING HD-2D WATER SPARKLES
+  const spPos = [];
+  for (let i = 0; i < 650 && spPos.length < 320 * 3; i++) {
+    const wx = (rand() - 0.5) * 580;
+    const wz = (rand() - 0.5) * 580;
+    if (isWaterAt(wx, wz)) {
+      spPos.push(wx, -0.22, wz);
+    }
+  }
+  const spGeo = new THREE.BufferGeometry();
+  spGeo.setAttribute('position', new THREE.Float32BufferAttribute(spPos, 3));
+  const spMat = new THREE.PointsMaterial({
+    map: glowTex, color: 0xe0fbff, size: 2.2, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const waterSparkles = new THREE.Points(spGeo, spMat);
+  scene.add(waterSparkles);
 
   return {
     terrainMesh,
@@ -916,6 +942,7 @@ export function buildFantasyWorld(scene) {
     },
     update(dt, t, camera, camTarget) {
       waterTex.offset.y -= dt * 0.14;
+      spMat.opacity = 0.6 + Math.sin(t * 3.2) * 0.3;
       lavaMat.emissiveIntensity = 1.55 + Math.sin(t * 3.4) * 0.4;
       volcanoLight.intensity = 22 + Math.sin(t * 4.2) * 4.5;
       sancRing.rotation.z = t * 0.25;
