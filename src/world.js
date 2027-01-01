@@ -282,7 +282,7 @@ export function getWalkableHeight(x, z) {
 }
 
 function createTerrainTextures() {
-  const size = 256;
+  const size = 64;
   const colC = document.createElement('canvas');
   colC.width = colC.height = size;
   const ctx = colC.getContext('2d');
@@ -297,52 +297,63 @@ function createTerrainTextures() {
 
   let seed = 1337;
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  for (let i = 0; i < 3200; i++) {
-    const x = rand() * size, y = rand() * size;
-    const r = 1 + rand() * 3.0;
-    const v = Math.floor(205 + rand() * 48);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(x, y, r, r);
+  // Pixel-art dithering & grass/stone speckles
+  for (let y = 0; y < size; y += 2) {
+    for (let x = 0; x < size; x += 2) {
+      const r = rand();
+      const v = r > 0.72 ? 248 : (r < 0.25 ? 196 : 224);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x, y, 2, 2);
 
-    const bv = Math.floor(90 + rand() * 90);
-    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.fillRect(x, y, r, r);
+      const bv = r > 0.72 ? 175 : (r < 0.25 ? 95 : 132);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.fillRect(x, y, 2, 2);
+    }
   }
-  for (let i = 0; i < 800; i++) {
-    const x = rand() * size, y = rand() * size;
-    ctx.strokeStyle = rand() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(130,130,130,0.16)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand() - 0.5) * 6, y - 4 - rand() * 4); ctx.stroke();
+  for (let i = 0; i < 90; i++) {
+    const x = Math.floor(rand() * 32) * 2, y = Math.floor(rand() * 32) * 2;
+    ctx.fillStyle = rand() > 0.5 ? '#ffffff' : '#b8b8b8';
+    ctx.fillRect(x, y, 2, 4);
   }
 
   const colorMap = new THREE.CanvasTexture(colC);
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(92, 92);
+  colorMap.repeat.set(110, 110);
+  colorMap.magFilter = THREE.NearestFilter;
+  colorMap.minFilter = THREE.NearestFilter;
+  colorMap.generateMipmaps = false;
   colorMap.colorSpace = THREE.SRGBColorSpace;
 
   const bumpMap = new THREE.CanvasTexture(bumpC);
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(92, 92);
+  bumpMap.repeat.set(110, 110);
+  bumpMap.magFilter = THREE.NearestFilter;
+  bumpMap.minFilter = THREE.NearestFilter;
+  bumpMap.generateMipmaps = false;
 
   return { colorMap, bumpMap };
 }
 
 function createWaterTexture() {
-  const size = 256;
+  const size = 64;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#24b5e8';
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 240; i++) {
-    const x = Math.random() * size, y = Math.random() * size;
-    const w = 14 + Math.random() * 28;
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(220,250,255,0.36)' : 'rgba(18,128,176,0.28)';
-    ctx.fillRect(x, y, w, 2.6);
+  for (let i = 0; i < 72; i++) {
+    const x = Math.floor(Math.random() * 32) * 2;
+    const y = Math.floor(Math.random() * 32) * 2;
+    const w = (2 + Math.floor(Math.random() * 5)) * 2;
+    ctx.fillStyle = i % 3 === 0 ? '#a8f0ff' : '#1888bd';
+    ctx.fillRect(x, y, w, 2);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(24, 64);
+  tex.repeat.set(36, 96);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -830,6 +841,9 @@ export function buildFantasyWorld(scene) {
     gCtx.beginPath(); gCtx.arc(fx, fy, 6, 0, Math.PI * 2); gCtx.fill();
   }
   const grassTex = new THREE.CanvasTexture(gCan);
+  grassTex.magFilter = THREE.NearestFilter;
+  grassTex.minFilter = THREE.NearestFilter;
+  grassTex.generateMipmaps = false;
   grassTex.colorSpace = THREE.SRGBColorSpace;
   const grassMat = new THREE.MeshBasicMaterial({
     map: grassTex, alphaTest: 0.45, side: THREE.DoubleSide
