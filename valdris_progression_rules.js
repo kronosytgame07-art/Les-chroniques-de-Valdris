@@ -4,10 +4,11 @@
  const caps={farm:3,windmill:3,market:2,hospital:2};
  const unlockFallback={barracks:1,farm:1,windmill:1,archery:2,stables:2,hospital:3,blacksmith:3,market:3,crossbow_range:4,mage_tower:4,siege_workshop:4,academy:5};
  const requiredLevel=def=>Number(def.unlockLevel)||unlockFallback[def.type]||2;
+ const limitFor=type=>{const level=hall();if(type==="farm"||type==="windmill")return Math.min(caps[type],1+Math.floor((level-1)/2));if(type==="market")return level>=4?2:1;if(type==="hospital")return level>=5?2:1;return 1};
  const oldPlacement=pv.prototype.startBuildPlacement;
  pv.prototype.startBuildPlacement=function(type){
   const def=El[type];if(!def)return oldPlacement.call(this,type);
-  const required=requiredLevel(def),count=this.buildings.filter(b=>b.type===type).length,limit=caps[type]||1;
+  const required=requiredLevel(def),count=this.buildings.filter(b=>b.type===type).length,limit=limitFor(type);
   if(required>hall()){Ge("🔒 "+def.name+" se débloque à l’hôtel de ville niveau "+required+".","warn");return null}
   if(count>=limit){Ge("Limite atteinte : "+def.name+" ("+count+"/"+limit+"). Améliorez l’hôtel de ville pour débloquer de nouveaux exemplaires.","warn");return null}
   return oldPlacement.call(this,type);
@@ -15,7 +16,7 @@
  const oldSpawn=pv.prototype._spawnBuildingAtCell;
  pv.prototype._spawnBuildingAtCell=function(def,col,row){
   if(def&&def.type!=="citadel"){
-   const required=requiredLevel(def),count=this.buildings.filter(b=>b.type===def.type).length,limit=caps[def.type]||1;
+   const required=requiredLevel(def),count=this.buildings.filter(b=>b.type===def.type).length,limit=limitFor(def.type);
    if(required>hall()||count>=limit){Ge("Construction refusée : prérequis HDV ou limite d’exemplaires atteinte.","warn");return null}
   }
   return oldSpawn.call(this,def,col,row);
