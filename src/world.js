@@ -755,11 +755,11 @@ export function buildFantasyWorld(scene) {
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   let placedDecor = 0;
-  for (let i = 0; i < 600 && placedDecor < 210; i++) {
-    const tx = (rand() - 0.5) * 570;
-    const tz = (rand() - 0.5) * 570;
+  for (let i = 0; i < 1200 && placedDecor < 480; i++) {
+    const tx = (rand() - 0.5) * 575;
+    const tz = (rand() - 0.5) * 575;
 
-    if (Math.hypot(tx - p.x, tz - p.z) < 26) continue;
+    if (Math.hypot(tx - p.x, tz - p.z) < 28) continue;
     if (PLAYER_VILLAGES.some((v) => Math.hypot(tx - v.x, tz - v.z) < 16)) continue;
     if (Math.hypot(tx - s.x, tz - s.z) < 14) continue;
     if (Math.hypot(tx - KINGDOM_LOCATIONS.volcano.x, tz - KINGDOM_LOCATIONS.volcano.z) < 42) continue;
@@ -808,15 +808,15 @@ export function buildFantasyWorld(scene) {
     place('env_mountain', mx, mz, 18 + (a % 3) * 5.0, { rotY: ang, castShadow: false, isDecor: true });
   }
 
-  // 12. 3D STYLIZED GRASS/FLOWER SPRITES (InstancedMesh, 1 draw call for mobile speed!)
+  // 12. 2,200 3D STYLIZED GRASS & WILDFLOWER SPRITES (InstancedMesh, 1 draw call!)
   const gCan = document.createElement('canvas');
   gCan.width = gCan.height = 128;
   const gCtx = gCan.getContext('2d');
   gCtx.clearRect(0, 0, 128, 128);
-  const bladeColors = ['#4ea832', '#64c43f', '#7fe055', '#429128'];
-  for (let b = 0; b < 14; b++) {
-    const bx = 22 + (b / 13) * 84;
-    const bh = 50 + (b % 3) * 20;
+  const bladeColors = ['#3ea126', '#56bd36', '#7be352', '#33851d'];
+  for (let b = 0; b < 16; b++) {
+    const bx = 18 + (b / 15) * 92;
+    const bh = 48 + (b % 3) * 22;
     gCtx.strokeStyle = bladeColors[b % bladeColors.length];
     gCtx.lineWidth = 7;
     gCtx.lineCap = 'round';
@@ -825,9 +825,9 @@ export function buildFantasyWorld(scene) {
     gCtx.quadraticCurveTo(bx + (b % 2 === 0 ? -12 : 12), 124 - bh * 0.55, bx + (b % 2 === 0 ? -18 : 18), 124 - bh);
     gCtx.stroke();
   }
-  for (const [fx, fy, fc] of [[38, 66, '#fff394'], [66, 52, '#ffffff'], [92, 70, '#ffd4e5']]) {
+  for (const [fx, fy, fc] of [[32, 62, '#fff370'], [58, 48, '#ffffff'], [84, 58, '#ff7eb6'], [102, 74, '#ffeb3b']]) {
     gCtx.fillStyle = fc;
-    gCtx.beginPath(); gCtx.arc(fx, fy, 6, 0, Math.PI * 2); gCtx.fill();
+    gCtx.beginPath(); gCtx.arc(fx, fy, 7, 0, Math.PI * 2); gCtx.fill();
   }
   const grassTex = new THREE.CanvasTexture(gCan);
   grassTex.magFilter = THREE.NearestFilter;
@@ -837,23 +837,37 @@ export function buildFantasyWorld(scene) {
   const grassMat = new THREE.MeshBasicMaterial({
     map: grassTex, alphaTest: 0.45, side: THREE.DoubleSide
   });
-  const grassGeo = new THREE.PlaneGeometry(1.8, 1.45);
-  grassGeo.translate(0, 0.70, 0);
-  const tuftCount = 420;
+  const grassGeo = new THREE.PlaneGeometry(2.0, 1.55);
+  grassGeo.translate(0, 0.72, 0);
+  const tuftCount = 2200;
   const tuftInst = new THREE.InstancedMesh(grassGeo, grassMat, tuftCount);
   const dummy = new THREE.Object3D();
   let tIdx = 0;
-  for (let i = 0; i < 1100 && tIdx < tuftCount; i++) {
+  // Dense wildflower & grass ring right around Valdris clearing!
+  for (let i = 0; i < 220 && tIdx < tuftCount; i++) {
+    const ang = rand() * Math.PI * 2;
+    const rad = 12 + rand() * 34;
+    const gx = p.x + 12 + Math.cos(ang) * rad;
+    const gz = p.z + Math.sin(ang) * rad;
+    if (isWaterAt(gx, gz) || Math.hypot(gx - (p.x + 17), gz - p.z) < 6.2) continue;
+    dummy.position.set(gx, getTerrainHeight(gx, gz), gz);
+    dummy.rotation.set(0, rand() * Math.PI, 0);
+    const sc = 0.8 + rand() * 0.7;
+    dummy.scale.set(sc, sc, sc);
+    dummy.updateMatrix();
+    tuftInst.setMatrixAt(tIdx++, dummy.matrix);
+  }
+  for (let i = 0; i < 4200 && tIdx < tuftCount; i++) {
     const gx = (rand() - 0.5) * 560;
     const gz = (rand() - 0.5) * 560;
     if (isWaterAt(gx, gz)) continue;
-    if (Math.hypot(gx - p.x, gz - p.z) < 22) continue;
-    if (PLAYER_VILLAGES.some((v) => Math.hypot(gx - v.x, gz - v.z) < 12)) continue;
+    if (Math.hypot(gx - p.x, gz - p.z) < 16) continue;
+    if (PLAYER_VILLAGES.some((v) => Math.hypot(gx - v.x, gz - v.z) < 11)) continue;
     const bm = getDominantBiome(gx, gz);
     if (bm.id === 'volcano' || bm.id === 'snow') continue;
     dummy.position.set(gx, getTerrainHeight(gx, gz), gz);
     dummy.rotation.set(0, rand() * Math.PI, 0);
-    const sc = 0.85 + rand() * 0.75;
+    const sc = 0.85 + rand() * 0.8;
     dummy.scale.set(sc, sc, sc);
     dummy.updateMatrix();
     tuftInst.setMatrixAt(tIdx++, dummy.matrix);
@@ -889,10 +903,21 @@ export function buildFantasyWorld(scene) {
   BRIDGES.forEach((b) => addGlowSprite(b.x, b.z, 5.0, 15.0, 0xfff2c2));
   addGlowSprite(KINGDOM_LOCATIONS.volcano.x, KINGDOM_LOCATIONS.volcano.z, 5.2, 28.0, 0xff5722);
 
-  // 14. DQ3 HD-2D CIRCULAR STONE PLAZAS + PILLARS, WOODEN FENCES & LUSH BUSHES
+  // 14. DQ3 HD-2D CIRCULAR STONE PLAZAS + VALDRIS COURTYARD + COBBLESTONE ROAD + PILLARS & FENCES
   const stonePillarMat = new THREE.MeshStandardMaterial({ color: 0xb5ab98, roughness: 0.85 });
   const fenceWoodMat = new THREE.MeshStandardMaterial({ color: 0x8a5226, roughness: 0.82 });
-  const bushMat = new THREE.MeshStandardMaterial({ color: 0x56bd36, roughness: 0.78 });
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x4db52d, roughness: 0.78 });
+
+  // Player World-Map Stone Apron & Cobblestone Walkway to Plaza
+  const py0 = getTerrainHeight(p.x, p.z);
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.22, 12.5), courtyardMat);
+  apron.position.set(p.x, py0 + 0.11, p.z);
+  apron.receiveShadow = true;
+  scene.add(apron);
+  const walkway = new THREE.Mesh(new THREE.BoxGeometry(18, 0.16, 4.4), courtyardMat);
+  walkway.position.set(p.x + 9, py0 + 0.08, p.z);
+  walkway.receiveShadow = true;
+  scene.add(walkway);
 
   function addStonePlaza(px, pz, radius) {
     const py = getTerrainHeight(px, pz);
@@ -907,13 +932,14 @@ export function buildFantasyWorld(scene) {
     inner.position.set(px, py + 0.15, pz);
     scene.add(inner);
 
-    // 4 Carved Stone Pillars flanking the plaza
+    // 4 Carved Stone Pillars + Glowing Lantern Tops flanking the plaza
     for (const [ox, oz] of [[-radius - 0.8, -2.8], [-radius - 0.8, 2.8], [radius + 0.8, -2.8], [radius + 0.8, 2.8]]) {
-      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.9), stonePillarMat);
-      pil.position.set(px + ox, py + 1.2, pz + oz);
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.5, 0.95), stonePillarMat);
+      pil.position.set(px + ox, py + 1.25, pz + oz);
       pil.castShadow = true;
       pil.receiveShadow = true;
       scene.add(pil);
+      addGlowSprite(px + ox, pz + oz, 2.8, 3.2, 0xffd56b);
     }
   }
   addStonePlaza(p.x + 17, p.z, 5.6);
@@ -941,8 +967,8 @@ export function buildFantasyWorld(scene) {
     }
     scene.add(fg);
   }
-  addFenceRow(p.x + 9, p.z + 7.5, p.x + 16, p.z + 7.5);
-  addFenceRow(p.x + 9, p.z - 7.5, p.x + 16, p.z - 7.5);
+  addFenceRow(p.x + 8, p.z + 7.2, p.x + 16, p.z + 7.2);
+  addFenceRow(p.x + 8, p.z - 7.2, p.x + 16, p.z - 7.2);
 
   function addBushCluster(bx, bz, scale = 1.0) {
     const by = getTerrainHeight(bx, bz);
@@ -957,22 +983,23 @@ export function buildFantasyWorld(scene) {
     scene.add(bg);
   }
   for (const [bx, bz] of [
-    [p.x + 11, p.z + 9], [p.x + 23, p.z + 8], [p.x + 11, p.z - 9], [p.x + 23, p.z - 8],
-    [p.x + 27, p.z + 4], [p.x + 27, p.z - 4]
+    [p.x + 10, p.z + 8.8], [p.x + 23, p.z + 8], [p.x + 10, p.z - 8.8], [p.x + 23, p.z - 8],
+    [p.x + 26, p.z + 4], [p.x + 26, p.z - 4], [p.x - 9, p.z + 8], [p.x - 9, p.z - 8]
   ]) {
     addBushCluster(bx, bz, 0.95);
   }
-  // Framing HD-2D trees around Valdris clearing
   for (const [tx, tz, kind, h] of [
-    [p.x + 7, p.z + 12, 'env_tree_oak', 7.2],
-    [p.x + 26, p.z + 11, 'env_tree_oak', 6.8],
-    [p.x + 8, p.z - 12, 'env_tree_pine1', 7.4],
-    [p.x + 27, p.z - 11, 'env_tree_oak', 7.0]
+    [p.x + 6, p.z + 11.5, 'env_tree_oak', 7.2],
+    [p.x + 25, p.z + 11, 'env_tree_oak', 6.8],
+    [p.x + 6, p.z - 11.5, 'env_tree_pine1', 7.4],
+    [p.x + 25, p.z - 11, 'env_tree_oak', 7.0],
+    [p.x - 12, p.z + 10, 'env_tree_pine1', 7.6],
+    [p.x - 12, p.z - 10, 'env_tree_oak', 7.4]
   ]) {
     place(kind, tx, tz, h, { castShadow: false, isDecor: true });
   }
 
-  // 15. TWINKLING HD-2D WATER SPARKLES
+  // 15. TWINKLING HD-2D WATER SPARKLES + DRIFTING GOLDEN POLLEN MOTES
   const spPos = [];
   for (let i = 0; i < 650 && spPos.length < 320 * 3; i++) {
     const wx = (rand() - 0.5) * 580;
@@ -989,6 +1016,18 @@ export function buildFantasyWorld(scene) {
   });
   const waterSparkles = new THREE.Points(spGeo, spMat);
   scene.add(waterSparkles);
+
+  const motePos = [];
+  for (let i = 0; i < 300; i++) {
+    motePos.push((rand() - 0.5) * 480, 2.2 + rand() * 4.5, (rand() - 0.5) * 480);
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({
+    map: glowTex, color: 0xffeaa0, size: 1.4, transparent: true, opacity: 0.65,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  scene.add(new THREE.Points(moteGeo, moteMat));
 
   return {
     terrainMesh,
