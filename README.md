@@ -31,3 +31,5 @@ La CI exécute deux assemblages consécutifs et compare les SHA-256 du HTML. Ell
 - Pincer à deux doigts pour zoomer sur écran tactile.
 - Utiliser les boutons à l'écran pour les actions, les armées et le village.
 - Clavier : V pour basculer entre la carte et le village ; 1, 2, 3 pour sélectionner les légions disponibles ; A pour sélectionner toutes les armées.
+
+- Phase 3 — WorldMap initial : 3 rivières, 4 lacs, 11 ponts avec masque de franchissement partagé, surfaces d'eau, contrôle de ponts et bonus d'or ; palettes de biomes et végétation adaptées à la région. Le pathfinding A*, la dispersion complète et les validations visuelles restent en cours.
