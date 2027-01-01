@@ -46,8 +46,17 @@
           html = html.replace(before, after);
         }
         html = html.replace(/<head(\s[^>]*)?>/i, head => head + '<base href="' + new URL('.', gameUrl).href + '">');
-        html = html.replace('</body>', String.fromCharCode(60) + "script src='valdris_progression_rules.js'>" + String.fromCharCode(60) + "/script>" + '</body>');
-        frame.src = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+        return fetch(new URL('valdris_progression_rules.js', gameUrl)).then(response => {
+          if (!response.ok) throw new Error('Impossible de charger les règles de progression (' + response.status + ')');
+          return response.text();
+        }).then(rules => {
+          const moduleMarker = html.indexOf('type="module"');
+          const moduleOpen = html.lastIndexOf(String.fromCharCode(60) + 'script', moduleMarker);
+          const moduleClose = html.indexOf(String.fromCharCode(60) + '/script>', moduleMarker);
+          if (moduleMarker < 0 || moduleOpen < 0 || moduleClose < 0) throw new Error('Script principal du jeu introuvable.');
+          html = html.slice(0, moduleClose) + '\n' + rules + '\n' + html.slice(moduleClose);
+          frame.src = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+        });
       }).catch(error => {
         console.error('Valdris village rules:', error);
         frame.src = gameUrl.href;
