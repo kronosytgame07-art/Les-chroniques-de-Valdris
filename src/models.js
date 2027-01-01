@@ -49,23 +49,31 @@ function enhancePBRMaterials(root, tintMainHex = null, cloneMaterials = false) {
     mats.forEach((m) => {
       if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
       const n = (m.name || '').toLowerCase();
+      if (!cloneMaterials && m.color) {
+        // Stylized Clash of Clans vibrancy boost on base GLB palette
+        m.color.offsetHSL(0, 0.11, 0.04);
+      }
       if (n.includes('gold') || n.includes('armor') || n.includes('steel') || n.includes('metal')) {
-        m.metalness = n.includes('gold') ? 0.52 : 0.42;
-        m.roughness = n.includes('gold') ? 0.28 : 0.34;
+        m.metalness = n.includes('gold') ? 0.48 : 0.36;
+        m.roughness = n.includes('gold') ? 0.24 : 0.32;
+        if (n.includes('gold')) {
+          m.emissive = new THREE.Color(0x3a2403);
+          m.emissiveIntensity = 0.22;
+        }
       } else if (n.includes('stone') || n.includes('rock') || n.includes('wall') || n.includes('dirt')) {
-        m.metalness = 0.04;
-        m.roughness = 0.88;
+        m.metalness = 0.02;
+        m.roughness = 0.78;
       } else if (n.includes('wood') || n.includes('bark')) {
         m.metalness = 0.02;
-        m.roughness = 0.82;
+        m.roughness = 0.74;
       } else if (n.includes('green') || n.includes('orange') || n.includes('wheat')) {
         m.metalness = 0.0;
-        m.roughness = 0.78;
+        m.roughness = 0.72;
       } else if (n.includes('water')) {
-        m.metalness = 0.15;
-        m.roughness = 0.14;
+        m.metalness = 0.12;
+        m.roughness = 0.12;
       } else {
-        m.roughness = Math.min(0.85, Math.max(0.42, m.roughness ?? 0.62));
+        m.roughness = Math.min(0.78, Math.max(0.38, m.roughness ?? 0.56));
       }
 
       if (tintMainHex !== null && (n === 'main' || n === 'clothes' || n === 'detail')) {

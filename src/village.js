@@ -87,14 +87,14 @@ function createCourtyardTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d');
-  // Subtle alternating courtyard turf/cobble tiles matching the 8x8 square grid
+  // Iconic Clash of Clans bright emerald & lime checkerboard tiles
   const half = size / 2;
-  ctx.fillStyle = '#5f8642';
+  ctx.fillStyle = '#6ec64c';
   ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = '#587d3d';
+  ctx.fillStyle = '#5eb63d';
   ctx.fillRect(0, 0, half, half);
   ctx.fillRect(half, half, half, half);
-  ctx.strokeStyle = 'rgba(225, 210, 170, 0.22)';
+  ctx.strokeStyle = 'rgba(255, 245, 195, 0.28)';
   ctx.lineWidth = 3;
   ctx.strokeRect(1.5, 1.5, half - 3, half - 3);
   ctx.strokeRect(half + 1.5, 1.5, half - 3, half - 3);
@@ -144,10 +144,10 @@ export class VillageManager {
   _buildFlatSquareFloorAndGrid() {
     const y = this.floorY;
 
-    // 1. Stone Perimeter Courtyard Slab (25.5m x 25.5m) strictly inside the seamless square walls!
+    // 1. Warm Sandstone Perimeter Courtyard Slab (25.5m x 25.5m) strictly inside the seamless square walls!
     this.borderSlab = new THREE.Mesh(
       new THREE.PlaneGeometry(25.5, 25.5),
-      new THREE.MeshStandardMaterial({ color: 0xb0a384, roughness: 0.92, metalness: 0.02 })
+      new THREE.MeshStandardMaterial({ color: 0xd6caa6, roughness: 0.84, metalness: 0.02 })
     );
     this.borderSlab.rotation.x = -Math.PI / 2;
     this.borderSlab.position.set(VILLAGE_CENTER.x, y + 0.04, VILLAGE_CENTER.z);
@@ -159,7 +159,7 @@ export class VillageManager {
     const gridTex = createCourtyardTexture();
     const gridFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(GRID_COLS * CELL_SIZE, GRID_ROWS * CELL_SIZE),
-      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.9, metalness: 0.02 })
+      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.82, metalness: 0.02 })
     );
     gridFloor.rotation.x = -Math.PI / 2;
     gridFloor.position.set(VILLAGE_CENTER.x, y + 0.07, VILLAGE_CENTER.z);
@@ -248,14 +248,22 @@ export class VillageManager {
     const root = new THREE.Group();
     root.position.set(center.x, y, center.z);
 
-    // Crisp square stone foundation plinth matching exact footprint (zero overhang!)
-    const padW = cfg.wCells * CELL_SIZE - 0.24;
-    const padD = cfg.dCells * CELL_SIZE - 0.24;
-    const pad = new THREE.Mesh(
-      new THREE.BoxGeometry(padW, 0.16, padD),
-      new THREE.MeshStandardMaterial({ color: 0xc2b699, roughness: 0.88 })
+    // Chunky Clash-style two-tier stone + timber foundation plinth (zero overhang!)
+    const padW = cfg.wCells * CELL_SIZE - 0.22;
+    const padD = cfg.dCells * CELL_SIZE - 0.22;
+    const trimBase = new THREE.Mesh(
+      new THREE.BoxGeometry(padW, 0.12, padD),
+      new THREE.MeshStandardMaterial({ color: 0x7a654a, roughness: 0.82 })
     );
-    pad.position.y = 0.08;
+    trimBase.position.y = 0.06;
+    trimBase.receiveShadow = true;
+    root.add(trimBase);
+
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(padW - 0.14, 0.10, padD - 0.14),
+      new THREE.MeshStandardMaterial({ color: 0xdfd3b4, roughness: 0.78 })
+    );
+    pad.position.y = 0.15;
     pad.receiveShadow = true;
     root.add(pad);
 
