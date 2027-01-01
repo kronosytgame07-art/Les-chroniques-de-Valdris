@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { getPixelSpriteTexture } from './pixel_sprites.js';
 
 export const MODEL_LIST = [
   // Heroic Animated Characters & Monsters
@@ -124,134 +125,75 @@ export function getModelInfo(name) {
   return gltf ? gltf.userData : null;
 }
 
+function resolvePixelSpriteKey(name) {
+  if (name === 'Dragon') return 'mob_dragon';
+  if (name === 'Bat') return 'mob_behemoth_swamp';
+  if (name === 'hero_paladin') return 'hero_aldric';
+  if (name === 'enemy_goblin') return 'unit_barbarian';
+  if (name === 'horse_white' || name === 'horse_brown') return 'cavalry';
+  return name;
+}
+
+function makePixelSprite(name, height, tintHex = null, frame = 0) {
+  const key = resolvePixelSpriteKey(name);
+  const tex = getPixelSpriteTexture(key, tintHex, frame);
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.35
+  });
+  const sp = new THREE.Sprite(mat);
+  sp.center.set(0.5, 0);
+  sp.scale.set(height, height, 1);
+  return sp;
+}
+
 /**
- * Clones a static 3D GLB model, normalizes it cleanly to targetHeight (world meters),
- * grounds its base precisely at y = 0, and optionally tints its faction 'Main' material.
+ * Clones a static building/prop as a crisp HD-2D 3D pixel-art sprite grounded at y = 0.
  */
 export function cloneNormalizedModel(name, targetHeight = 4, opts = {}) {
-  const gltf = cache.get(name);
   const wrapper = new THREE.Group();
-  if (!gltf) return wrapper;
-
-  const clone = gltf.scene.clone(true);
-  if (opts.tintMainHex !== undefined && opts.tintMainHex !== null) {
-    enhancePBRMaterials(clone, opts.tintMainHex, true);
-  }
-  const s = targetHeight / gltf.userData.rawHeight;
-  clone.scale.setScalar(s);
-  clone.position.y = -gltf.userData.rawMinY * s + (opts.yOffset || 0);
-  if (opts.rotY) clone.rotation.y = opts.rotY;
-  clone.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = opts.castShadow !== false;
-      o.receiveShadow = opts.receiveShadow !== false;
-    }
-  });
-  wrapper.add(clone);
+  const sp = makePixelSprite(name, targetHeight, opts.tintMainHex ?? null, 0);
+  sp.position.y = opts.yOffset || 0;
+  wrapper.add(sp);
   return wrapper;
 }
 
 /**
- * Clones a 3D building GLB and fits it strictly inside a rectangular grid footprint
- * (maxWidth x maxDepth meters) while capping maxHeight — guarantees ZERO overhang
- * onto neighboring cells or fortress walls!
+ * Fits an HD-2D pixel-art building sprite cleanly inside a rectangular grid footprint.
  */
 export function cloneFittedToFootprint(name, maxWidth, maxDepth, maxHeight, opts = {}) {
-  const gltf = cache.get(name);
   const wrapper = new THREE.Group();
-  if (!gltf) return wrapper;
-
-  const clone = gltf.scene.clone(true);
-  if (opts.tintMainHex !== undefined && opts.tintMainHex !== null) {
-    enhancePBRMaterials(clone, opts.tintMainHex, true);
-  }
-  const rs = gltf.userData.rawSize;
-  const rx = Math.max(0.001, rs.x);
-  const ry = Math.max(0.001, rs.y);
-  const rz = Math.max(0.001, rs.z);
-  const s = Math.min(maxWidth / rx, maxDepth / rz, maxHeight / ry);
-  clone.scale.setScalar(s);
-
-  // Measure scaled bounds to center precisely on X/Z and ground precisely on Y=0
-  clone.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(clone);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-  clone.position.x -= center.x;
-  clone.position.z -= center.z;
-  clone.position.y -= box.min.y;
-  if (opts.rotY) wrapper.rotation.y = opts.rotY;
-
-  clone.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = opts.castShadow !== false;
-      o.receiveShadow = opts.receiveShadow !== false;
-    }
-  });
-  wrapper.add(clone);
+  const h = Math.min(maxHeight, Math.min(maxWidth, maxDepth) * 1.15);
+  const sp = makePixelSprite(name, h, opts.tintMainHex ?? null, 0);
+  wrapper.add(sp);
   return wrapper;
-}
-
-/**
- * Attaches a 3D weapon/shield GLB to a character bone socket (e.g. Fist.R, Fist.L)
- * compensating automatically for any parent bone/root scale.
- */
-function attachWeaponToBone(root, boneName, weaponName, weaponLengthMeters, rotEuler, posOffset) {
-  const wGltf = cache.get(weaponName);
-  if (!wGltf) return;
-  let bone = null;
-  root.traverse((o) => {
-    if (!bone && o.isBone && o.name === boneName) bone = o;
-  });
-  if (!bone) return;
-
-  root.updateMatrixWorld(true);
-  const boneWorldScale = new THREE.Vector3();
-  bone.getWorldScale(boneWorldScale);
-  const avgBoneScale = Math.max(0.001, (boneWorldScale.x + boneWorldScale.y + boneWorldScale.z) / 3);
-
-  const wClone = wGltf.scene.clone(true);
-  const desiredScale = (weaponLengthMeters / wGltf.userData.rawMaxDim) / avgBoneScale;
-  wClone.scale.setScalar(desiredScale);
-  if (rotEuler) wClone.rotation.set(rotEuler[0], rotEuler[1], rotEuler[2]);
-  if (posOffset) wClone.position.set(posOffset[0] / avgBoneScale, posOffset[1] / avgBoneScale, posOffset[2] / avgBoneScale);
-  wClone.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-  bone.add(wClone);
 }
 
 const CONTACT_SHADOW_GEO = new THREE.CircleGeometry(0.95, 14);
 CONTACT_SHADOW_GEO.rotateX(-Math.PI / 2);
 const CONTACT_SHADOW_MAT = new THREE.MeshBasicMaterial({
-  color: 0x060b10, transparent: true, opacity: 0.36, depthWrite: false
+  color: 0x060b10, transparent: true, opacity: 0.38, depthWrite: false
 });
 
 /**
- * Instantiates a rigged & animated 3D humanoid/creature unit normalized to targetHeight,
- * optionally equipping real 3D weapons/shields on its Fist.R / Fist.L bones.
+ * Instantiates an animated HD-2D pixel-art character/commander/monster sprite in 3D space!
  */
 export function createAnimatedUnit(name, targetHeight = 2.8, opts = {}) {
-  const gltf = cache.get(name);
   const group = new THREE.Group();
-  if (!gltf) {
-    return { group, mixer: null, actions: {}, play: () => {}, currentName: '' };
-  }
+  const key = resolvePixelSpriteKey(name);
+  const tintHex = opts.tintMainHex ?? null;
 
-  const root = SkeletonUtils.clone(gltf.scene);
-  if (opts.tintMainHex !== undefined && opts.tintMainHex !== null) {
-    enhancePBRMaterials(root, opts.tintMainHex, true);
-  }
-  const s = targetHeight / gltf.userData.rawHeight;
-  root.scale.setScalar(s);
-  root.position.y = -gltf.userData.rawMinY * s;
-  const doShadow = opts.castShadow === true;
-  root.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = doShadow;
-      o.receiveShadow = false;
-      o.frustumCulled = false;
-    }
+  const frames = [0, 1, 2, 3].map((f) => getPixelSpriteTexture(key, tintHex, f));
+  const mat = new THREE.SpriteMaterial({
+    map: frames[0],
+    transparent: true,
+    alphaTest: 0.35
   });
-  group.add(root);
+  const sprite = new THREE.Sprite(mat);
+  sprite.center.set(0.5, 0);
+  sprite.scale.set(targetHeight, targetHeight, 1);
+  group.add(sprite);
 
   if (opts.contactShadow !== false) {
     const disc = new THREE.Mesh(CONTACT_SHADOW_GEO, CONTACT_SHADOW_MAT);
@@ -260,146 +202,92 @@ export function createAnimatedUnit(name, targetHeight = 2.8, opts = {}) {
     group.add(disc);
   }
 
-  // Equip real 3D weapons/shields onto hand sockets
-  if (opts.rightWeapon) {
-    const rw = opts.rightWeapon;
-    attachWeaponToBone(root, 'Fist.R', rw.model, rw.length || 1.25, rw.rot || [Math.PI * 0.5, 0, 0], rw.pos || [0, 0.08, 0.06]);
-  }
-  if (opts.leftWeapon) {
-    const lw = opts.leftWeapon;
-    attachWeaponToBone(root, 'Fist.L', lw.model, lw.length || 0.95, lw.rot || [0, Math.PI * 0.5, 0], lw.pos || [0, 0.04, 0.08]);
-  }
-
-  const mixer = new THREE.AnimationMixer(root);
-  const actions = {};
-  (gltf.animations || []).forEach((clip) => {
-    actions[clip.name] = mixer.clipAction(clip);
-  });
+  let animState = 'idle';
+  let elapsed = Math.random() * 2.0;
 
   const rig = {
     group,
-    root,
-    mixer,
-    actions,
-    currentAction: null,
-    currentName: '',
-
-    play(candidates, playOpts = {}) {
+    root: sprite,
+    actions: {},
+    currentName: 'idle',
+    mixer: {
+      update(dt) {
+        elapsed += dt;
+        if (animState === 'death') {
+          mat.opacity = Math.max(0.15, mat.opacity - dt * 1.4);
+          sprite.scale.y = Math.max(targetHeight * 0.25, sprite.scale.y - dt * targetHeight * 1.2);
+          return;
+        }
+        mat.opacity = 1;
+        if (animState === 'attack') {
+          const phase = (elapsed * 6.5) % 2;
+          mat.map = phase < 1 ? frames[3] : frames[0];
+          sprite.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.28;
+          sprite.scale.set(targetHeight * 1.06, targetHeight * 1.02, 1);
+        } else if (animState === 'walk' || animState === 'run') {
+          const speed = animState === 'run' ? 8.5 : 6.0;
+          const step = Math.floor(elapsed * speed) % 2;
+          mat.map = frames[step === 0 ? 1 : 2];
+          sprite.position.y = Math.abs(Math.sin(elapsed * speed * Math.PI * 0.5)) * 0.22;
+          sprite.scale.set(targetHeight, targetHeight, 1);
+        } else {
+          mat.map = frames[0];
+          sprite.position.y = 0;
+          const pulse = 1 + Math.sin(elapsed * 3.0) * 0.03;
+          sprite.scale.set(targetHeight, targetHeight * pulse, 1);
+        }
+      }
+    },
+    play(candidates) {
       const list = Array.isArray(candidates) ? candidates : [candidates];
-      let chosenName = null;
-      for (const c of list) {
-        if (actions[c]) { chosenName = c; break; }
-        const found = Object.keys(actions).find((k) => k.toLowerCase().includes(c.toLowerCase()));
-        if (found) { chosenName = found; break; }
-      }
-      if (!chosenName) return;
-      if (this.currentName === chosenName && !playOpts.force) return;
-
-      const next = actions[chosenName];
-      const fade = playOpts.fade ?? 0.16;
-      next.reset();
-      next.setLoop(playOpts.loop === false ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
-      next.clampWhenFinished = !!playOpts.clamp;
-      next.timeScale = playOpts.speed ?? 1.0;
-      if (playOpts.randomPhase && playOpts.loop !== false) {
-        next.time = Math.random() * (next.getClip().duration || 1);
-      }
-      if (this.currentAction && this.currentAction !== next) {
-        next.play();
-        this.currentAction.crossFadeTo(next, fade, false);
-      } else {
-        next.play();
-      }
-      this.currentAction = next;
-      this.currentName = chosenName;
+      const joined = list.join(' ').toLowerCase();
+      if (joined.includes('death')) animState = 'death';
+      else if (joined.includes('attack') || joined.includes('slash') || joined.includes('punch') || joined.includes('cast')) animState = 'attack';
+      else if (joined.includes('run') || joined.includes('gallop')) animState = 'run';
+      else if (joined.includes('walk')) animState = 'walk';
+      else animState = 'idle';
+      this.currentName = animState;
     }
   };
 
-  rig.play(['Idle', 'Walk'], { fade: 0.01, randomPhase: true });
   return rig;
 }
 
 /**
- * Instantiates a 3D Mounted Cavalry unit: animated warhorse (Gallop/Idle/Attack/Death)
- * with an armored knight rider holding a spear/sword mounted cleanly in the saddle!
+ * Instantiates an HD-2D Mounted Cavalry pixel-art sprite!
  */
 export function createCavalryUnit(riderName, horseName, horseHeight = 2.9, opts = {}) {
-  const group = new THREE.Group();
-  const horse = createAnimatedUnit(horseName, horseHeight, {});
-  const rider = createAnimatedUnit(riderName, horseHeight * 0.92, {
-    tintMainHex: opts.tintMainHex,
-    contactShadow: false,
-    rightWeapon: opts.rightWeapon || { model: 'wpn_spear', length: 3.1, rot: [Math.PI * 0.36, 0, 0], pos: [0, 0.08, 0.05] },
-    leftWeapon: opts.leftWeapon || { model: 'wpn_shield_gold', length: 1.2, rot: [0, Math.PI * 0.5, 0], pos: [0.05, 0.06, 0.08] }
+  const rig = createAnimatedUnit('cavalry', horseHeight * 1.25, {
+    tintMainHex: opts.tintMainHex ?? 0x1e88c7,
+    contactShadow: true
   });
-
-  // Mount rider onto horse saddle height
-  rider.group.position.set(0, horseHeight * 0.56, -0.08);
-  group.add(horse.group);
-  group.add(rider.group);
-
-  const cavRig = {
-    group,
-    horse,
-    rider,
+  return {
+    group: rig.group,
     isCavalry: true,
-    update(dt) {
-      if (horse.mixer) horse.mixer.update(dt);
-      if (rider.mixer) rider.mixer.update(dt);
-    },
-    play(state, playOpts = {}) {
-      if (state === 'run' || state === 'walk') {
-        horse.play(['Gallop', 'Walk'], { fade: 0.14, speed: state === 'run' ? 1.15 : 0.85, randomPhase: playOpts.randomPhase });
-        rider.play(['SitDown', 'Idle'], { fade: 0.14, speed: 0.5 });
-      } else if (state === 'attack') {
-        horse.play(['Attack_Headbutt', 'Idle'], { loop: false, fade: 0.1, force: true });
-        rider.play(['SwordSlash', 'Punch'], { loop: false, fade: 0.08, speed: 1.2, force: true });
-      } else if (state === 'death') {
-        horse.play(['Death'], { loop: false, clamp: true, fade: 0.12, force: true });
-        rider.play(['Death'], { loop: false, clamp: true, fade: 0.12, force: true });
-      } else {
-        horse.play(['Idle'], { fade: 0.18, randomPhase: playOpts.randomPhase });
-        rider.play(['SitDown', 'Idle'], { fade: 0.18 });
-      }
-    }
+    update(dt) { rig.mixer.update(dt); },
+    play(state) { rig.play(state); }
   };
-  cavRig.play('idle', { randomPhase: true });
-  return cavRig;
 }
 
 /**
- * Instantiates a 3D Horse-Drawn Merchant Caravan (animated white horse pulling a 3D wooden wagon)
- * for live Caravan Escort defense events!
+ * Instantiates an HD-2D Pixel-Art Merchant Caravan!
  */
 export function createCaravanRig() {
   const group = new THREE.Group();
-  const horse = createAnimatedUnit('horse_white', 2.9, {});
-  horse.group.position.set(0, 0, 2.2);
+  const horse = createAnimatedUnit('cavalry', 3.2, { tintMainHex: 0xf59e0b, contactShadow: true });
+  horse.group.position.set(0, 0, 1.4);
   group.add(horse.group);
 
-  const cart = cloneNormalizedModel('event_cart', 2.4, { castShadow: false });
-  cart.position.set(0, 0, -1.1);
+  const cart = cloneNormalizedModel('bld_farm', 2.8, { tintMainHex: 0xfbbf24 });
+  cart.position.set(0, 0, -1.2);
   group.add(cart);
-
-  // Glowing royal gold treasure cargo chest on the cart
-  const chest = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 0.85, 1.35),
-    new THREE.MeshStandardMaterial({ color: 0xf0be4a, metalness: 0.55, roughness: 0.28, emissive: 0x5c3c06, emissiveIntensity: 0.35 })
-  );
-  chest.position.set(0, 1.25, -1.1);
-  group.add(chest);
 
   return {
     group,
     horse,
-    update(dt) {
-      if (horse.mixer) horse.mixer.update(dt);
-    },
-    play(state) {
-      if (state === 'walk') horse.play(['Walk', 'Gallop'], { fade: 0.16, speed: 0.9 });
-      else if (state === 'death') horse.play(['Death'], { loop: false, clamp: true, fade: 0.12, force: true });
-      else horse.play(['Idle'], { fade: 0.18 });
-    }
+    update(dt) { horse.mixer.update(dt); },
+    play(state) { horse.play(state); }
   };
 }
+
 
